@@ -34,3 +34,8 @@
 - Phase: 0 merged on branch. Pages deploy workflow triggers on this push.
 - Waiting on: deploy result; if refused by environment protection, owner allows the branch (Settings → Environments → github-pages). Then owner runs the spike checklist on his iPhone and pastes "Copy results".
 - Next step: send owner spike URL + checklist; record results as VER in STATE.md; then write Phase 1 brief.
+
+## 30 Nov 2026 — first CI runs on b9fa0ab
+- Pact CI (gate, WebKit in Actions): success. VER (run 46518478817).
+- Pact spike (Pages): failed at configure-pages with "Get Pages site failed ... Not Found". VER (run 46518478937). Cause: GitHub has no Pages site for the repo, so Pages is not enabled/saved with source "GitHub Actions" (INF). Not a code bug. Asked owner to recheck the setting, then re-run.
+- Actions warns Node 20 actions are deprecated (checkout@v4, setup-node@v4, configure-pages@v5). Bump in Phase 1 (INF: newer majors exist).
