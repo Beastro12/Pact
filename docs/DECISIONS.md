@@ -1,0 +1,38 @@
+# Decisions — Pact
+
+Format: options · choice · reason · reversibility · tag.
+
+## D-001 Where Pact lives — PENDING OWNER
+- Options: (a) `pact/` folder in beastro12/mise; (b) new repo.
+- Choice (provisional): (a).
+- Reason: the session can only push to beastro12/mise, on branch `claude/pact-habit-tracker-6xqjoj` (VER, session config). Creating a new repo needs the owner to ask for it. Pact shares no code with Mise.
+- Cost: Mise root tsconfig/eslint glob `**/*.ts` would pick up `pact/`. Phase 0 adds `pact` to Mise's excludes (two-line change outside `pact/`). Mise CI must ignore `pact/`; Pact gets its own workflow with `paths: pact/**`.
+- Reversibility: high. `git subtree split --prefix=pact` moves it to its own repo with history.
+
+## D-002 UI library: Preact
+- Options: Preact, React.
+- Choice: Preact (with `preact/hooks`, no compat unless a dependency needs it).
+- Reason: smaller bundle for a phone PWA (INF). No library we plan to use requires React.
+- Reversibility: medium. Swap via `preact/compat` alias later is cheap; full rewrite is not needed.
+
+## D-003 Reviewer
+- Codex is not installed in this environment (VER, `which codex` empty, 30 Nov 2026).
+- Choice: reviewer is a fresh `general-purpose` subagent, never the build lead's own agent, with only the diff + brief + CLAUDE.md as context.
+- Reversibility: high.
+
+## D-004 Hosting for spike and app — PENDING OWNER
+- Options: (a) GitHub Pages via Actions on beastro12/mise (public repo → free); (b) Cloudflare Pages (needs his Cloudflare account).
+- Choice (provisional): (a). URL would be `https://beastro12.github.io/mise/` with Vite `base: '/mise/'` (INF, standard Pages layout).
+- Needs owner: enable Pages (Settings → Pages → Source: GitHub Actions). Touches his account, so his call.
+- Note: Pages serves the repo publicly; the code is public anyway. No personal data is in the code (INF).
+- Reversibility: high.
+
+## D-005 Phase 5 evening nudge via minimal push sender — OWNER DECIDED (P, 30 Nov 2026)
+- Do not re-ask. Stores only push subscription, reminder time, time zone. Fixed payload "Check-in time".
+- Precondition: Phase 0 spike shows home-screen web push works on his iPhone. If not, park Phase 5 and fall back to a recurring iPhone Reminder.
+- Platform (Cloudflare Worker + KV or other) decided in Phase 5.
+
+## D-006 Pact folder is a self-contained npm project
+- `pact/package.json` with its own lockfile and node_modules. Mise's root `package.json` is untouched.
+- Reason: keeps Mise's Next 16 toolchain and Pact's Vite toolchain from interfering (INF).
+- Reversibility: high.

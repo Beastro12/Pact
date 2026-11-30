@@ -1,0 +1,50 @@
+# Pact — rules for every agent working in `pact/`
+
+Pact is a phone-first PWA for 30-day habit pacts. It lives in `pact/` inside the Mise repo (see docs/DECISIONS.md D-001).
+It is a separate Vite app. **The Mise root `AGENTS.md` Next.js warning does not apply here.** Nothing in `pact/` imports from Mise `src/`, and Mise never imports from `pact/`.
+
+Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.md` → check what is actually on disk.
+
+## Team
+- Orchestrator (top model): plans, owns contracts and `src/shared/types/`, decides, merges, reports.
+- Build lead (Sonnet subagent): one phase at a time, in its own git worktree, from a brief in `docs/briefs/`.
+- Reviewer: a different subagent from the author, fresh context. Codex is not installed (checked 30 Nov 2026). The author never reviews its own diff.
+- Max two heavy agents at once.
+
+## Rules (condensed)
+1. State lives in files: STATE.md, docs/BUILDLOG.md (RESUME POINT after every gate), docs/DECISIONS.md.
+2. One owner per path. `src/shared/types/` and the data schema change only through the orchestrator.
+3. Worktree per lead. Merge `--no-ff --no-commit`, run `npm run gate` inside `pact/`, commit only on exit 0. Main always builds.
+4. Diagnose before fixing. Failing test first, record the failure, then fix.
+5. E2E runs in Playwright **WebKit** on every merge. Owner's real-iPhone checklist at every phase gate. Not done until he ran it on his phone.
+6. Claim tags on every factual claim in docs, reports and in-app benefit content: `VER` checked against a source, `INF` concluded, `UNV` not confirmed, `P` owner said it.
+7. At ~80% of a usage window: start nothing new, finish, merge, write a RESUME POINT.
+8. Subagent work goes in a written brief: rules, tasks in priority order with "done when", tests, report format with claim tags.
+9. Park blockers with a note and move on. Ask the owner only about his decisions: irreversible changes, plan changes, his phone or accounts.
+10. Owner reports: decision first, ~15 lines, short sentences, QA block (CHECKED / ASSUMED / DIVERGED). Owner steps: one command per step, where to type it, what he should see. Never mix shell commands and chat text in one block.
+11. Small releasable steps. Walking skeleton first.
+
+## Safety rules (absolute, each enforced by a test or check)
+1. No data leaves the device except owner-triggered Export/Backup. CSP `connect-src 'self'` + E2E test failing on any outside-origin request. Only exception: Phase 5 push sender (subscription + reminder time only).
+2. "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related." on the contract screen and in every export.
+3. Alcohol guard before locking, must be acknowledged. Unit tested.
+4. Nicotine entry links Stumppi (stumppi.fi, 0800 148 484). Hours `UNV` until rechecked.
+5. Imports untrusted: Zod-validated, rendered as text never HTML, >200 KB rejected, malicious-payload test.
+6. Benefit with no tag fails validation. `VER` with no source fails validation.
+
+## Stack
+Vite + TypeScript strict + Preact, vite-plugin-pwa, Dexie (IndexedDB), Zod, Vitest, Playwright WebKit. Static hosting. No backend in Phases 0–4. No analytics, no third-party scripts, fonts bundled.
+
+## Layout (target; created in Phase 0–1)
+```
+pact/
+  CLAUDE.md  STATE.md
+  docs/BUILDLOG.md  docs/DECISIONS.md  docs/briefs/  docs/OWNER_GUIDE.md (Phase 6)
+  spike/                 Phase 0 throwaway iOS spike (deleted after Phase 1)
+  src/shared/types/      orchestrator-owned schema + migrations
+  src/content/library/   benefit library JSON
+  src/                   app
+  tests/unit  tests/e2e
+  sponsor/PROJECT_INSTRUCTIONS.md (Phase 4)
+  scripts/gate.sh        typecheck, lint, unit, build, E2E
+```
