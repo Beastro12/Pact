@@ -2,7 +2,7 @@
 
 Format: options · choice · reason · reversibility · tag.
 
-## D-001 Where Pact lives — PENDING OWNER
+## D-001 Where Pact lives — ACCEPTED (P, 30 Nov 2026)
 - Options: (a) `pact/` folder in beastro12/mise; (b) new repo.
 - Choice (provisional): (a).
 - Reason: the session can only push to beastro12/mise, on branch `claude/pact-habit-tracker-6xqjoj` (VER, session config). Creating a new repo needs the owner to ask for it. Pact shares no code with Mise.
@@ -36,3 +36,8 @@ Format: options · choice · reason · reversibility · tag.
 - `pact/package.json` with its own lockfile and node_modules. Mise's root `package.json` is untouched.
 - Reason: keeps Mise's Next 16 toolchain and Pact's Vite toolchain from interfering (INF).
 - Reversibility: high.
+
+## D-007 Calorie tracker stays in Mise — OWNER DECIDED (P, 30 Nov 2026)
+- Asked: fold the calorie tracker into Pact? Finding: it was already merged into Mise main (PRs #5, #9) (VER), so no branch conflict exists. It needs a server DB and Oura API, which breaks Pact safety rule 1 (INF).
+- Owner chose: leave it in Mise. No change. Pact branch was brought up to date with main (merge 0bd9b73).
+- Reversibility: high. A local-only "eating" library habit could be added later.

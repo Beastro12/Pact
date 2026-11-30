@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 0 — Setup and iOS spike.** Status: plan sent to owner, waiting for his read. No app code written yet.
+**Phase 0 — Setup and iOS spike.** Status: owner said run it (30 Nov 2026, P). Build lead working in a worktree.
 Branch: `claude/pact-habit-tracker-6xqjoj` (repo beastro12/mise, folder `pact/`).
 
 ## Owner's answers — do not ask again (P, given 30 Nov 2026)
@@ -24,7 +24,7 @@ Branch: `claude/pact-habit-tracker-6xqjoj` (repo beastro12/mise, folder `pact/`)
 | Build team | Lean: orchestrator, one build lead, separate reviewer per merge |
 
 ## Open questions for the owner (only his decisions)
-1. **Location** (D-001): Pact in `pact/` inside the Mise repo, or its own new repo? The build prompt assumed an empty folder; this repo is Mise. Default if no answer: `pact/` folder.
+1. ~~Location~~: `pact/` folder accepted (owner said run the plan as written, 30 Nov 2026, P).
 2. **Hosting for the spike** (D-004): turn on GitHub Pages for beastro12/mise (public repo, free). One setting change on his account.
 3. **Lock-in reading** (from build prompt, `INF`): after locking, returns and rule text change only via a dated amendment with a reason. Confirm at the Phase 1 gate.
 

@@ -13,3 +13,13 @@
 - Done: state files and Phase 0 brief.
 - Waiting on owner: D-001 (location), D-004 (enable GitHub Pages), read of the plan.
 - Next step: on owner OK, spawn build lead (Sonnet) in a worktree with `docs/briefs/phase-0.md`; then reviewer; then merge gate; then send owner the spike checklist.
+
+## 30 Nov 2026 — Phase 0 started
+- Owner said run the plan (P). `pact/` folder accepted. Calorie tracker stays in Mise (D-007, P).
+- Merged origin/main into the branch (0bd9b73). Calorie tracker was already in main, so there was no conflict.
+- Build lead (Sonnet) spawned in a worktree with docs/briefs/phase-0.md.
+
+### RESUME POINT
+- Phase: 0, build lead running.
+- Waiting on owner: D-004 (enable GitHub Pages).
+- Next step: build lead report → reviewer (fresh agent) → merge gate → owner spike checklist. If the session died mid-run: `git worktree list`, review whatever the worktree holds, don't re-spawn blindly.
