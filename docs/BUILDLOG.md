@@ -23,3 +23,14 @@
 - Phase: 0, build lead running.
 - Waiting on owner: D-004 (enable GitHub Pages).
 - Next step: build lead report → reviewer (fresh agent) → merge gate → owner spike checklist. If the session died mid-run: `git worktree list`, review whatever the worktree holds, don't re-spawn blindly.
+
+## 30 Nov 2026 — Phase 0 merged
+- Build lead: tasks 1–7 done. Reviewer round 1: approve-with-fixes (10 findings). Fixes applied (failing tests first, recorded). Reviewer round 2: approve.
+- Merge gate on merged tree: Pact `npm run gate` exit 0 (typecheck, lint, unit 10/10, app + spike build, static URL check, WebKit E2E 6/6). Mise typecheck 0, lint 0, unit 145/145. VER. Mise `next build` and Mise E2E not run locally (no Mise code changed besides two exclude lines) — CI runs them.
+- Mise lint first failed: it scanned the leftover agent worktree in .claude/worktrees. Cause, not a repo bug. Removed the worktree after merge. Lesson: remove worktrees before running Mise lint in the gate.
+- Open nits (Phase 1): URL check misses runtime-built/wss URLs; offline test may not prove SW cache in WebKit (UNV); Pages deploys without gate; main-app CSP vs Vite dev.
+
+### RESUME POINT
+- Phase: 0 merged on branch. Pages deploy workflow triggers on this push.
+- Waiting on: deploy result; if refused by environment protection, owner allows the branch (Settings → Environments → github-pages). Then owner runs the spike checklist on his iPhone and pastes "Copy results".
+- Next step: send owner spike URL + checklist; record results as VER in STATE.md; then write Phase 1 brief.

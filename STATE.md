@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 0 — Setup and iOS spike.** Status: owner said run it (30 Nov 2026, P). Build lead working in a worktree.
+**Phase 0 — Setup and iOS spike.** Status: code merged on branch (gate green). Waiting for spike deploy and owner's iPhone checklist.
 Branch: `claude/pact-habit-tracker-6xqjoj` (repo beastro12/mise, folder `pact/`).
 
 ## Owner's answers — do not ask again (P, given 30 Nov 2026)
