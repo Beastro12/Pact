@@ -12,6 +12,7 @@
     "build": "vite build",
     "build:spike": "vite build --config spike/vite.config.ts",
     "preview:spike": "vite preview --config spike/vite.config.ts --host 127.0.0.1 --port 4173 --strictPort",
+    "check:urls": "node scripts/check-no-urls.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:unit": "vitest run",

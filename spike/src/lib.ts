@@ -8,6 +8,17 @@ export function parseIosVersion(ua: string): string | null {
   return patch === undefined ? `${major}.${minor}` : `${major}.${minor}.${patch}`;
 }
 
+/** Safari's "Version/26.0" token. On iOS 26+ the "OS x_y" part of the UA can be frozen, so show both. */
+export function parseSafariVersionToken(ua: string): string | null {
+  const m = /\bVersion\/(\d+(?:\.\d+)*)/.exec(ua);
+  return m?.[1] ?? null;
+}
+
+/** Text shown on a line whose startup check threw or rejected. */
+export function errorText(e: unknown): string {
+  return `error: ${e instanceof Error ? e.message : String(e)}`;
+}
+
 export function formatBytes(n: number): string {
   if (!Number.isFinite(n) || n < 0) return "unknown";
   if (n < 1024) return `${n} B`;

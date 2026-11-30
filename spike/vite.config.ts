@@ -4,10 +4,11 @@ import { defineConfig } from "vite";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// Pages deploy sets SPIKE_BASE=/mise/. Local and E2E builds use "/".
+// Relative base: the built page works from any path, so it does not matter whether the Pages URL
+// is /mise/ or /Mise/ (repo name casing is unconfirmed).
 export default defineConfig({
   root: here,
-  base: process.env.SPIKE_BASE ?? "/",
+  base: "./",
   publicDir: resolve(here, "public"),
   define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString()) },
   build: { outDir: resolve(here, "..", "dist-spike"), emptyOutDir: true },

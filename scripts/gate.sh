@@ -23,6 +23,9 @@ npm run build
 step "build (spike)"
 npm run build:spike
 
+step "static check: no http(s) URLs in built spike (incl. service worker)"
+npm run check:urls
+
 step "e2e (webkit)"
 npm run test:e2e
 

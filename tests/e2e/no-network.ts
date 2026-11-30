@@ -2,8 +2,11 @@ import type { Page } from "@playwright/test";
 
 /**
  * Safety rule 1: no data leaves the device. Two layers:
- *  1. Records every request the page (and its workers) makes and flags any whose origin
- *     differs from the app's own. data:, blob: and about: URLs stay in-page and are ignored.
+ *  1. Records every request the page makes and flags any whose origin differs from the
+ *     app's own. data:, blob: and about: URLs stay in-page and are ignored.
+ *     LIMIT: Playwright does not report service-worker network traffic in WebKit, so this does
+ *     NOT cover requests made from inside sw.js. That gap is closed by the static URL check in
+ *     scripts/check-no-urls.mjs (run by the gate), which scans sw.js and the bundled JS.
  *  2. Records CSP violations. The CSP (`connect-src 'self'`) can stop an outside request
  *     before the browser reports it as a request, so an attempt would otherwise go unseen.
  *     Any attempt to reach another origin is a bug even when CSP stops it.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatBytes, formatResults, parseIosVersion, yesNo } from "../../spike/src/lib";
+import { errorText, formatBytes, formatResults, parseIosVersion, parseSafariVersionToken, yesNo } from "../../spike/src/lib";
 
 describe("parseIosVersion", () => {
   it("reads an iPhone user agent", () => {
@@ -11,6 +11,23 @@ describe("parseIosVersion", () => {
   });
   it("returns null off iOS", () => {
     expect(parseIosVersion("Mozilla/5.0 (X11; Linux x86_64) Chrome/120")).toBeNull();
+  });
+});
+
+describe("parseSafariVersionToken", () => {
+  it("reads the Version/ token", () => {
+    const ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+    expect(parseSafariVersionToken(ua)).toBe("26.0");
+  });
+  it("returns null when there is none", () => {
+    expect(parseSafariVersionToken("Mozilla/5.0 (X11; Linux x86_64) Chrome/120")).toBeNull();
+  });
+});
+
+describe("errorText", () => {
+  it("prefixes errors", () => {
+    expect(errorText(new Error("boom"))).toBe("error: boom");
+    expect(errorText("plain")).toBe("error: plain");
   });
 });
 

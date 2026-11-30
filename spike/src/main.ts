@@ -1,6 +1,14 @@
 import Dexie, { type EntityTable } from "dexie";
 import "./style.css";
-import { formatBytes, formatResults, parseIosVersion, yesNo, type ResultRow } from "./lib";
+import {
+  errorText,
+  formatBytes,
+  formatResults,
+  parseIosVersion,
+  parseSafariVersionToken,
+  yesNo,
+  type ResultRow,
+} from "./lib";
 
 interface KvRow {
   key: string;
@@ -61,7 +69,8 @@ function collectRows(): ResultRow[] {
   return [
     { label: "Build time", value: __BUILD_TIME__ },
     { label: "User agent", value: navigator.userAgent },
-    { label: "iOS version (parsed)", value: values["ios-version"] ?? "..." },
+    { label: "iOS version, UA-reported (may be frozen on iOS 26+)", value: values["ios-version"] ?? "..." },
+    { label: "Safari Version/ token", value: values["version-token"] ?? "..." },
     { label: "(a) Standalone: navigator.standalone", value: values["standalone-nav"] ?? "..." },
     { label: "(a) Standalone: display-mode media query", value: values["standalone-mq"] ?? "..." },
     { label: "(b) IndexedDB stored", value: values["idb-result"] ?? "..." },
@@ -189,7 +198,8 @@ const secD = section(
 const ua = navigator.userAgent;
 const secInfo = section(
   "This device",
-  line("iOS version", "ios-version"),
+  line("iOS version, UA-reported (may be frozen on iOS 26+)", "ios-version"),
+  line("Safari Version/ token", "version-token"),
   el("p", { class: "line", text: `User agent: ${ua}` }),
   el("p", { class: "line", text: `Build time: ${__BUILD_TIME__}` }),
   line("Service worker", "sw-state"),
@@ -256,11 +266,12 @@ function boot() {
   setValue("standalone-mq", yesNo(mq));
   setValue("standalone-result", navStandalone === true || mq ? "YES, running installed" : "NO, running in a browser tab");
   setValue("ios-version", parseIosVersion(ua) ?? "not iOS / not found");
+  setValue("version-token", parseSafariVersionToken(ua) ?? "not found");
   showPush();
   refreshResults();
-  void loadCounter();
-  void showPersisted();
-  void showEstimate();
+  void loadCounter().catch((e: unknown) => setValue("idb-result", errorText(e)));
+  void showPersisted().catch((e: unknown) => setValue("persisted", errorText(e)));
+  void showEstimate().catch((e: unknown) => setValue("estimate", errorText(e)));
   void registerSw();
 }
 boot();
