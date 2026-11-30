@@ -20,7 +20,7 @@ Format: options · choice · reason · reversibility · tag.
 - Choice: reviewer is a fresh `general-purpose` subagent, never the build lead's own agent, with only the diff + brief + CLAUDE.md as context.
 - Reversibility: high.
 
-## D-004 Hosting for spike and app — PENDING OWNER
+## D-004 Hosting for spike and app — GitHub Pages ENABLED BY OWNER (P, 30 Nov 2026)
 - Options: (a) GitHub Pages via Actions on beastro12/mise (public repo → free); (b) Cloudflare Pages (needs his Cloudflare account).
 - Choice (provisional): (a). URL would be `https://beastro12.github.io/mise/` with Vite `base: '/mise/'` (INF, standard Pages layout).
 - Needs owner: enable Pages (Settings → Pages → Source: GitHub Actions). Touches his account, so his call.

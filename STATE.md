@@ -25,7 +25,7 @@ Branch: `claude/pact-habit-tracker-6xqjoj` (repo beastro12/mise, folder `pact/`)
 
 ## Open questions for the owner (only his decisions)
 1. ~~Location~~: `pact/` folder accepted (owner said run the plan as written, 30 Nov 2026, P).
-2. **Hosting for the spike** (D-004): turn on GitHub Pages for beastro12/mise (public repo, free). One setting change on his account.
+2. ~~Hosting~~: owner enabled GitHub Pages, source GitHub Actions (30 Nov 2026, P). Could not verify via API (proxy blocks the pages endpoint). Possible snag (INF): the `github-pages` environment usually only allows deploys from `main`; our branch may be refused.
 3. **Lock-in reading** (from build prompt, `INF`): after locking, returns and rule text change only via a dated amendment with a reason. Confirm at the Phase 1 gate.
 
 ## Resume procedure
