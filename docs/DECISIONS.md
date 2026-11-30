@@ -41,3 +41,16 @@ Format: options · choice · reason · reversibility · tag.
 - Asked: fold the calorie tracker into Pact? Finding: it was already merged into Mise main (PRs #5, #9) (VER), so no branch conflict exists. It needs a server DB and Oura API, which breaks Pact safety rule 1 (INF).
 - Owner chose: leave it in Mise. No change. Pact branch was brought up to date with main (merge 0bd9b73).
 - Reversibility: high. A local-only "eating" library habit could be added later.
+
+## D-008 Phase 0 toolchain pins (VER, npm registry, 30 Nov 2026)
+- TypeScript pinned to 6.0.3, not 7.x: typescript-eslint 8.72.2 has peer `typescript <6.1.0`.
+- vitest 5.1.0 installed with `--legacy-peer-deps` because of an npm 10.9.9 crash ("edgesOut"). `npm ci` on the lockfile works. Revisit when npm is upgraded.
+- Moderate minimatch advisory (GHSA-g3hv-75wg-m249) in dev-only typescript-eslint deps. Not in the shipped bundle (INF). No `audit fix --force`.
+- Reversibility: high.
+
+## D-009 WebKit for the merge gate
+- The proxy blocked Playwright's WebKit download (VER, 403). Created personal environment "mise" that allows cdn.playwright.dev and playwright.download.prss.microsoft.com. Owner approved via prompt (30 Nov 2026).
+- Reversibility: high (environment settings).
+
+## D-010 Spike base path './'
+- The repo is Beastro12/Mise (capital M), so the Pages URL casing is UNV. Relative base avoids hard-coding it. Reviewer finding 6.
