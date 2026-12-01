@@ -103,6 +103,17 @@ describe("pacts", () => {
     expect(stored?.mode).toBe("limit");
   });
 
+  it("also refuses name and startDate changes after lock, but why stays editable", async () => {
+    const p = await createDraft(draft);
+    await lockPact(p.id);
+    await expect(updateDraft(p.id, { name: "Tablet" })).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { startDate: "2026-12-05" })).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { why: "new words" })).resolves.toMatchObject({ why: "new words" });
+    const stored = (await listPacts())[0];
+    expect(stored?.name).toBe("Phone");
+    expect(stored?.startDate).toBe("2026-12-01");
+  });
+
   it("an unchanged value after lock is not an edit", async () => {
     const p = await createDraft(draft);
     await lockPact(p.id);

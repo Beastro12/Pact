@@ -88,9 +88,10 @@ export async function createDraft(input: DraftInput): Promise<Pact> {
 }
 
 /** Fields that cannot change once a pact is locked (amendments arrive in Phase 3). */
-const FROZEN_AFTER_LOCK = ["ruleText", "returns", "mode", "lengthDays"] as const;
+// name is in the contract sentence and startDate drives day N, so both freeze too. `why` stays editable.
+const FROZEN_AFTER_LOCK = ["name", "startDate", "ruleText", "returns", "mode", "lengthDays"] as const;
 
-export type PactPatch = Partial<Pick<Pact, "name" | "why" | "startDate" | (typeof FROZEN_AFTER_LOCK)[number]>>;
+export type PactPatch = Partial<Pick<Pact, "why" | (typeof FROZEN_AFTER_LOCK)[number]>>;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
