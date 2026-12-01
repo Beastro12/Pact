@@ -78,3 +78,10 @@ Format: options · choice · reason · reversibility · tag.
 - Hand-typed returns land in Phase 2 (simple form); round trip stays Phase 4.
 - Life wheel moves to Phase 3 (it fills from noticed ticks, which arrive in Phase 3).
 - Spike removed in Phase 2 task 0 (Phase 0 checks all passed).
+
+## D-015 Amendments and backfill (orchestrator, 1 Dec 2026, INF — owner may override at the Phase 3 gate)
+- After lock, amendable only via amendPact with a reason: ruleText, returns, lengthDays (≥ current day, 7–90), dailySpendEur. Never: name, startDate, mode, libraryKey, safetyAcks, status, lockedAt, id. Reason: name/start date define the contract and day N.
+- Each amendment stores {at, reason, diff} with plain-text diff; shown on Timeline and (Phase 4) in exports.
+- Backfill: the last 7 days can be edited from History; older days are read-only. Reason: forgetting a night is normal; rewriting old history is not.
+- Noticed ticks live in the log of the day ticked; allowed once the window opens.
+- Finnish stem aliases ("olut*") prefill like aliases; fallback guard words still never prefill (Phase 2 rule).
