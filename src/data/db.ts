@@ -3,6 +3,7 @@
  * too and skips (and reports) invalid records instead of crashing. The lock-in rule lives here.
  */
 import Dexie, { type EntityTable } from "dexie";
+import { isAlcoholPact } from "../lib/library";
 import { DailyLog, Pact, SCHEMA_VERSION, migrate } from "../shared/types";
 
 export interface MetaRow {
@@ -103,13 +104,15 @@ export async function createDraft(input: DraftInput): Promise<Pact> {
 
 /** Fields that cannot change once a pact is locked (amendments arrive in Phase 3). */
 // name is in the contract sentence and startDate drives day N, so both freeze too. `why` stays editable.
-const FROZEN_AFTER_LOCK = ["name", "startDate", "ruleText", "returns", "mode", "lengthDays"] as const;
+const FROZEN_AFTER_LOCK = ["name", "startDate", "ruleText", "returns", "mode", "lengthDays", "dailySpendEur", "libraryKey"] as const;
 
 const EDITABLE_KEYS = new Set<string>([...FROZEN_AFTER_LOCK, "why"]);
 /** Never set through updateDraft. On a locked pact, naming one of these is a lock violation. */
 const PROTECTED_KEYS = new Set<string>(["id", "status", "lockedAt", "amendments"]);
 
-export type PactPatch = Partial<Pick<Pact, "why" | (typeof FROZEN_AFTER_LOCK)[number]>>;
+type Patchable = Pick<Pact, "why" | (typeof FROZEN_AFTER_LOCK)[number]>;
+/** `null` clears an optional field (dailySpendEur, libraryKey). */
+export type PactPatch = { [K in keyof Patchable]?: K extends "dailySpendEur" | "libraryKey" ? Patchable[K] | null : Patchable[K] };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -118,6 +121,7 @@ export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
     const current = await readPact(id);
     const locked = current.status !== "draft";
     const clean: Record<string, unknown> = {};
+    const drop: string[] = [];
     // Whitelist at runtime: types do not stop a caller that casts.
     for (const [k, v] of Object.entries(patch)) {
       if (PROTECTED_KEYS.has(k) && locked) {
@@ -125,12 +129,17 @@ export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
       }
       if (!EDITABLE_KEYS.has(k)) throw new Error(`"${k}" is not an editable field.`);
       if (v === undefined) continue;
-      if (locked && (FROZEN_AFTER_LOCK as readonly string[]).includes(k) && !same(v, current[k as keyof Pact])) {
+      const cleared = v === null && (k === "dailySpendEur" || k === "libraryKey");
+      const incoming = cleared ? undefined : v;
+      if (locked && (FROZEN_AFTER_LOCK as readonly string[]).includes(k) && !same(incoming, current[k as keyof Pact])) {
         throw new LockedError(`This pact is locked. "${k}" can only change by a dated amendment.`);
       }
-      clean[k] = v;
+      if (cleared) drop.push(k);
+      else clean[k] = v;
     }
-    const next = Pact.parse({ ...current, ...clean });
+    const base: Record<string, unknown> = { ...current };
+    for (const k of drop) delete base[k];
+    const next = Pact.parse({ ...base, ...clean });
     await db.pacts.put(next);
     return next;
   });
@@ -163,13 +172,34 @@ export interface LockResult {
   persisted: boolean | null;
 }
 
-export async function lockPact(id: string): Promise<LockResult> {
+/** Raised when a safety guard has not been acknowledged (safety rule 3). */
+export class GuardError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GuardError";
+  }
+}
+
+export interface LockOptions {
+  /** The owner ticked "I've read this" on the alcohol guard. Required to lock a pact that is about alcohol. */
+  alcoholGuardAcknowledged?: boolean;
+}
+
+export async function lockPact(id: string, opts: LockOptions = {}): Promise<LockResult> {
   // One transaction for read-check-write, so two taps cannot both lock. persist() is asked afterwards:
   // awaiting a non-Dexie promise inside a transaction would let it commit early.
   const pact = await db.transaction("rw", db.pacts, db.meta, async () => {
     const current = await readPact(id);
     if (current.status !== "draft") throw new LockedError("This pact is already locked.");
-    const locked = Pact.parse({ ...current, status: "active", lockedAt: new Date().toISOString() });
+    const now = new Date().toISOString();
+    let safetyAcks = current.safetyAcks;
+    if (isAlcoholPact(current)) {
+      if (!opts.alcoholGuardAcknowledged && !safetyAcks?.alcoholGuardAt) {
+        throw new GuardError("Read the alcohol warning and tick the box before you lock this pact.");
+      }
+      safetyAcks = { ...safetyAcks, alcoholGuardAt: safetyAcks?.alcoholGuardAt ?? now };
+    }
+    const locked = Pact.parse({ ...current, ...(safetyAcks ? { safetyAcks } : {}), status: "active", lockedAt: now });
     await db.pacts.put(locked);
     await db.meta.delete(`wizardStep:${id}`);
     return locked;

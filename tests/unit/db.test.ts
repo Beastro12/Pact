@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  GuardError,
   LockedError,
   createDraft,
   db,
@@ -217,5 +218,58 @@ describe("meta", () => {
     await db.delete();
     await db.open();
     expect(await getMeta<number>("schemaVersion")).toBe(SCHEMA_VERSION);
+  });
+});
+
+describe("returns, daily spend and the alcohol guard (Phase 2)", () => {
+  it("dailySpendEur and libraryKey are editable in a draft and frozen after lock", async () => {
+    const p = await createDraft(draft);
+    const u = await updateDraft(p.id, { dailySpendEur: 12.5, libraryKey: "phone", returns: [RETURN] });
+    expect(u.dailySpendEur).toBe(12.5);
+    expect(u.libraryKey).toBe("phone");
+    await lockPact(p.id);
+    await expect(updateDraft(p.id, { dailySpendEur: 20 })).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { libraryKey: "gaming" })).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { dailySpendEur: null })).rejects.toBeInstanceOf(LockedError);
+    // Same value is not an edit.
+    await expect(updateDraft(p.id, { dailySpendEur: 12.5 })).resolves.toMatchObject({ dailySpendEur: 12.5 });
+    expect((await listPacts())[0]?.dailySpendEur).toBe(12.5);
+  });
+
+  it("null clears dailySpendEur and libraryKey on a draft", async () => {
+    const p = await createDraft(draft);
+    await updateDraft(p.id, { dailySpendEur: 5, libraryKey: "phone" });
+    const u = await updateDraft(p.id, { dailySpendEur: null, libraryKey: null });
+    expect(u.dailySpendEur).toBeUndefined();
+    expect(u.libraryKey).toBeUndefined();
+  });
+
+  it("refuses to lock an alcohol pact without the acknowledgement, by name or by library key", async () => {
+    for (const name of ["Wine", "Drinking less", "Evening beers", "social drinking"]) {
+      const p = await createDraft({ ...draft, name });
+      await expect(lockPact(p.id)).rejects.toBeInstanceOf(GuardError);
+      expect((await listPacts()).find((x) => x.id === p.id)?.status).toBe("draft");
+    }
+    const k = await createDraft({ ...draft, name: "Sundays" });
+    await updateDraft(k.id, { libraryKey: "alcohol" });
+    await expect(lockPact(k.id)).rejects.toBeInstanceOf(GuardError);
+  });
+
+  it("locks an alcohol pact with the acknowledgement and stores when it was given", async () => {
+    const p = await createDraft({ ...draft, name: "Wine" });
+    const { pact } = await lockPact(p.id, { alcoholGuardAcknowledged: true });
+    expect(pact.status).toBe("active");
+    expect(pact.safetyAcks?.alcoholGuardAt).toMatch(/^\d{4}-\d\d-\d\dT/);
+  });
+
+  it("a pact that is not about alcohol locks without it and stores no ack", async () => {
+    const p = await createDraft(draft);
+    const { pact } = await lockPact(p.id);
+    expect(pact.safetyAcks).toBeUndefined();
+  });
+
+  it("safetyAcks cannot be set through updateDraft", async () => {
+    const p = await createDraft({ ...draft, name: "Wine" });
+    await expect(updateDraft(p.id, { safetyAcks: { alcoholGuardAt: "2026-12-01T10:00:00.000Z" } } as never)).rejects.toThrow(/not an editable field/);
   });
 });
