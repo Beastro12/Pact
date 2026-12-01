@@ -113,10 +113,18 @@ function usable(p: string): boolean {
   return p.length > 0 && p !== "*" && !p.startsWith("* ");
 }
 
+/** A library alias ending in * needs a stem of at least 4 letters, with no spaces (Phase 3). Fallback words are exempt. */
+export const MIN_STEM_LETTERS = 4;
+function stemOk(p: string): boolean {
+  if (!p.endsWith("*")) return true;
+  const stem = p.slice(0, -1);
+  return [...stem].length >= MIN_STEM_LETTERS && !stem.includes(" ");
+}
+
 /** The library's own words for a key: its aliases and its name. */
 function libraryPhrases(lib: Library, key: LibraryKey): string[] {
   const entry = lib.entries[key];
-  return [...(entry?.aliases ?? []), ...(entry?.name ? [entry.name] : [])].map(normalizePhrase).filter(usable);
+  return [...(entry?.aliases ?? []), ...(entry?.name ? [entry.name] : [])].map(normalizePhrase).filter(usable).filter(stemOk);
 }
 
 function fallbackPhrases(key: LibraryKey): string[] {
