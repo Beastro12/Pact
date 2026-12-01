@@ -15,78 +15,98 @@
     {
       "id": "pho-study",
       "dimension": "mood",
-      "text": "One study reported that blocking mobile internet for two weeks improved well-being, mental health and sustained attention. Most people improved on at least one measure.",
+      "text": "In a trial with 467 adults in the US and Canada, blocking mobile internet on the phone for two weeks improved well-being, mental health and sustained attention. 91% improved on at least one, though many did not keep the block on the whole time.",
       "windowStartDay": 1,
       "windowEndDay": 14,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "Blocking mobile internet for two weeks (PNAS Nexus 2025)",
-        "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
+        "title": "Castelo et al. 2025, Blocking mobile internet on smartphones improves sustained attention, mental health, and subjective well-being (PNAS Nexus; PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
       },
-      "howItFeels": "Strange at first. You reach for it and it's not useful.",
-      "lookFor": "Compare your mood on day 1 and day 14.",
-      "helpIt": "Turn off mobile data or use a block app.",
-      "whatItAdds": "Early gains show it is worth it."
+      "howItFeels": "Strange at first. You reach for the phone and there is nothing to open.",
+      "lookFor": "Rate your mood from 1 to 5 each evening and compare day 1 with day 14.",
+      "helpIt": "Turn off mobile data, or use a blocking app with a lock.",
+      "whatItAdds": "Seeing early gains makes the next two weeks easier to keep."
     },
     {
       "id": "pho-attn",
       "dimension": "brain",
-      "text": "Your attention may hold longer.",
+      "text": "In the same trial, sustained attention improved after two weeks. The authors say the gain was about as large as being ten years younger.",
       "windowStartDay": 7,
-      "windowEndDay": 30,
-      "tag": "INF",
+      "windowEndDay": 21,
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
       "howItFeels": "Reading or working feels less scattered.",
-      "lookFor": "Time how long you can focus on one task.",
-      "helpIt": "Use a 25-minute focus timer.",
-      "whatItAdds": "Better focus helps at work."
+      "lookFor": "Time how long you can stay on one task before switching, in week 1 and in week 3.",
+      "helpIt": "Work in 25-minute blocks with the phone in another room.",
+      "whatItAdds": "Better focus helps at work and with reading for pleasure."
     },
     {
       "id": "pho-time",
       "dimension": "time",
-      "text": "You may get time back.",
+      "text": "In the same trial, average daily screen time fell from about 5 hours 14 minutes to 2 hours 41 minutes while mobile internet was blocked.",
       "windowStartDay": 1,
-      "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Gaps appear where you used to scroll.",
-      "lookFor": "Compare your screen-time report.",
-      "helpIt": "Fill the first gap with a set action.",
-      "whatItAdds": "Time back goes to people or rest."
+      "windowEndDay": 14,
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
+      "howItFeels": "Gaps appear in the day where you used to scroll.",
+      "lookFor": "Check your phone's weekly screen-time report and compare it with the week before the pact.",
+      "helpIt": "Decide now what you will do in the first gap of the day.",
+      "whatItAdds": "Time back can go to people, rest or something you have been putting off."
     },
     {
       "id": "pho-sleep",
       "dimension": "sleep_energy",
-      "text": "You may fall asleep sooner without late scrolling.",
+      "text": "In the same trial, sleep rose a little: from 7.1 to 7.4 hours a night on average, by people's own report.",
       "windowStartDay": 3,
       "windowEndDay": 21,
-      "tag": "INF",
-      "howItFeels": "Bed feels calmer.",
-      "lookFor": "Note when you fall asleep.",
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
+      "howItFeels": "Bed feels calmer without the last scroll.",
+      "lookFor": "Note roughly when you fall asleep and when you wake, and compare week 1 with week 3.",
       "helpIt": "Charge the phone outside the bedroom.",
-      "whatItAdds": "Better sleep lifts everything."
+      "whatItAdds": "A little more sleep makes the whole next day easier."
     },
     {
       "id": "pho-mood",
       "dimension": "mood",
-      "text": "Your mood may be steadier.",
-      "windowStartDay": 5,
+      "text": "In the same trial, day-to-day mood improved step by step over the two weeks, and the gains lasted after the block ended.",
+      "windowStartDay": 7,
       "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Less restless.",
-      "lookFor": "Watch your 7-day mood.",
-      "helpIt": "Take a walk without the phone.",
-      "whatItAdds": "Calmer mood helps your relationships."
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
+      "howItFeels": "Less restless, more settled.",
+      "lookFor": "Check your 7-day mood average every Sunday.",
+      "helpIt": "Take one walk a day without the phone.",
+      "whatItAdds": "A calmer mood helps your relationships."
     },
     {
       "id": "pho-social",
       "dimension": "social",
-      "text": "You may be more present with people.",
+      "text": "In the same trial, people felt more socially connected and spent more time with others in person.",
       "windowStartDay": 3,
       "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Conversations feel fuller.",
-      "lookFor": "Notice how often you glance at the phone.",
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
+      "howItFeels": "Conversations feel fuller when the phone is not on the table.",
+      "lookFor": "Count how many times you glance at the phone during one dinner.",
       "helpIt": "Leave the phone in another room at dinner.",
-      "whatItAdds": "Presence strengthens relationships."
+      "whatItAdds": "Full attention strengthens relationships."
     },
     {
       "id": "pho-work",
@@ -96,33 +116,37 @@
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Longer stretches of focus.",
-      "lookFor": "Count tasks done each day.",
-      "helpIt": "Keep the phone out of reach while working.",
-      "whatItAdds": "Output builds confidence."
+      "lookFor": "Count the tasks you finish each day and compare week 1 with week 4.",
+      "helpIt": "Keep the phone out of reach while you work.",
+      "whatItAdds": "Visible progress builds confidence."
     },
     {
       "id": "pho-body",
       "dimension": "body",
-      "text": "Neck strain may ease and you may move more.",
+      "text": "In the same trial, people without mobile internet spent more time exercising and outdoors in nature.",
       "windowStartDay": 3,
       "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Looser neck and shoulders.",
-      "lookFor": "Rate neck and shoulder tension 1–5 on day 1 and day 14.",
-      "helpIt": "Look up and stretch hourly.",
-      "whatItAdds": "A loose neck makes long work days and sleep more comfortable."
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
+      "howItFeels": "More time on your feet, more steps.",
+      "lookFor": "Check your step count each evening and compare week 1 with week 3.",
+      "helpIt": "Use one usual scrolling slot for a walk outside.",
+      "whatItAdds": "Moving more helps sleep and mood."
     },
     {
       "id": "pho-money",
       "dimension": "money",
-      "text": "You may make fewer impulse purchases and in-app buys.",
+      "text": "You may make fewer impulse and in-app purchases.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare last month's in-app spend in your bank app with this month's.",
-      "helpIt": "Move the daily amount to savings weekly.",
-      "whatItAdds": "Savings can fund something else.",
+      "howItFeels": "You will notice it in your bank app, not in your body.",
+      "lookFor": "Open your bank app and compare this month's in-app and impulse spending with last month's.",
+      "helpIt": "At the end of each week, move what you would have spent into savings.",
+      "whatItAdds": "Saved money can pay for something you chose on purpose.",
       "amountFormula": "dailySpend×day"
     },
     {
@@ -133,36 +157,53 @@
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Boring at first, then interesting.",
-      "lookFor": "Name one thing you noticed.",
+      "lookFor": "Each evening, name one thing you noticed that you would have missed while scrolling.",
       "helpIt": "Carry a book.",
       "whatItAdds": "Things you notice become things to talk about with people."
     },
     {
       "id": "pho-self",
       "dimension": "self",
-      "text": "Putting the phone down on purpose has become something you can do.",
-      "windowStartDay": 24,
-      "windowEndDay": 60,
-      "tag": "INF",
+      "text": "In the same trial, people's sense of self-control rose after two weeks without mobile internet.",
+      "windowStartDay": 10,
+      "windowEndDay": 30,
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      },
       "howItFeels": "Easier than week one, with off days.",
-      "lookFor": "Count phone-free meals or walks this week.",
-      "helpIt": "Pick one daily moment that is always phone-free.",
-      "whatItAdds": "Phone-free moments make time for people and sleep."
+      "lookFor": "Count your phone-free meals or walks this week.",
+      "helpIt": "Pick one moment of the day that is always phone-free.",
+      "whatItAdds": "Feeling in charge of the phone makes other changes feel possible."
     },
     {
       "id": "pho-cue",
       "dimension": "self",
-      "text": "Reaching for the phone often eases as the routine changes.",
+      "text": "Reaching for the phone is a habit, and new habits take time. In a study of people building new daily habits, it took 18 to 254 days, and missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 45,
-      "tag": "INF",
-      "howItFeels": "Hand moves before you decide.",
-      "lookFor": "Count how often you reach for it.",
+      "tag": "VER",
+      "source": {
+        "title": "Lally et al. 2010, How are habits formed: modelling habit formation in the real world (Eur J Soc Psychol)",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      },
+      "howItFeels": "Your hand moves before you decide.",
+      "lookFor": "For one hour, tally each time you reach for the phone. Repeat a week later.",
       "helpIt": "Move the apps off the home screen.",
-      "whatItAdds": "Fewer automatic checks means fewer broken conversations and tasks."
+      "whatItAdds": "Fewer automatic checks mean fewer broken conversations and tasks."
     }
   ],
   "notes": [
+    {
+      "id": "pho-note-comply",
+      "text": "In that trial, only about a quarter of the people who signed up kept the block on for at least 10 of the 14 days. Benefits were larger for those who did, but people who used it less also improved.",
+      "tag": "VER",
+      "source": {
+        "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938"
+      }
+    },
     {
       "id": "pho-note-med",
       "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
