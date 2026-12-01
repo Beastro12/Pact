@@ -177,3 +177,13 @@
 ### RESUME POINT
 - Running: research fixes 1–15 (agent-a61c447…), Phase 3 round 3 (agent-ac8b301…).
 - Next: re-reviews → merge Phase 3 code, then research content (rebase-merge; both touch nothing of each other except library-content test expectations) → audit D (Finnish via Kotus+Voikko; voikko apt package installed) → audit F–I, L.
+
+## 2 Dec 2026 ~00:30 Helsinki — Phase 3 deployed; research merge gate failed
+- Phase 3 merged to main ab90cc7 (gate ×2 exit 0: unit 203, E2E 44; phase3 ×3 33/33). VER.
+- Research content (1b105d0, reviewer approve ×2; both support lines and 5 live pages re-verified by reviewer) merged onto it in /home/user/pact-gate: gate FAILED ×2. P2-9 deterministic (exact-text locator vs note that now carries a source link); P3-6 intermittent (note input empty on Timeline after an amendment; possibly a real NoticedBox sync bug). Merge kept OFF main as origin/claude/research-merge (85c5026). Phase 3 lead diagnosing with evidence.
+- Corrigendum (de Visser & Piper 2022) raw text unreachable (publisher Cloudflare; no PMC). Quote labelled as WebFetch-based in sources.md; claim rests on the primary 2020 paper (VER). Owner could open it in a browser to confirm.
+- Audit D started: Finnish aliases verified with Kotus list + Voikko, on top of research-merge.
+
+### RESUME POINT
+- Running: Phase 3 lead (fix-research-merge: P2-9, P3-6 diagnosis), content lead (finnish-verified).
+- Next: fixes → reviewer → gate ×2 → main (research live) → Finnish → reviewer → gate → main → audit F–I, L.
