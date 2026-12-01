@@ -1,6 +1,7 @@
-name: Pact spike (Pages)
+name: Pact (Pages)
 
-# Deploys the Phase 0 iOS spike from main. Runs the full gate first, so nothing ungated goes live.
+# Deploys the app at the site root and the Phase 0 spike under spike/ from main.
+# Runs the full gate first (which also assembles site/), so nothing ungated goes live.
 on:
   workflow_dispatch:
   push:
@@ -19,18 +20,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps webkit
       - run: npm run gate
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist-spike
+          path: site
 
   deploy:
     needs: build
@@ -40,4 +41,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

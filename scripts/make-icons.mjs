@@ -5,8 +5,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "spike", "public");
-mkdirSync(outDir, { recursive: true });
+const here = dirname(fileURLToPath(import.meta.url));
+const outDirs = [join(here, "..", "spike", "public"), join(here, "..", "public")]; // spike and app
+for (const d of outDirs) mkdirSync(d, { recursive: true });
 
 const BG = [0x1f, 0x4d, 0x3a];
 const FG = [0xff, 0xff, 0xff];
@@ -71,6 +72,6 @@ for (const [name, size] of [
   ["icon-512.png", 512],
   ["apple-touch-icon.png", 180],
 ]) {
-  writeFileSync(join(outDir, name), png(size));
+  for (const d of outDirs) writeFileSync(join(d, name), png(size));
   console.log("wrote", name);
 }

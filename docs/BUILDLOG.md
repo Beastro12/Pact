@@ -90,3 +90,15 @@
 - Phase 1: build lead applying review round 1 in worktree agent-abc19232efe4ecbcc (branch worktree-agent-abc19232efe4ecbcc).
 - Waiting on owner: spike restart check BEFORE the Phase 1 merge to main.
 - Next step: fixes → reviewer re-check of 2a56b46..HEAD → remove worktree → merge gate → push main (deploys) → owner Phase 1 checklist + D-013 confirmation.
+
+## 1 Dec 2026 — Phase 1 merge gate (local, NOT pushed)
+- Review rounds: 2a56b46 approve-with-fixes → fb461a3 approve → 4fead12 approve. Build lead's "53 unit tests" was a miscount (reviewer counted every commit; VER).
+- Merge gate on merged tree (worktree removed first): exit 0. Unit 51, check-no-urls OK (24 files, 3 dirs), WebKit E2E 21/21 (spike 6, app 14, pages 1). VER.
+- Held: push to main deploys the app over the spike at /Pact/. Waiting for owner's spike restart check first.
+- Phase 2 backlog (reviewer nits): E2E 12 must assert Save button found + "date changed" alert; check-no-urls template forms `` `//${ `` and `}//${`; Today shows an error when the initial load rejects (today: stuck on "Loading"); serve-pages.mjs prefix check (path.relative).
+- OPEN 6 cleanup after owner's Phase 1 gate: delete spike/, spike + pages Playwright projects, serve-pages.mjs, pages.spec.ts, spike allowlist entries, build:site spike copy, navigateFallbackDenylist.
+
+### RESUME POINT
+- Phase 1 merged LOCALLY on main (commit below), not pushed. If this container was lost: the branch `worktree-agent-abc19232efe4ecbcc` was never pushed either — check `git log origin/main` vs local before redoing anything.
+- Waiting on owner: spike "close: kept/lost, restart: kept/lost".
+- Next step: on reply, record it in STATE.md, push main (deploys), send owner the Phase 1 checklist + D-013 confirmation, then Phase 1 gate → OPEN 6 cleanup → Phase 2 brief.
