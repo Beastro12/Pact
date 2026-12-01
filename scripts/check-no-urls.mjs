@@ -1,36 +1,49 @@
 // Static check for safety rule 1 (no data leaves the device).
 // Playwright cannot see service-worker traffic in WebKit, so scan the built output instead:
-// fail if any http(s) URL appears in the service worker, the bundled JS, the HTML or the manifest,
-// except the exact allowlisted strings below.
+// fail if any network-looking URL appears in the service worker, the bundled JS, the HTML or the manifest,
+// except the allowlisted strings below, each tied to the file pattern where it was read.
 //
-// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist and dist-spike)
+// Flags: http(s):// and ws(s):// URLs, and protocol-relative //host.tld URLs. It fails closed: a false
+// positive means adding a reasoned, file-scoped allowlist entry, never loosening the pattern.
+//
+// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist, dist-spike and site)
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, extname, join, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-// Dexie 4.4.7 error-message strings. They are text in thrown Error messages, never fetched. VER (checked in the bundle).
-// Every other entry below was read in the built bundle (Phase 1, 1 Dec 2026): a label or namespace string, never fetched.
-const ALLOWED = new Set([
-  "http://bit.ly/2kdckMn",
-  "https://tinyurl.com/y2uuvskb",
+// Each entry: the exact string, the files it may appear in ("<scan dir name>/<path inside it>"), and why.
+// `site` is the assembled Pages artifact: a copy of dist at its root and of dist-spike under spike/.
+const APP_JS = String.raw`(dist|site)/assets/index-[\w-]+\.js`;
+const SPIKE_JS = String.raw`(dist-spike|site/spike)/assets/index-[\w-]+\.js`;
+const WORKBOX = String.raw`(dist|site)/workbox-[\w-]+\.js`;
+const re = (...parts) => new RegExp(`^(?:${parts.join("|")})$`);
+
+const ALLOWED = [
+  // Dexie 4.4.7 error-message strings: text in thrown Errors, never fetched. VER (read in both bundles).
+  { url: "http://bit.ly/2kdckMn", files: re(APP_JS, SPIKE_JS) },
+  { url: "https://tinyurl.com/y2uuvskb", files: re(APP_JS, SPIKE_JS) },
   // Preact: XML namespace identifiers passed to createElementNS. Identifiers, not requests.
-  "http://www.w3.org/2000/svg",
-  "http://www.w3.org/1998/Math/MathML",
-  "http://www.w3.org/1999/xhtml",
+  { url: "http://www.w3.org/2000/svg", files: re(APP_JS) },
+  { url: "http://www.w3.org/1998/Math/MathML", files: re(APP_JS) },
+  { url: "http://www.w3.org/1999/xhtml", files: re(APP_JS) },
   // Zod: the IPv6 check builds `http://[${ip}]` as a string for new URL() to parse. Parsing only, no fetch.
-  "http://[${e}]",
+  { url: "http://[${e}]", files: re(APP_JS) },
   // Zod: $schema label strings for z.toJSONSchema output. The app never calls it; never fetched.
-  "https://json-schema.org/draft/2020-12/schema",
-  "http://json-schema.org/draft-07/schema#",
-  "http://json-schema.org/draft-04/schema#",
+  { url: "https://json-schema.org/draft/2020-12/schema", files: re(APP_JS) },
+  { url: "http://json-schema.org/draft-07/schema#", files: re(APP_JS) },
+  { url: "http://json-schema.org/draft-04/schema#", files: re(APP_JS) },
   // Workbox: text inside a console.warn message in the service-worker helper bundle.
-  "https://bit.ly/wb-precache",
-]);
+  { url: "https://bit.ly/wb-precache", files: re(WORKBOX) },
+];
 
 const SCAN_EXT = new Set([".js", ".mjs", ".html", ".webmanifest", ".json", ".css"]);
-const URL_RE = /https?:\/\/[^\s"'`)<>\\]+/g;
+// Absolute URLs with a network scheme (case-insensitive).
+const SCHEME_RE = /\b(?:https?|wss?):\/\/[^\s"'`)<>\\]+/gi;
+// Protocol-relative URLs: //host.tld at the start of a string/attribute/argument. Needs a quote, bracket, `=` or
+// comma right before it and a dotted host right after it, so `// comment` and regex literals do not match.
+const PROTO_REL_RE = /(?<=["'`(=,])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?=[/\s"'`)<>?#:]|$)[^\s"'`)<>\\]*/gi;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -40,16 +53,22 @@ function* walk(dir) {
   }
 }
 
-const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => resolve(d)) : [join(root, "dist"), join(root, "dist-spike")];
-const offences = [];
+const dirs = process.argv.slice(2).length
+  ? process.argv.slice(2).map((d) => resolve(d))
+  : [join(root, "dist"), join(root, "dist-spike"), join(root, "site")];
+const offences = new Set();
 let filesScanned = 0;
 
 for (const dir of dirs) {
+  const scanName = basename(dir);
   for (const file of walk(dir)) {
     filesScanned++;
+    const where = `${scanName}/${relative(dir, file).split("\\").join("/")}`;
     const text = readFileSync(file, "utf8");
-    for (const url of text.match(URL_RE) ?? []) {
-      if (!ALLOWED.has(url)) offences.push(`${file}: ${url}`);
+    const found = [...(text.match(SCHEME_RE) ?? []), ...(text.match(PROTO_REL_RE) ?? [])];
+    for (const url of found) {
+      const ok = ALLOWED.some((a) => a.url === url && a.files.test(where));
+      if (!ok) offences.add(`${where}: ${url}`);
     }
   }
 }
@@ -58,9 +77,9 @@ if (filesScanned === 0) {
   console.error("check-no-urls: no files scanned (did you build first?)");
   process.exit(2);
 }
-if (offences.length > 0) {
-  console.error("check-no-urls: FAIL. http(s) URLs found outside the allowlist:");
+if (offences.size > 0) {
+  console.error("check-no-urls: FAIL. Network URLs found outside the file-scoped allowlist:");
   for (const o of offences) console.error("  " + o);
   process.exit(1);
 }
-console.log(`check-no-urls: OK (${filesScanned} files scanned, ${ALLOWED.size} allowlisted strings)`);
+console.log(`check-no-urls: OK (${filesScanned} files scanned in ${dirs.length} dirs, ${ALLOWED.length} scoped allowlist entries)`);

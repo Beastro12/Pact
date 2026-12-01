@@ -1,7 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
 // WebKit only (CLAUDE.md rule 5). Run with `--trace off` (npm run test:e2e does).
-// Two servers: the Phase 0 spike on 4173 (kept until the Phase 1 gate) and the app on 4174.
+//
+// The servers only serve what is already built: dist, dist-spike and site/ (the Pages artifact). They never
+// build, so the bytes under test are the bytes the gate uploads. `npm run gate` builds first; for a manual run:
+//   npm run build && npm run build:spike && npm run build:site && npm run test:e2e
 const webkit = { ...devices["iPhone 13"], browserName: "webkit" as const };
 
 export default defineConfig({
@@ -14,19 +17,11 @@ export default defineConfig({
   projects: [
     { name: "spike", testMatch: "spike.spec.ts", use: { ...webkit, baseURL: "http://127.0.0.1:4173" } },
     { name: "app", testMatch: "app.spec.ts", use: { ...webkit, baseURL: "http://127.0.0.1:4174" } },
+    { name: "pages", testMatch: "pages.spec.ts", use: { ...webkit, baseURL: "http://127.0.0.1:4175" } },
   ],
   webServer: [
-    {
-      command: "npm run build:spike && npm run preview:spike",
-      url: "http://127.0.0.1:4173",
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
-    {
-      command: "npm run build && npm run preview",
-      url: "http://127.0.0.1:4174",
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
+    { command: "npm run preview:spike", url: "http://127.0.0.1:4173", reuseExistingServer: false, timeout: 60_000 },
+    { command: "npm run preview", url: "http://127.0.0.1:4174", reuseExistingServer: false, timeout: 60_000 },
+    { command: "node scripts/serve-pages.mjs 4175", url: "http://127.0.0.1:4175/Pact/", reuseExistingServer: false, timeout: 60_000 },
   ],
 });
