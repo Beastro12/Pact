@@ -60,3 +60,14 @@ Format: options · choice · reason · reversibility · tag.
 - Owner created public Beastro12/Pact. Moved with `git subtree split --prefix=pact` (history kept). Workflows moved to the repo root and paths adjusted.
 - D-004 now applies to the Pact repo: Pages, source GitHub Actions, deploys from `main` after the full gate.
 - The Mise branch `claude/pact-habit-tracker-6xqjoj` is obsolete; Mise main never had Pact. Mise's Pages setting can be turned off by the owner.
+
+## D-012 Phase 5 precondition met (VER, owner's iPhone, 1 Dec 2026)
+- Home-screen app exposes PushManager and Notification; permission request returned "granted". Phase 5 stays in the plan.
+- Not yet proven: an actual push arriving on the phone (needs the sender). First Phase 5 task tests that. UNV.
+
+## D-013 Phase 1 contract choices (orchestrator, INF — owner confirms at the Phase 1 gate)
+- Contract sentence effort: abstain → "no {name}"; limit → "{ruleText}". Returns: first three texts; none → "the returns I write down as I go". "by day D" = latest listed window end, capped at length.
+- After lock, ruleText/returns/mode/lengthDays are refused by the data layer; amendments come in Phase 3.
+- CSP meta injected only in production builds so `vite dev` works. Tests run on the production build.
+- Pages layout from Phase 1: app at /Pact/, spike at /Pact/spike/ until the Phase 1 gate.
+- Zod 4.6.7 pinned (published 12 Oct 2026, VER npm).

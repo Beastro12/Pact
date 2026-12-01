@@ -69,3 +69,13 @@
 ### RESUME POINT
 - Waiting on owner: run 2 from the home-screen icon + kept/lost after swipe-close and phone restart.
 - Next step: record run 2; decide Phase 5 go/park; write Phase 1 brief.
+
+## 1 Dec 2026 — spike run 2 (home-screen app) and Phase 1 start
+- Run 2 from the icon: standalone YES, persist YES, Push/Notification present and permission granted, SW cached. VER (owner paste). Restart survival not yet reported.
+- Phase 5 precondition met (D-012). Phase 0 gate passed except the restart check, parked, does not block Phase 1.
+- Orchestrator wrote schema v1 + migration framework in src/shared/types (typecheck, lint, smoke test pass), Phase 1 brief, D-013.
+
+### RESUME POINT
+- Phase 1: build lead running from docs/briefs/phase-1.md in a worktree.
+- Owed by owner: kept/lost after swipe-close and phone restart (spike, home-screen icon).
+- Next step: build lead report → reviewer → merge gate (remove worktree first) → deploy → owner Phase 1 checklist + confirm D-013 lock-in reading.

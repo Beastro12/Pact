@@ -4,8 +4,20 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 0 — Setup and iOS spike.** Status: code done, gate green, moved to its own repo. Waiting for spike deploy and owner's iPhone checklist.
+**Phase 1 — Walking skeleton.** Status: brief written, build lead starting. Phase 0 spike passed on owner's iPhone (see below); restart-survival result still owed.
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
+
+## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
+| Check | Safari tab | Home-screen app |
+|---|---|---|
+| (a) standalone | NO | **YES** (VER) |
+| (b) IndexedDB write | works | works (VER); swipe-close + phone restart survival: **not yet reported** |
+| (c) persist() / persisted() | NO / NO | **YES / YES** (VER) |
+| (d) Push + Notification API | missing | **present, permission granted** (VER) |
+| Service worker | registered, shell cached | registered, shell cached (VER) |
+- iOS likely 27 (Safari Version/27.2; OS in UA frozen at 18_7). INF.
+- Home-screen app and Safari tab keep separate storage (counts 5 vs 2). INF. Owner must always use the icon.
+- Push *delivery* not yet tested (needs the Phase 5 sender). UNV.
 
 ## Owner's answers — do not ask again (P, given 30 Nov 2026)
 
