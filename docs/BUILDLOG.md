@@ -157,3 +157,14 @@
 - Fix: removed them, re-ignored, eslint ignores .claude/ (agent worktrees) too. Gate from clean worktree: exit 0. Pushed.
 - Lesson: orchestrator stages explicit paths only (no `git add -A`) and checks `git status --short` before each commit.
 - Phase 3 content (Finnish aliases) done: 4a7bc8f, content test 101/101. Reviewer next. Phase 3 code lead running.
+
+## 1 Dec 2026 21:50 UTC — usage limit hit, resumed
+- Both running agents (research redo, Phase 3 review fixes) stopped on the 5-hour usage limit (VER: HTTP 429, "resets 9:50pm UTC"). The heartbeats at 20:08 and 21:08 UTC were queued while the session was out of usage. Uncommitted work was intact in both worktrees (VER, git status). Resumed both at 21:53 UTC via SendMessage, not respawned.
+- Lesson: agents now commit after each finished unit, so an interruption loses less.
+- Phase 3 review (1346da8): approve-with-fixes. Save/tick race reproduced at the data layer (VER), duplicate return ids accepted, setNoticed future dates, silent alias drops. Fixes in progress.
+- Finnish aliases (4a7bc8f) reviewed: approve-with-fixes, judged from memory (INF). NOT merged; redo against Kotus + Voikko is queued (audit D).
+
+### RESUME POINT
+- Running: research redo (worktree agent-a61c447…), Phase 3 fixes (agent-ac8b301…).
+- Queued: audit D (Finnish aliases via Kotus list + Voikko; voikko-fi is apt-installed in this container but must be re-installed after a container rebuild), then audit F–I, L.
+- Next step: Phase 3 fixes → re-review → merge gate; research → review → merge.
