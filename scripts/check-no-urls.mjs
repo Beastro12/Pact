@@ -3,7 +3,7 @@
 // fail if any http(s) URL appears in the service worker, the bundled JS, the HTML or the manifest,
 // except the exact allowlisted strings below.
 //
-// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist-spike)
+// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist and dist-spike)
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,23 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Dexie 4.4.7 error-message strings. They are text in thrown Error messages, never fetched. VER (checked in the bundle).
-const ALLOWED = new Set(["http://bit.ly/2kdckMn", "https://tinyurl.com/y2uuvskb"]);
+// Every other entry below was read in the built bundle (Phase 1, 1 Dec 2026): a label or namespace string, never fetched.
+const ALLOWED = new Set([
+  "http://bit.ly/2kdckMn",
+  "https://tinyurl.com/y2uuvskb",
+  // Preact: XML namespace identifiers passed to createElementNS. Identifiers, not requests.
+  "http://www.w3.org/2000/svg",
+  "http://www.w3.org/1998/Math/MathML",
+  "http://www.w3.org/1999/xhtml",
+  // Zod: the IPv6 check builds `http://[${ip}]` as a string for new URL() to parse. Parsing only, no fetch.
+  "http://[${e}]",
+  // Zod: $schema label strings for z.toJSONSchema output. The app never calls it; never fetched.
+  "https://json-schema.org/draft/2020-12/schema",
+  "http://json-schema.org/draft-07/schema#",
+  "http://json-schema.org/draft-04/schema#",
+  // Workbox: text inside a console.warn message in the service-worker helper bundle.
+  "https://bit.ly/wb-precache",
+]);
 
 const SCAN_EXT = new Set([".js", ".mjs", ".html", ".webmanifest", ".json", ".css"]);
 const URL_RE = /https?:\/\/[^\s"'`)<>\\]+/g;
@@ -24,7 +40,7 @@ function* walk(dir) {
   }
 }
 
-const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => resolve(d)) : [join(root, "dist-spike")];
+const dirs = process.argv.slice(2).length ? process.argv.slice(2).map((d) => resolve(d)) : [join(root, "dist"), join(root, "dist-spike")];
 const offences = [];
 let filesScanned = 0;
 
