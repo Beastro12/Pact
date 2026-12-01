@@ -287,6 +287,28 @@ test("9. Save after midnight without a wake-up event never writes to yesterday's
   expect(await readLogs(page)).toEqual([{ date: "2026-12-10", craving: 6, slip: false }]);
 });
 
+test("12. a Save in the frame after the date changes, before the form reloads, writes nothing", async ({ watched: page }) => {
+  await page.clock.setFixedTime(DAY1);
+  await createAndLock(page, "Phone");
+  await nav(page, "Today");
+  await logToday(page, "6");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Saved");
+
+  // Same JS task: wake up, let Preact render the new date (microtasks only), and press Save before the
+  // load effect has replaced yesterday's form values.
+  await page.clock.setFixedTime(DAY2);
+  await page.evaluate(async () => {
+    document.dispatchEvent(new Event("visibilitychange"));
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+    const save = [...document.querySelectorAll("button")].find((b) => b.textContent === "Save");
+    save?.click();
+  });
+  await expect(page.getByText("Day 2 of 30")).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Craving/ })).toHaveValue("0");
+  expect(await readLogs(page)).toEqual([{ date: "2026-12-10", craving: 6, slip: false }]);
+});
+
 test("10. leave a draft and resume it from Pacts", async ({ watched: page }) => {
   await page.goto("/");
   await nav(page, "Pacts");

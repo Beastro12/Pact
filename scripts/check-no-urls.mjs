@@ -45,6 +45,11 @@ const SCHEME_RE = /\b(?:https?|wss?):\/\/[^\s"'`)<>\\]+/gi;
 // comma right before it and a dotted host right after it, so `// comment` and regex literals do not match.
 const PROTO_REL_RE = /(?<=["'`(=,])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?=[/\s"'`)<>?#:]|$)[^\s"'`)<>\\]*/gi;
 
+// Bare scheme literals, the building blocks of a URL assembled at run time: a string that is exactly
+// "https://", "http://", "wss://", "ws://" or "//" in any quote style, or a template literal that starts
+// with a scheme and an interpolation (`https://${host}`). Never allowlisted: report where it is instead.
+const BARE_RE = /(["'`])(?:(?:https?|wss?):)?\/\/\1|`(?:https?|wss?):\/\/\$\{/gi;
+
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -65,6 +70,7 @@ for (const dir of dirs) {
     filesScanned++;
     const where = `${scanName}/${relative(dir, file).split("\\").join("/")}`;
     const text = readFileSync(file, "utf8");
+    for (const bare of text.match(BARE_RE) ?? []) offences.add(`${where}: bare scheme literal ${bare}`);
     const found = [...(text.match(SCHEME_RE) ?? []), ...(text.match(PROTO_REL_RE) ?? [])];
     for (const url of found) {
       const ok = ALLOWED.some((a) => a.url === url && a.files.test(where));

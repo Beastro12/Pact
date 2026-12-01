@@ -27,14 +27,18 @@ export function Today() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [unreadable, setUnreadable] = useState(false);
+  /** The date the form fields were loaded for. Save requires it to equal the current date. */
+  const [loadedDate, setLoadedDate] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     setPacts(null); // a new date means a new form
+    setLoadedDate(null);
     void (async () => {
       const [all, result] = await Promise.all([listPacts(), getLogResult(today)]);
       if (cancelled) return;
       const log = result.log;
+      setLoadedDate(today);
       setUnreadable(result.unreadable);
       setPacts(all.filter((p) => p.status === "active"));
       setExisting(log);
@@ -83,7 +87,10 @@ export function Today() {
   const save = async () => {
     setError("");
     // Never write to a date that has passed: re-read the date first. If it moved on, reload for the new day instead.
-    if (refresh() !== today) {
+    // The form must have been loaded for the date it is about to be saved under. `today` can already be new
+    // for one render while the fields still hold the previous day's values.
+    const now = refresh();
+    if (now !== today || loadedDate !== now) {
       setNotice("The date changed while this screen was open. Today's form is new; check it and save again.");
       return;
     }
