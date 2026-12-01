@@ -103,7 +103,7 @@ export function AmendSheet({ pact, onSaved, onCancel }: Props) {
           <option value="" disabled>
             Choose
           </option>
-          {pact.mode === "limit" && <option value="rule">The rule</option>}
+          <option value="rule">{pact.mode === "limit" ? "The rule" : "Rule details (optional)"}</option>
           <option value="add">Add a benefit</option>
           <option value="remove">Remove a benefit</option>
           <option value="edit">Edit a benefit</option>

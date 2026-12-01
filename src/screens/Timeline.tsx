@@ -109,7 +109,7 @@ export function Timeline({ id, benefitId }: { id: string; benefitId?: string }) 
 
       {pact.returns.length === 0 && <p class="muted">No returns were written down for this pact.</p>}
 
-      {pact.status !== "draft" && !amending && (
+      {pact.status === "active" && !amending && (
         <p>
           <button type="button" onClick={() => setAmending(true)}>
             Amend pact
@@ -122,7 +122,7 @@ export function Timeline({ id, benefitId }: { id: string; benefitId?: string }) 
           )}
         </p>
       )}
-      {amending && (
+      {amending && pact.status === "active" && (
         <AmendSheet
           pact={pact}
           onCancel={() => setAmending(false)}

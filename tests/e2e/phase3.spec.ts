@@ -341,3 +341,59 @@ test("P3-6. XSS: an amendment reason and a noticed note render as literal text",
   expect(await page.locator("img[src='x']").count()).toBe(0);
   expect(dialogs).toBe(0);
 });
+
+test("P3-7a. a pact that is not active has no Amend button", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+  await expect(page.getByRole("button", { name: "Amend pact" })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("pact");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("pacts", "readwrite");
+          const store = tx.objectStore("pacts");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const p of all.result as { status: string }[]) store.put({ ...p, status: "stopped" });
+          };
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.getByTestId("contract-sentence")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Amend pact" })).toHaveCount(0);
+});
+
+test("P3-7b. an abstain pact can amend its rule details from an empty rule", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("rule");
+  await expect(page.getByRole("option", { name: "Rule details (optional)" })).toHaveCount(1);
+  await page.getByLabel("New rule").fill("Only for work calls");
+  await expect(page.getByTestId("amend-diff")).toContainText('ruleText: "" → "Only for work calls"');
+  await page.getByLabel("Reason for this change").fill("Work needs it");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByTestId("amendment").first()).toContainText('ruleText: "" → "Only for work calls"');
+  await expect(page.getByTestId("lock-line")).toContainText("amended 1 time");
+});
+
+test("P3-7c. #/day/<today> is today's form: after midnight, Save writes nothing to the old date", async ({ watched: page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T10:00:00Z"));
+  await createAndLock(page, "Phone");
+  await page.evaluate(() => {
+    window.location.hash = "#/day/2026-12-10";
+  });
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  await page.getByRole("slider", { name: /Craving/ }).fill("6");
+  await page.clock.setFixedTime(new Date("2026-12-10T22:30:00Z")); // 00:30 on 11 Dec in Helsinki
+  await save(page).click();
+  await expect(page.getByRole("alert")).toContainText("The date changed while this screen was open");
+  expect(await readLogs(page)).toEqual([]);
+});

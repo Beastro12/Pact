@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Badge } from "../components/Badge";
 import { Segmented } from "../components/Segmented";
 import { NoticedBox } from "../components/NoticedBox";
-import { getLogResult, listPacts, noticedMap, saveLog, type NoticedInfo } from "../data/db";
+import { getLogResult, listPacts, noticedMap, saveDayForm, type NoticedInfo } from "../data/db";
 import { dueItems } from "../lib/benefits";
 import { daysBetween, dayLabel, dayStatus } from "../lib/dates";
 import { dayAccess, dayTitle } from "../lib/history";
@@ -161,14 +161,11 @@ export function Today({ date: editing }: { date?: string } = {}) {
     }
     setNotice("");
     try {
-      // Ticks are written straight to the log by NoticedBox: take the stored copy, not the one loaded with the form.
-      const stored = (await getLogResult(today)).log ?? existing;
-      const kept = (stored?.pacts ?? []).filter((e) => !loggable.some((p) => p.id === e.pactId));
-      const log: DailyLog = {
-        date: today,
-        pacts: [
-          ...kept,
-          ...loggable.map((p) => {
+      // One transaction re-reads the stored log and keeps its ticks, so a tick made while this form was open survives.
+      const saved = await saveDayForm(
+        today,
+        {
+          pacts: loggable.map((p) => {
             const e = entryFor(p.id);
             return {
               pactId: p.id,
@@ -177,14 +174,13 @@ export function Today({ date: editing }: { date?: string } = {}) {
               ...(e.slip && e.slipNote.trim() ? { slipNote: e.slipNote.trim() } : {}),
             };
           }),
-        ],
-        ...(mood !== undefined ? { mood } : {}),
-        ...(sleep !== undefined ? { sleep } : {}),
-        ...(energy !== undefined ? { energy } : {}),
-        ...(journal.trim() ? { journal } : {}),
-        benefitsNoticed: stored?.benefitsNoticed ?? [],
-      };
-      const saved = await saveLog(log);
+          ...(mood !== undefined ? { mood } : {}),
+          ...(sleep !== undefined ? { sleep } : {}),
+          ...(energy !== undefined ? { energy } : {}),
+          ...(journal.trim() ? { journal } : {}),
+        },
+        loggable.map((p) => p.id),
+      );
       setExisting(saved);
       setUnreadable(false);
       setState("saved");

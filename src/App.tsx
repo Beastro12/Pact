@@ -1,3 +1,4 @@
+import { helsinkiDate } from "./lib/dates";
 import { navigate, useRoute } from "./router";
 import { History } from "./screens/History";
 import { NewPact } from "./screens/NewPact";
@@ -21,7 +22,8 @@ export function App() {
         {route.name === "pacts" && <Pacts />}
         {route.name === "new" && <NewPact key={route.draftId ?? "fresh"} {...(route.draftId ? { draftId: route.draftId } : {})} />}
         {route.name === "pact" && <Timeline key={route.id} id={route.id} {...(route.benefitId ? { benefitId: route.benefitId } : {})} />}
-        {route.name === "day" && <Today key={route.date} date={route.date} />}
+        {route.name === "day" &&
+          (route.date === helsinkiDate() ? <Today key="today" /> : <Today key={route.date} date={route.date} />)}
         {route.name === "history" && <History />}
         {route.name === "settings" && <Settings />}
       </main>

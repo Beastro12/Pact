@@ -389,7 +389,11 @@ export interface DayFormFields {
  */
 export async function saveDayForm(date: string, fields: DayFormFields, replacePactIds: string[]): Promise<DailyLog> {
   return db.transaction("rw", db.logs, async () => {
-    const stored = await readLogStrict(date);
+    // An unreadable stored entry is replaced by the form, as before ("saving will replace it").
+    const raw = await db.logs.get(date);
+    const parsed = raw ? DailyLog.safeParse(raw) : undefined;
+    if (raw && parsed && !parsed.success) report("logs", date, parsed.error.message);
+    const stored = parsed?.success ? parsed.data : undefined;
     const kept = (stored?.pacts ?? []).filter((e) => !replacePactIds.includes(e.pactId));
     const log = DailyLog.parse({
       date,
