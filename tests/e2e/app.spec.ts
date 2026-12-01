@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { createAndLock, fillWizard, logToday, next, nav, NOT_MEDICAL, test } from "./helpers";
+import { createAndLock, fillWizard, lockIn, logToday, next, nav, NOT_MEDICAL, test } from "./helpers";
 import { watchOutsideRequests } from "./no-network";
 import { contractFor, phoneEntry } from "./library";
 
@@ -26,7 +26,7 @@ test("1. new pact, review shows the contract and the not-medical-advice line, lo
   await fillWizard(page, { name: "Phone" });
   await expect(page.getByTestId("contract-sentence")).toHaveText(contractFor("Phone", phoneEntry().benefits));
   await expect(page.getByText(NOT_MEDICAL, { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
   await nav(page, "Today");
   await expect(page.getByText("Day 1 of 30")).toBeVisible();
 });
@@ -283,7 +283,7 @@ test("10. leave a draft and resume it from Pacts", async ({ watched: page }) => 
   await next(page); // start
   await next(page);
   await expect(page.getByTestId("contract-sentence")).toContainText("I put in 30 days of two cups a day and lock this in.");
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
   await nav(page, "Today");
   await expect(page.getByText("Day 1 of 30")).toBeVisible();
   // The wizard bookkeeping is gone once locked.

@@ -43,10 +43,21 @@ export async function fillWizard(page: Page, opts: { name: string; limitRule?: s
   await next(page); // start date: default today
 }
 
+/**
+ * Presses Lock in and waits until the app has really locked and landed on Today showing the pact. Locking is async
+ * (a transaction, then navigation). A test that moves the clock or taps a tab before this finishes races it: it
+ * can leave Today loaded for the old date or empty. Wait for the UI state, never a timer.
+ */
+export async function lockIn(page: Page, dayText = "Day 1 of 30") {
+  await page.getByRole("button", { name: "Lock in" }).click();
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  await expect(page.getByText(dayText).first()).toBeVisible();
+}
+
 export async function createAndLock(page: Page, name: string) {
   await page.goto("/");
   await fillWizard(page, { name });
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
 }
 
 export async function logToday(page: Page, craving: string) {

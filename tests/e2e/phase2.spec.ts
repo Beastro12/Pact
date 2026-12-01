@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import { createAndLock, nav, next, test } from "./helpers";
+import { createAndLock, lockIn, nav, next, test } from "./helpers";
 import { entry, phoneEntry } from "./library";
 
 const GUARD =
@@ -82,7 +82,7 @@ test("P2-1. Phone: returns prefilled from the library, remove one, lock, timelin
   await page.getByRole("button", { name: `Remove: ${removed.text}`, exact: true }).click();
   await expect(page.getByRole("button", { name: `Add back: ${removed.text}`, exact: true })).toBeVisible();
   await toReview(page);
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
 
   await openTimeline(page);
   const rest = lib.slice(1);
@@ -130,7 +130,7 @@ test("P2-3. returns that cover fewer than 5 areas show a warning, which does not
   await expect(page.getByTestId("coverage-warning")).toContainText("Body");
   await expect(page.getByTestId("coverage-warning")).not.toContainText("Mood");
   await toReview(page);
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
   await nav(page, "Today");
   await expect(page.getByText("Day 1 of 30")).toBeVisible();
 });
@@ -147,6 +147,7 @@ test("P2-4. alcohol guard: exact text, Lock disabled until the box is ticked, th
   await expect(lock).toBeDisabled();
   await page.getByRole("checkbox", { name: "I've read this" }).check();
   await lock.click();
+  await expect(page.getByText("Day 1 of 30").first()).toBeVisible();
   await nav(page, "Today");
   await expect(page.getByText("Day 1 of 30")).toBeVisible();
   const ack = await page.evaluate(
@@ -205,7 +206,7 @@ test("P2-6. HTML in a hand-typed benefit shows as literal text on review, timeli
   await expect(page.getByTestId("return-card")).toContainText(evil);
   await toReview(page);
   await expect(page.getByTestId("contract-sentence")).toContainText(evil);
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
   await nav(page, "Today");
   await expect(page.getByTestId("due-list")).toContainText(evil);
   await openTimeline(page);
@@ -246,7 +247,7 @@ test("P2-8. nicotine shows the Stumppi link on review and on the timeline, and n
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
   // The hours carry a claim tag, shown as a badge element with the tag as its exact text.
   await expect(page.getByTestId("support-line").locator(".badge").first()).toHaveText(/^(VER|INF|UNV|P)$/);
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
   await openTimeline(page);
   await expect(page.getByTestId("support-line").getByRole("link").first()).toHaveAttribute("href", line.url);
 });
@@ -268,7 +269,7 @@ test("P2-10. money benefits show the owner's own daily spend times days, or ask 
   await expect(page.getByLabel("Roughly what does this habit cost you per day, in euros? Include things it leads you to buy.")).toBeVisible();
   await page.getByLabel("Roughly what does this habit cost you per day, in euros? Include things it leads you to buy.").fill("10");
   await toReview(page);
-  await page.getByRole("button", { name: "Lock in" }).click();
+  await lockIn(page);
   await openTimeline(page);
   // Day 1 of the pact: 10 euros x min(day 1, window end, pact length) = 10.
   await expect(cards(page).filter({ hasText: money!.text })).toContainText("≈ €10");
