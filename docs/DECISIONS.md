@@ -85,3 +85,9 @@ Format: options · choice · reason · reversibility · tag.
 - Backfill: the last 7 days can be edited from History; older days are read-only. Reason: forgetting a night is normal; rewriting old history is not.
 - Noticed ticks live in the log of the day ticked; allowed once the window opens.
 - Finnish stem aliases ("olut*") prefill like aliases; fallback guard words still never prefill (Phase 2 rule).
+
+## D-016 Finnish matching: verified stems, not runtime Voikko (orchestrator, 1 Dec 2026)
+- Options: (a) runtime morphology in the PWA (Voikko wasm); (b) prefix stems verified offline against the full Kotus word list (94,110 entries) plus the Voikko analyser on a corpus of owner-style names, enforced in the gate and CI.
+- (a) via npm "voikko" 1.0.1 was rejected: unknown maintainer, no repo or licence metadata, 14 MB (VER, npm view). An official corevoikko Emscripten build would be acceptable but is a bigger job.
+- Choice: (b). Every stem is checked exhaustively, so it is not a guess. Revisit (a) if the corpus shows misses that stems can't fix.
+- Reversibility: high.

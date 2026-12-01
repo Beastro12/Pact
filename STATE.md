@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 2 — Library and timeline.** Status: merged and deployed (2 Dec 2026, night). Phase 1+2 owner phone checklist pending (below). Next: Phase 3.
+**Phase 2 — Library and timeline.** Status: code merged and deployed; NOT DONE: (1) library research being redone properly (see docs/AUDIT-2026-12-01.md), (2) owner phone gate for Phases 1–2 pending. Phase 3 code in progress.
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
@@ -20,7 +20,7 @@ Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deploy
 - Push *delivery* not yet tested (needs the Phase 5 sender). UNV.
 
 ## Morning decisions for the owner (parked overnight)
-1. **Allow research hosts so sources can be checked.** The content lead couldn't open any source (DNS blocked by the environment's network policy, VER). Needed hosts: pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, jnm.snmjournals.org, academic.oup.com, www.nber.org, stumppi.fi (+ exact URLs to find for Mayo Clinic, Harvard Health, Psychology Today, recoveryanswers.org). Until then every study claim in the library is UNV (honest downgrade, not an error). Approval is a prompt on his side, so it waits for him.
+1. ~~Allow research hosts~~ DONE: owner approved 30 hosts (1 Dec 2026, P). Was: The content lead couldn't open any source (DNS blocked by the environment's network policy, VER). Needed hosts: pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, jnm.snmjournals.org, academic.oup.com, www.nber.org, stumppi.fi (+ exact URLs to find for Mayo Clinic, Harvard Health, Psychology Today, recoveryanswers.org). Until then every study claim in the library is UNV (honest downgrade, not an error). Approval is a prompt on his side, so it waits for him.
 
 ## Owner phone checklist — Phases 1+2 (batched; do when convenient, does not block Phase 3)
 1. Delete the old "Pact spike" icon (press and hold → Remove App → Delete from Home Screen).

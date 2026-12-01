@@ -151,3 +151,9 @@
 ### RESUME POINT
 - Phase 2 merged + pushed (deploys). Morning decisions in STATE.md: research hosts; checklist.
 - Next step: Phase 3 brief (benefits noticed + notes, slips history, amendments, life wheel, Finnish stem-aware aliases) → lead → review → gate.
+
+## 1 Dec 2026 ~21:30 — hotfix: build output committed by mistake
+- d06e196 (orchestrator, Phase 3 briefs) committed 26 files of dist-spike/ and site/ (VER). Cause: Phase 2 removed both from .gitignore while stale build dirs sat in /home/user/pact, and the orchestrator ran `git add -A` without checking status. Effect: lint failed on main → Pages deploy of d06e196 failed (VER); live site stayed on Phase 2 (254e1e8).
+- Fix: removed them, re-ignored, eslint ignores .claude/ (agent worktrees) too. Gate from clean worktree: exit 0. Pushed.
+- Lesson: orchestrator stages explicit paths only (no `git add -A`) and checks `git status --short` before each commit.
+- Phase 3 content (Finnish aliases) done: 4a7bc8f, content test 101/101. Reviewer next. Phase 3 code lead running.
