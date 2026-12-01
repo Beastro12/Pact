@@ -15,7 +15,7 @@
     {
       "id": "pho-study",
       "dimension": "mood",
-      "text": "In a trial with 467 adults in the US and Canada, blocking mobile internet on the phone for two weeks improved well-being, mental health and sustained attention. 91% improved on at least one, though many did not keep the block on the whole time.",
+      "text": "In a trial with 467 adults in the US and Canada, blocking mobile internet on the phone for two weeks improved well-being, mental health and sustained attention. 91% improved on at least one measure, though about half of the comparison group also improved over the same two weeks.",
       "windowStartDay": 1,
       "windowEndDay": 14,
       "tag": "VER",
@@ -26,7 +26,7 @@
       "howItFeels": "Strange at first. You reach for the phone and there is nothing to open.",
       "lookFor": "Rate your mood from 1 to 5 each evening and compare day 1 with day 14.",
       "helpIt": "Turn off mobile data, or use a blocking app with a lock.",
-      "whatItAdds": "Seeing early gains makes the next two weeks easier to keep."
+      "whatItAdds": "Evenings without the scroll leave room for a call, a walk or an earlier night."
     },
     {
       "id": "pho-attn",
@@ -47,7 +47,7 @@
     {
       "id": "pho-time",
       "dimension": "time",
-      "text": "In the same trial, average daily screen time fell from about 5 hours 14 minutes to 2 hours 41 minutes while mobile internet was blocked.",
+      "text": "In the same trial, the group that blocked first cut average daily screen time from about 5 h 14 min to 2 h 41 min. The comparison group, still online, barely changed (5 h 36 min to 5 h 22 min).",
       "windowStartDay": 1,
       "windowEndDay": 14,
       "tag": "VER",
@@ -63,7 +63,7 @@
     {
       "id": "pho-sleep",
       "dimension": "sleep_energy",
-      "text": "In the same trial, sleep rose a little: from 7.1 to 7.4 hours a night on average, by people's own report.",
+      "text": "In the same trial, comparing each person before and after their two weeks of blocking (both groups pooled), self-reported sleep rose a little: from 7.1 to 7.4 hours a night on average.",
       "windowStartDay": 3,
       "windowEndDay": 21,
       "tag": "VER",
@@ -95,7 +95,7 @@
     {
       "id": "pho-social",
       "dimension": "social",
-      "text": "In the same trial, people felt more socially connected and spent more time with others in person.",
+      "text": "In the same trial, comparing people before and after their two weeks of blocking (both groups pooled), they felt more socially connected and spent more time with others in person.",
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "VER",
@@ -106,7 +106,7 @@
       "howItFeels": "Conversations feel fuller when the phone is not on the table.",
       "lookFor": "Count how many times you glance at the phone during one dinner.",
       "helpIt": "Leave the phone in another room at dinner.",
-      "whatItAdds": "Full attention strengthens relationships."
+      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
     },
     {
       "id": "pho-work",
@@ -118,12 +118,12 @@
       "howItFeels": "Longer stretches of focus.",
       "lookFor": "Count the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Keep the phone out of reach while you work.",
-      "whatItAdds": "Visible progress builds confidence."
+      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
     },
     {
       "id": "pho-body",
       "dimension": "body",
-      "text": "In the same trial, people without mobile internet spent more time exercising and outdoors in nature.",
+      "text": "In the same trial, comparing people before and after their two weeks of blocking (both groups pooled), they spent more time exercising and outdoors in nature.",
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "VER",
@@ -152,19 +152,19 @@
     {
       "id": "pho-joy",
       "dimension": "joy",
-      "text": "Boredom can turn into curiosity.",
+      "text": "Quiet moments may fill with things you notice.",
       "windowStartDay": 20,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Boring at first, then interesting.",
       "lookFor": "Each evening, name one thing you noticed that you would have missed while scrolling.",
-      "helpIt": "Carry a book.",
+      "helpIt": "Put a book or notebook in your bag today.",
       "whatItAdds": "Things you notice become things to talk about with people."
     },
     {
       "id": "pho-self",
       "dimension": "self",
-      "text": "In the same trial, people's sense of self-control rose after two weeks without mobile internet.",
+      "text": "In the same trial, comparing people before and after their two weeks without mobile internet (both groups pooled), their sense of self-control rose.",
       "windowStartDay": 10,
       "windowEndDay": 30,
       "tag": "VER",
@@ -180,7 +180,7 @@
     {
       "id": "pho-cue",
       "dimension": "self",
-      "text": "Reaching for the phone is a habit, and new habits take time. In a study of people building new daily habits, it took 18 to 254 days, and missing one day did not materially set it back.",
+      "text": "Reaching for the phone is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "VER",
@@ -197,7 +197,7 @@
   "notes": [
     {
       "id": "pho-note-comply",
-      "text": "In that trial, only about a quarter of the people who signed up kept the block on for at least 10 of the 14 days. Benefits were larger for those who did, but people who used it less also improved.",
+      "text": "All phone findings here come from this one trial of volunteers (US and Canadian iPhone users). Only about a quarter of the people who signed up kept the block on for at least 10 of the 14 days. Benefits were larger for those who did, but people who used it less also improved.",
       "tag": "VER",
       "source": {
         "title": "Castelo et al. 2025, PNAS Nexus (PMC11834938)",
