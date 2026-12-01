@@ -32,6 +32,17 @@ describe("benefit library", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("no two benefits in the library share an identical whatItAdds", () => {
+    const seen = new Map<string, string>();
+    for (const { entry } of entries) {
+      for (const b of entry.benefits) {
+        const prev = seen.get(b.whatItAdds);
+        expect(prev, `${b.id} repeats the whatItAdds of ${prev}`).toBeUndefined();
+        seen.set(b.whatItAdds, b.id);
+      }
+    }
+  });
+
   it("aliases do not repeat across entries", () => {
     const all = entries.flatMap(({ entry }) => entry.aliases);
     expect(new Set(all).size).toBe(all.length);
@@ -138,7 +149,8 @@ describe("benefit library", () => {
   it("alcohol shows a day-1 medical warning: shaky/sweaty → doctor within a day; seizure → 112", () => {
     // Wording follows Terveyskirjasto dlk00197/dlk00376 (orchestrator decision, 1 Dec 2026).
     const alc = entries.find((e) => e.key === "alcohol")!.entry;
-    const warns = (t: string) => /shaky|sweaty/.test(t) && /within a day/.test(t) && /seizure/.test(t) && /112/.test(t);
+    const warns = (t: string) =>
+      /shaky|sweaty/.test(t) && /doctor, health centre or addiction clinic within a day/.test(t) && /seizure/.test(t) && /112/.test(t);
     expect(alc.notes.some((n) => warns(n.text))).toBe(true);
     expect(alc.benefits.some((b) => b.windowStartDay === 1 && warns(b.howItFeels))).toBe(true);
     // Every benefit that carries the 112 warning carries all of it.

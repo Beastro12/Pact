@@ -137,7 +137,7 @@
       "howItFeels": "Conversations can feel more direct.",
       "lookFor": "Notice evenings with friends or family that you remember well the next day.",
       "helpIt": "Suggest one plan with friends that does not involve smoking.",
-      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
+      "whatItAdds": "Clear-headed evenings with friends make it easier to ask for help when something goes wrong."
     },
     {
       "id": "can-self",
@@ -166,7 +166,7 @@
     {
       "id": "can-cue",
       "dimension": "self",
-      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
+      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 60,
       "tag": "VER",

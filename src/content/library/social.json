@@ -71,7 +71,7 @@
       "howItFeels": "Reading or working feels less scattered.",
       "lookFor": "Time how long you can stay on one task before switching, in week 1 and in week 4.",
       "helpIt": "Work in 25-minute blocks with the phone in another room.",
-      "whatItAdds": "Better focus helps at work and with reading for pleasure."
+      "whatItAdds": "A longer attention span helps at work and makes films and conversations easier to follow."
     },
     {
       "id": "soc-sleep",
@@ -99,7 +99,7 @@
       "howItFeels": "More calls and meetings with real people, fewer likes.",
       "lookFor": "Count your real conversations each day, in person or by phone.",
       "helpIt": "Message one person directly to suggest a meeting.",
-      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
+      "whatItAdds": "Friends you actually meet are the ones who can help on a bad day."
     },
     {
       "id": "soc-self",
@@ -127,7 +127,7 @@
       "howItFeels": "Fewer breaks to check.",
       "lookFor": "Count the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Block the apps during work hours.",
-      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
+      "whatItAdds": "Getting through the to-do list by afternoon frees the evening for rest instead of catching up."
     },
     {
       "id": "soc-joy",
@@ -163,13 +163,13 @@
       "howItFeels": "You will notice it in your bank app, not in your body.",
       "lookFor": "Open your bank app and compare this month's impulse spending with last month's.",
       "helpIt": "At the end of each week, move what you would have spent into savings.",
-      "whatItAdds": "Saved money can pay for something you chose on purpose.",
+      "whatItAdds": "Money not spent on what ads suggested can go to something you chose yourself.",
       "amountFormula": "dailySpend×day"
     },
     {
       "id": "soc-cue",
       "dimension": "self",
-      "text": "Checking is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
+      "text": "Checking is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "VER",
@@ -180,7 +180,7 @@
       "howItFeels": "Reaching for the phone without a thought.",
       "lookFor": "For one hour, tally each time you reach for the phone. Repeat a week later.",
       "helpIt": "Move the icons off the first screen.",
-      "whatItAdds": "Fewer automatic checks mean fewer broken conversations and tasks."
+      "whatItAdds": "Fewer automatic checks mean fewer half-finished tasks at work."
     },
     {
       "id": "soc-lonely",
@@ -216,7 +216,7 @@
     },
     {
       "id": "soc-note-nocontrol",
-      "text": "In a seven-day study of 61 people with no control group, mental well-being and social connectedness rose, and fear of missing out fell, after a week off social media. Without a control group, the week itself may explain part of this.",
+      "text": "In a seven-day study of 61 people with no control group, mental well-being and social connectedness rose, and fear of missing out fell, after a week off social media. The study had no comparison group, so it cannot show that the break caused the change.",
       "tag": "VER",
       "source": {
         "title": "Brown & Kuss 2020, Fear of missing out, mental wellbeing, and social connectedness: a seven-day social media abstinence trial (Int J Environ Res Public Health; PMC7345987)",

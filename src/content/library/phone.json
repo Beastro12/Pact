@@ -42,7 +42,7 @@
       "howItFeels": "Reading or working feels less scattered.",
       "lookFor": "Time how long you can stay on one task before switching, in week 1 and in week 3.",
       "helpIt": "Work in 25-minute blocks with the phone in another room.",
-      "whatItAdds": "Better focus helps at work and with reading for pleasure."
+      "whatItAdds": "Better focus makes reading a book or a long article enjoyable again."
     },
     {
       "id": "pho-time",
@@ -106,7 +106,7 @@
       "howItFeels": "Conversations feel fuller when the phone is not on the table.",
       "lookFor": "Count how many times you glance at the phone during one dinner.",
       "helpIt": "Leave the phone in another room at dinner.",
-      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
+      "whatItAdds": "People who get your full attention are more likely to be there when you need them."
     },
     {
       "id": "pho-work",
@@ -118,7 +118,7 @@
       "howItFeels": "Longer stretches of focus.",
       "lookFor": "Count the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Keep the phone out of reach while you work.",
-      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
+      "whatItAdds": "Fewer interruptions mean you can stop work on time and be fully home in the evening."
     },
     {
       "id": "pho-body",
@@ -146,7 +146,7 @@
       "howItFeels": "You will notice it in your bank app, not in your body.",
       "lookFor": "Open your bank app and compare this month's in-app and impulse spending with last month's.",
       "helpIt": "At the end of each week, move what you would have spent into savings.",
-      "whatItAdds": "Saved money can pay for something you chose on purpose.",
+      "whatItAdds": "Fewer impulse buys leave money for something you planned.",
       "amountFormula": "dailySpend×day"
     },
     {
@@ -180,7 +180,7 @@
     {
       "id": "pho-cue",
       "dimension": "self",
-      "text": "Reaching for the phone is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
+      "text": "Reaching for the phone is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "VER",
@@ -191,7 +191,7 @@
       "howItFeels": "Your hand moves before you decide.",
       "lookFor": "For one hour, tally each time you reach for the phone. Repeat a week later.",
       "helpIt": "Move the apps off the home screen.",
-      "whatItAdds": "Fewer automatic checks mean fewer broken conversations and tasks."
+      "whatItAdds": "Fewer automatic checks mean fewer broken conversations at home."
     }
   ],
   "notes": [

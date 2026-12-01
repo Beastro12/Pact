@@ -23,7 +23,7 @@
         "title": "Ebrahim et al. 2013, Alcohol and sleep I: effects on normal sleep (Alcohol Clin Exp Res; PubMed 23347102)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/23347102"
       },
-      "howItFeels": "The first nights can be restless. After long, heavy drinking, poor sleep can last a few weeks. If you also feel shaky, sweaty or anxious, contact a doctor or health centre within a day.",
+      "howItFeels": "The first nights can be restless. After long, heavy drinking, poor sleep can last a few weeks. If you also feel shaky, sweaty or anxious, contact a doctor, health centre or addiction clinic within a day.",
       "lookFor": "Each morning, rate how rested you feel from 1 to 5 and note how many times you woke in the night.",
       "helpIt": "Go to bed at the same time every night this week.",
       "whatItAdds": "A full night's sleep makes patience and decisions easier the next day, at work and at home."
@@ -83,7 +83,7 @@
         "title": "de Visser & Piper 2020, Short- and longer-term benefits of temporary alcohol abstinence during Dry January (Alcohol Alcohol; PubMed 32391879)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/32391879"
       },
-      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
+      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor, health centre or addiction clinic within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
       "lookFor": "Log your mood each day and check the 7-day average every Sunday.",
       "helpIt": "When your mood dips, go outside for ten minutes before deciding anything.",
       "whatItAdds": "A steadier mood makes evenings at home calmer for everyone."
@@ -108,7 +108,7 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings can feel long and a bit empty at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
+      "howItFeels": "Evenings can feel long and a bit empty at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor, health centre or addiction clinic within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
       "lookFor": "Once a week, write down what you did with one evening.",
       "helpIt": "Plan one thing for the hour you would usually start drinking.",
       "whatItAdds": "Freed evenings give new habits, sleep and people room to grow."
@@ -139,7 +139,7 @@
       "howItFeels": "Monday morning feels like any other morning.",
       "lookFor": "Count the tasks you finish before lunch on Mondays. Compare week 1 with week 4.",
       "helpIt": "Start the day with your hardest task while you are fresh.",
-      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
+      "whatItAdds": "Leaving work on time without a hangover leaves the evening for family and rest."
     },
     {
       "id": "alc-self",
@@ -188,7 +188,7 @@
     {
       "id": "alc-habit",
       "dimension": "self",
-      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
+      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 60,
       "tag": "VER",
@@ -205,7 +205,7 @@
   "notes": [
     {
       "id": "alc-note-shaky",
-      "text": "If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
+      "text": "If you feel shaky, sweaty or anxious, or your heart races, contact a doctor, health centre or addiction clinic within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
       "tag": "VER",
       "source": {
         "title": "Terveyskirjasto (Duodecim), Alkoholivieroitusoireyhtymä (dlk00197)",

@@ -97,7 +97,7 @@
       "howItFeels": "The people around you get more of your attention.",
       "lookFor": "Count the evenings this week you spent with someone.",
       "helpIt": "Invite someone for coffee or a walk.",
-      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
+      "whatItAdds": "Friends you see in person are the ones who notice when you are having a hard week."
     },
     {
       "id": "gam-work",
@@ -109,7 +109,7 @@
       "howItFeels": "More gets done before the evening.",
       "lookFor": "List the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Do the biggest task first.",
-      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
+      "whatItAdds": "Getting work done in daylight frees the evening for sleep and the people you live with."
     },
     {
       "id": "gam-money",
@@ -139,7 +139,7 @@
     {
       "id": "gam-self",
       "dimension": "self",
-      "text": "Choosing something else may be starting to become a routine. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
+      "text": "Choosing something else may be starting to become a routine. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 24,
       "windowEndDay": 60,
       "tag": "VER",
