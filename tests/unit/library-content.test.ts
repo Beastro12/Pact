@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildLibrary, matchEntries, matchLibrary, normalizeName, type Library } from "../../src/lib/library";
 import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/types/schema";
 
 const DIR = join(__dirname, "../../src/content/library");
@@ -65,6 +66,98 @@ describe("benefit library", () => {
         }
       }
     }
+  });
+
+  describe("Finnish aliases (corpus checked with Voikko by scripts/check-aliases.py)", () => {
+    // The corpus: owner-style names with the habits Voikko lemmas say they name. check-aliases.py derives the
+    // expectations from Voikko and fails if they drift; here the app's real matcher must agree with them.
+    const CORPUS = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/alias-corpus.json"), "utf8")) as {
+      names: { name: string; expect: string[]; lang?: string; note?: string; overLimit?: string }[];
+    };
+    const libFrom = (dir: string): Library => {
+      const files: Record<string, unknown> = {};
+      for (const k of LIBRARY_KEYS) files[`${dir}/${k}.json`] = JSON.parse(readFileSync(join(dir, `${k}.json`), "utf8"));
+      return buildLibrary(files).library;
+    };
+    // The habits a name matches through the library's own aliases (no safety fallback words): the real matcher run
+    // on a library holding one entry at a time. "one" means the entry's aliases or name matched.
+    const strongKeys = (lib: Library, name: string): string[] =>
+      LIBRARY_KEYS.filter((k) => {
+        const entry = lib.entries[k];
+        if (!entry) return false;
+        const r = matchEntries({ entries: { [k]: entry }, general: undefined }, name);
+        return r.kind === "one" && r.key === k;
+      }).sort();
+    const lib = libFrom(DIR);
+    const stems = entries.flatMap(({ key, entry }) =>
+      entry.aliases.filter((a) => a.endsWith("*")).map((a) => ({ key, stem: a.slice(0, -1) })),
+    );
+
+    it("the corpus has at least 120 names, 20 per habit and 30 that match nothing", () => {
+      expect(CORPUS.names.length).toBeGreaterThanOrEqual(120);
+      for (const k of LIBRARY_KEYS) expect(CORPUS.names.filter((n) => n.expect.includes(k)).length, k).toBeGreaterThanOrEqual(20);
+      expect(CORPUS.names.filter((n) => n.expect.length === 0).length).toBeGreaterThanOrEqual(30);
+    });
+
+    it("every stem is one word of at least 4 letters with the star only at the end", () => {
+      for (const { stem } of stems) {
+        expect([...stem].length, stem).toBeGreaterThanOrEqual(4);
+        expect(stem, stem).toMatch(/^\p{L}+$/u);
+      }
+    });
+
+    it("no stem prefix-matches a word of another entry's aliases or name, and stems do not nest across entries", () => {
+      for (const { key, stem } of stems) {
+        for (const { key: otherKey, entry } of entries) {
+          if (otherKey === key) continue;
+          const words = [...entry.aliases, entry.name].flatMap((a) => normalizeName(a.replace(/\*$/, "")).split(" "));
+          for (const w of words) expect(w.startsWith(stem) || stem.startsWith(w), `${stem}* (${key}) vs ${w} (${otherKey})`).toBe(false);
+        }
+      }
+    });
+
+    // overLimit: the verified alias that would catch the name does not fit under the schema's 30 aliases per habit.
+    // The name is a known miss until the limit is raised; this test then fails, so the flag gets removed.
+    for (const { name, expect: want, overLimit } of CORPUS.names) {
+      const label = overLimit ? `nothing yet (over the 30-alias limit: ${overLimit})` : want.length ? want.join(" + ") : "nothing";
+      it(`"${name}" → ${label} (library aliases)`, () => {
+        expect(strongKeys(lib, name)).toEqual(overLimit ? [] : [...want].sort());
+      });
+    }
+
+    it("the app prefills exactly the expected habit, and never prefills a name that should match nothing", () => {
+      for (const { name, expect: want, overLimit } of CORPUS.names) {
+        if (overLimit) continue;
+        const r = matchLibrary(name);
+        if (want.length === 1) expect(r, name).toEqual({ kind: "one", key: want[0] });
+        else if (want.length === 0) expect(r.kind, name).not.toBe("one");
+        else {
+          expect(r.kind, name).toBe("many");
+          if (r.kind === "many") for (const k of want) expect(r.keys, name).toContain(k);
+        }
+      }
+    });
+
+    // PACT_ALIAS_METRICS=1 [PACT_ALIAS_EVAL_DIR=<dir with the six JSON files>] npx vitest run tests/unit/library-content.test.ts
+    it.runIf(process.env.PACT_ALIAS_METRICS === "1")("prints precision and recall per habit", () => {
+      const evalLib = process.env.PACT_ALIAS_EVAL_DIR ? libFrom(process.env.PACT_ALIAS_EVAL_DIR) : lib;
+      const rows: string[] = [];
+      for (const k of LIBRARY_KEYS) {
+        let tp = 0, fp = 0, fn = 0;
+        const misses: string[] = [], extras: string[] = [];
+        for (const { name, expect: want } of CORPUS.names) {
+          const got = strongKeys(evalLib, name).includes(k);
+          const should = want.includes(k);
+          if (got && should) tp++;
+          else if (got) { fp++; extras.push(name); }
+          else if (should) { fn++; misses.push(name); }
+        }
+        const p = tp + fp ? tp / (tp + fp) : 1, r = tp + fn ? tp / (tp + fn) : 1;
+        rows.push(`${k}: aliases ${evalLib.entries[k]?.aliases.length} precision ${p.toFixed(3)} (${tp}/${tp + fp}) recall ${r.toFixed(3)} (${tp}/${tp + fn})` +
+          (misses.length ? `\n  missed: ${misses.join(" | ")}` : "") + (extras.length ? `\n  wrong: ${extras.join(" | ")}` : ""));
+      }
+      process.stdout.write(rows.join("\n") + "\n");
+    });
   });
 
   for (const { key, entry } of entries) {

@@ -4,11 +4,20 @@
   "aliases": [
     "phone",
     "screen time",
-    "doomscrolling",
-    "scrolling",
     "smartphone",
     "mobile",
-    "mobile internet"
+    "scroll*",
+    "doomscroll*",
+    "skroll*",
+    "puhelin",
+    "puhelint*",
+    "puhelime*",
+    "puhelimi*",
+    "puhelinpaasto",
+    "känny*",
+    "älypuhel*",
+    "ruutuai*",
+    "ruutuaj*"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [

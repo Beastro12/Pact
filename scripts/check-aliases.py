@@ -153,6 +153,19 @@ class Vocab:
         return out
 
 
+def split_readings(w: str) -> list[tuple[str, list[str]]]:
+    """Readings for a word Voikko does not know, as a two-part compound x+y: x a base form Voikko knows
+    (its own BASEFORM), y any word Voikko knows. Returns (w, parts of x + parts of y's first reading)."""
+    out = []
+    for i in range(3, len(w) - 2):
+        x, y = w[:i], w[i:]
+        xs = [r for r in analyses(x, proper=False) if r[0] == x]
+        ys = analyses(y, proper=False)
+        if xs and ys:
+            out.append((w, xs[0][1] + ys[0][1]))
+    return out[-1:]  # the longest first part
+
+
 def candidates(stem: str, kotus: set[str]) -> set[str]:
     found = {w for w in kotus if w.startswith(stem)}
     conts = [""] + list(ALPHABET) + [a + b for a in ALPHABET for b in ALPHABET]
@@ -175,8 +188,11 @@ def check_stem(key: str, stem: str, kotus: set[str], vocab: Vocab, report: bool)
         # krapulasta is krapula, not krapu+lasta.
         lexical = [r for r in rs if len(r[1]) < 2 or r[0] in kotus]
         rs = lexical or rs
+        if not rs and w in kotus:
+            # A Kotus headword Voikko does not know (tupakkamassi): split it into two words that Voikko knows, the
+            # first in its base form (tupakka + massi). With no such split, it is unrelated (err toward failing).
+            rs = split_readings(w)
         if not rs:
-            # A Kotus headword Voikko does not know: treat as unrelated (err toward failing).
             (unrelated if w in kotus else productive).append(f"{w} (no Voikko reading)")
             continue
         hits = [vocab.reading_habits(b, p) for b, p in rs]
