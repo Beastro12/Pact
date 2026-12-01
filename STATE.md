@@ -5,7 +5,7 @@ Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
 **Phase 0 — Setup and iOS spike.** Status: code done, gate green, moved to its own repo. Waiting for spike deploy and owner's iPhone checklist.
-Repo: Beastro12/Pact (public), branch `main`. Spike URL (INF, deploy job succeeded VER, URL not reachable from the build sandbox): https://beastro12.github.io/pact/
+Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Owner's answers — do not ask again (P, given 30 Nov 2026)
 
