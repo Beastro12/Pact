@@ -63,75 +63,115 @@ export function normalizeName(name: string): string {
     .trim();
 }
 
-/** True when `phrase` (already normalised) appears in `haystack` (already normalised) as whole words. */
-function hasWholeWords(haystack: string, phrase: string): boolean {
+/**
+ * True when `phrase` (already normalised) occurs in `haystack` (already normalised).
+ * "x*" matches any word that starts with x; "*x" matches x anywhere inside a word (Finnish compounds such as
+ * punaviiniä); anything else must match as whole words.
+ */
+function hasPhrase(haystack: string, phrase: string): boolean {
   if (phrase.length === 0) return false;
   if (phrase.endsWith("*")) {
     const stem = phrase.slice(0, -1);
     return stem.length > 0 && haystack.split(" ").some((w) => w.startsWith(stem));
   }
+  if (phrase.startsWith("*")) {
+    const part = phrase.slice(1);
+    return part.length > 0 && haystack.includes(part);
+  }
   return ` ${haystack} `.includes(` ${phrase} `);
 }
 
 /**
- * Words that mark an alcohol or nicotine pact even if the library file is missing or has no such alias
- * (safety rules 3 and 4). A trailing "*" means "any word starting with this" (Finnish word forms:
- * alkoholia, olutta, tupakkaa). Stems are chosen so common words stay clear (no bare "juo*": juoksu is running).
- * A false positive only shows a warning or a support line, which is acceptable.
+ * Detection words for the SAFETY checks only (isAlcoholPact, isNicotinePact): the alcohol guard (safety rule 3)
+ * and the Stumppi line (safety rule 4) must show even if a library file is missing or lacks an alias. They are
+ * never used to pick or prefill a library entry (see matchEntries). A trailing "*" means "any word starting with
+ * this" (olutta, tupakkaa); a leading "*" means "inside a word too" (punaviiniä). Stems avoid common words
+ * (no bare "juo*": juoksu is running). A false positive only shows a warning or a support line.
+ * "vape*" already covers vapettaa and vapeilla.
  */
 const ALCOHOL_FALLBACK = [
   "alcohol", "alcoholic", "drink", "drinks", "drinking", "booze", "beer", "beers", "wine", "wines", "liquor",
-  "spirits", "vodka", "whisky", "whiskey", "cider", "cocktail", "cocktails", "dry january", "sober", "drunk*",
-  "hangover*", "alkohol*", "olu*", "kalja*", "viin*", "kossu*", "alko", "tipaton", "krapula*", "humala*",
-  "juomi*", "juoda", "juon",
+  "spirits", "vodka", "whisky", "whiskey", "cider", "cocktail", "cocktails", "dry january", "kuiva tammikuu",
+  "sober", "raitis", "juomatta", "drunk*", "hangover*", "alkohol*", "olu*", "kalja*", "viin*", "kossu*", "alko",
+  "tipaton", "krapula*", "humala*", "juomi*", "juoda", "juon", "bisse*", "siideri*", "lonkero*", "skump*",
+  "viski*", "raitt*", "*viini", "*viina", "*alkohol",
 ];
 const NICOTINE_FALLBACK = [
   "nicotine", "smoking", "smoke", "cigarette", "cigarettes", "cigs", "vaping", "snus", "tobacco", "tupak*",
-  "nuusk*", "röök*", "savuk*", "sätkä*", "vape*", "vapett*", "nikotiini*",
+  "nuusk*", "röök*", "savuk*", "sätkä*", "vape*", "nikotiini*", "sikar*", "cigar*", "savuton", "*tupak",
 ];
 
 const FALLBACKS: Partial<Record<LibraryKey, string[]>> = { alcohol: ALCOHOL_FALLBACK, nicotine: NICOTINE_FALLBACK };
 
-function phrasesFor(lib: Library, key: LibraryKey): string[] {
+function normalizePhrase(p: string): string {
+  if (p.endsWith("*")) return `${normalizeName(p.slice(0, -1))}*`;
+  if (p.startsWith("*")) return `*${normalizeName(p.slice(1))}`;
+  return normalizeName(p);
+}
+
+function usable(p: string): boolean {
+  return p.length > 0 && p !== "*" && !p.startsWith("* ");
+}
+
+/** The library's own words for a key: its aliases and its name. */
+function libraryPhrases(lib: Library, key: LibraryKey): string[] {
   const entry = lib.entries[key];
-  return [...(entry?.aliases ?? []), ...(entry?.name ? [entry.name] : []), ...(FALLBACKS[key] ?? [])]
-    .map((p) => (p.endsWith("*") ? `${normalizeName(p.slice(0, -1))}*` : normalizeName(p)))
-    .filter((p) => p.length > 0 && p !== "*");
+  return [...(entry?.aliases ?? []), ...(entry?.name ? [entry.name] : [])].map(normalizePhrase).filter(usable);
+}
+
+function fallbackPhrases(key: LibraryKey): string[] {
+  return (FALLBACKS[key] ?? []).map(normalizePhrase).filter(usable);
 }
 
 export type LibraryMatch = { kind: "none" } | { kind: "one"; key: LibraryKey } | { kind: "many"; keys: LibraryKey[] };
 
-/** Every key whose exact name, alias or fallback word appears in `name` as whole words, loaded or not. Sorted. */
-function matchedKeys(lib: Library, name: string): LibraryKey[] {
-  const n = normalizeName(name);
+/** Keys the library itself claims for this name: the exact key, or one of its aliases or its name as whole words. */
+function libraryKeys(lib: Library, n: string): LibraryKey[] {
   if (!n) return [];
   const exact = LIBRARY_KEYS.find((k) => n === k);
   if (exact) return [exact];
-  return LIBRARY_KEYS.filter((k) => phrasesFor(lib, k).some((phrase) => hasWholeWords(n, phrase))).sort();
+  return LIBRARY_KEYS.filter((k) => libraryPhrases(lib, k).some((phrase) => hasPhrase(n, phrase)));
+}
+
+function fallbackKeys(n: string): LibraryKey[] {
+  if (!n) return [];
+  return LIBRARY_KEYS.filter((k) => fallbackPhrases(k).some((phrase) => hasPhrase(n, phrase)));
 }
 
 /**
- * Matches a free-text pact name against the loaded entries: whole words, case and punctuation ignored.
- * The exact key wins alone. Otherwise ALL entries that match are returned: one prefills, many make the owner choose.
+ * Matches a free-text pact name against the loaded entries, using the library's keys and aliases only
+ * (whole words, case and punctuation ignored). The exact key wins alone.
+ * - one library match: prefill.
+ * - several, or a name that only a safety fallback word catches (energy drinks, viinikumit): the owner chooses,
+ *   with None as an option. Nothing is prefilled from a fallback word.
  */
 export function matchEntries(lib: Library, name: string): LibraryMatch {
-  const keys = matchedKeys(lib, name).filter((k) => lib.entries[k] !== undefined);
+  const n = normalizeName(name);
+  const strong = libraryKeys(lib, n);
+  const weak = fallbackKeys(n).filter((k) => !strong.includes(k));
+  const keys = [...strong, ...weak].filter((k) => lib.entries[k] !== undefined).sort();
+  const hasWeak = weak.some((k) => lib.entries[k] !== undefined);
   if (keys.length === 0) return { kind: "none" };
   const [first] = keys;
-  return keys.length === 1 && first ? { kind: "one", key: first } : { kind: "many", keys };
+  return keys.length === 1 && first && !hasWeak ? { kind: "one", key: first } : { kind: "many", keys };
 }
 
 export function matchLibrary(name: string): LibraryMatch {
   return matchEntries(library, name);
 }
 
-/** Safety rule 3: any matched entry being alcohol, or the stored choice, counts. Works with no library file at all. */
+function detected(lib: Library, name: string): LibraryKey[] {
+  const n = normalizeName(name);
+  return [...libraryKeys(lib, n), ...fallbackKeys(n)];
+}
+
+/** Safety rule 3: the stored key, a library alias or a fallback word. Works with no library file at all. */
 export function isAlcoholPact(p: Pick<Pact, "name" | "libraryKey">): boolean {
-  return p.libraryKey === "alcohol" || matchedKeys(library, p.name).includes("alcohol");
+  return p.libraryKey === "alcohol" || detected(library, p.name).includes("alcohol");
 }
 
 export function isNicotinePact(p: Pick<Pact, "name" | "libraryKey">): boolean {
-  return p.libraryKey === "nicotine" || matchedKeys(library, p.name).includes("nicotine");
+  return p.libraryKey === "nicotine" || detected(library, p.name).includes("nicotine");
 }
 
 /** Safety rule 4: Stumppi. The library's own support lines win; otherwise this one stands in. UNV hours until rechecked. */

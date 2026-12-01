@@ -106,7 +106,10 @@ for (const dir of dirs) {
 // Our own source (not dependencies, not tests): no network API calls at all. The dist bundle mixes in dependency
 // code that legitimately contains such names, so this scans src/ instead. Override the directory for a plant test
 // with PACT_SRC_DIR.
-const NET_API_RE = /\bfetch\s*\(|\bsendBeacon\b|\bXMLHttpRequest\b|\bWebSocket\s*\(|\bEventSource\s*\(/g;
+// A bare `fetch` (not only a call: `const f = fetch`), `new Image` and `.src =` (an image load is a request) are
+// flagged too. There is no allowlist: current src has no legitimate hit. If one appears, add a reasoned,
+// file-scoped exception here rather than loosening the pattern.
+const NET_API_RE = /\bfetch\b|\bsendBeacon\b|\bXMLHttpRequest\b|\bWebSocket\s*\(|\bEventSource\s*\(|\bnew\s+Image\b|\.src\s*=(?!=)/g;
 const srcDir = resolve(process.env.PACT_SRC_DIR ?? join(root, "src"));
 let srcScanned = 0;
 if (existsSync(srcDir)) {

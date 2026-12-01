@@ -124,7 +124,30 @@ describe("alcohol and nicotine detection", () => {
   });
   it("does not flag unrelated Finnish words; viinimarja is a known, accepted false positive", () => {
     for (const n of ["juoksu", "Juusto", "olohuone", "Chess"]) expect(isAlcoholPact({ name: n }), n).toBe(false);
-    expect(isAlcoholPact({ name: "viinimarja" })).toBe(true); // viin* stem: a false positive only shows the warning
+    // viin* stem: a known false positive. It only shows the guard. The Returns step does not prefill from a
+    // fallback word (see "fallback words never prefill"), so the owner is asked, not assumed.
+    expect(isAlcoholPact({ name: "viinimarja" })).toBe(true);
+    expect(isAlcoholPact({ name: "Energy drinks" })).toBe(true);
+    expect(isAlcoholPact({ name: "Soft drinks" })).toBe(true);
+    expect(isAlcoholPact({ name: "Juon vettä" })).toBe(true);
+  });
+  it("detects the reviewer's second miss list (stems and compounds)", () => {
+    for (const n of ["Kuiva tammikuu", "Raitis", "Raittius", "Ei bissee", "Ei siideriä", "Lonkero", "Ei skumppaa", "Juomatta", "Ei viskiä", "Ei punaviiniä", "kotiviinaa", "Wine gums"]) {
+      expect(isAlcoholPact({ name: n }), n).toBe(true);
+    }
+    for (const n of ["Ei sähkötupakkaa", "Savuton", "Ei sikareita", "No cigars", "vapeilla"]) {
+      expect(isNicotinePact({ name: n }), n).toBe(true);
+    }
+  });
+  it("fallback words never prefill: the chooser lists the entry plus None, the guard still applies", () => {
+    for (const n of ["Energy drinks", "Soft drinks", "Juon vettä", "Viinikumit", "Ei bissee"]) {
+      expect(matchEntries(fx, n), n).toEqual({ kind: "many", keys: ["alcohol"] });
+      expect(isAlcoholPact({ name: n }), n).toBe(true);
+    }
+    expect(matchEntries(fx, "Beer")).toEqual({ kind: "one", key: "alcohol" });
+    expect(matchEntries(fx, "Savuton")).toEqual({ kind: "many", keys: ["nicotine"] });
+    // With no library file loaded there is nothing to offer, but the guard still works.
+    expect(matchEntries(buildLibrary({}).library, "Energy drinks")).toEqual({ kind: "none" });
   });
   it("detects Finnish nicotine names (stem matching)", () => {
     for (const n of ["Ei tupakkaa", "Nuuskaa", "Tupakoinnin lopetus", "Röökit", "sätkät", "vapettaminen", "nikotiini"]) {

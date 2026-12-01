@@ -325,3 +325,15 @@ test("P2-15. resuming a draft when storage fails shows a plain error, not endles
   await expect(page.getByRole("alert")).toContainText("Could not load");
   await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
 });
+
+test("P2-16. a name caught only by a safety fallback word asks instead of prefilling, and the guard still shows", async ({ watched: page }) => {
+  await toReturns(page, "Soft drinks");
+  await expect(page.getByText("Which of these fits?")).toBeVisible();
+  await expect(page.getByTestId("return-card")).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: entry("alcohol").name, exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: /None, I'll add my own/ }).click();
+  await expect(page.getByTestId("return-card")).toHaveCount(0);
+  await toReview(page);
+  await expect(page.getByText(GUARD, { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lock in" })).toBeDisabled();
+});
