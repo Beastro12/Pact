@@ -10,10 +10,11 @@ How to read this file:
 
 ## Summary (claim tags)
 
-- Original table rows: 13. VER restored with a quote: 10 rows (some reworded). Still BLOCKED: 2 rows (Mayo Clinic Q&A, Harvard Health). One row is `P` by design (30-day window).
-- New sources opened and quoted: 22.
+- Original table rows: 13. VER restored with a quote: 11 rows (some reworded). Still BLOCKED: 1 row (Mayo Clinic Q&A). One row is `P` by design (30-day window).
+- New sources opened and quoted: 27 (review round, 1 Dec: Hunt 2018, Brown & Kuss 2020, Harvard Health, EHYT Päihdeneuvonta, the de Visser & Piper corrigendum).
 - Quit line (safety rule 4): name, number, hours and URL quoted from Hengitysliitto today. Hours now `VER`.
-- Alcohol help line: not added. Every host that could confirm it is blocked (see Blocked hosts).
+- Alcohol help line: EHYT ry's Päihdeneuvonta, quoted from its own page today. Added to the alcohol entry, hours `VER`.
+- Review round (1 Dec, independent reviewer opened 26 sources and found every quote): wording tightened per the reviewer; details are in the sections below.
 
 ## Original table rows (from `docs/briefs/phase-2-content.md`)
 
@@ -25,12 +26,12 @@ How to read this file:
 | 4 | CB1 normal at ~d28 (PubMed 21747398) | VER, reworded | can-cb1 | "chronic daily cannabis smokers ... on a secure research unit ... about four weeks". |
 | 5 | Part of CB1 difference closes within days (PMC4742341) | VER, reworded (stronger) | can-early | Source says the group difference was no longer evident after 2 days, in 11 cannabis-dependent men. Old text ("part of the difference") understated it. |
 | 6 | Grey-matter recovery d1–14, dependent drinkers (PubMed 23072363) | VER, reworded | alc-brain-gm | Adds n = 49 and "partly recovered after two weeks". Keeps "people treated for alcohol dependence" and "light drinkers were not studied". |
-| 7 | Recovery continues for months, fastest early (recoveryanswers) | VER, exact URL found | alc-brain-long, alc-note-pop | Exact recoveryanswers URL found and opened; primary paper (Durazzo et al. 2024, PMC10902196) also read. |
-| 8 | Phone: 2 weeks blocking mobile internet; 91% improved (PNAS Nexus) | VER, with exact numbers | pho-study, pho-attn, pho-time, pho-sleep, pho-mood, pho-social, pho-body, pho-self, pho-note-comply | Read via PMC11834938 as instructed. "91%" restored. Participants were from the US and Canada. Compliance caveat added as a note. |
+| 7 | Recovery continues for months, fastest early (recoveryanswers) | VER, exact URL found | alc-brain-long, alc-note-pop | Exact recoveryanswers URL found and opened; primary paper (Durazzo et al. 2024, PMC10902196) also read. Review round: the library now links the primary paper and says "40 people followed to seven months"; recoveryanswers stays here as the secondary summary. |
+| 8 | Phone: 2 weeks blocking mobile internet; 91% improved (PNAS Nexus) | VER, with exact numbers | pho-study, pho-attn, pho-time, pho-sleep, pho-mood, pho-social, pho-body, pho-self, pho-note-comply | Read via PMC11834938 as instructed. "91%" restored, and (review round) shown next to the comparison group, about half of whom also improved. Participants were from the US and Canada. Compliance and one-trial caveats are in a note. Pooled before/after results are labelled as such. |
 | 9 | One-week social media break (PubMed 35512731) | VER | soc-week | Adds n = 154 and the four platforms. |
 | 10 | 6 weeks off Facebook/Instagram, small mood gain (NBER w33697) | VER, reworded | soc-six | "a combined measure of happiness, depression and anxiety ... The effect was small." |
 | 11 | Gaming: no receptor-level data | INF (looked) | gam-note-expect | I searched Europe PMC for gaming abstinence studies (see Searches). Found brain-imaging studies of gaming disorder only, none of brain change after a break in everyday players. Stays INF. |
-| 12 | "Dopamine fasting" is not literal (Harvard Health 2020) | BLOCKED (Harvard page). Note now VER from Psychology Today | gen-dopamine-fasting | Exact Harvard URL found, but it redirects to a blocked host. The note is reworded to what the Psychology Today article says, which I opened. Harvard row stays open. |
+| 12 | "Dopamine fasting" is not literal (Harvard Health 2020) | VER (review round, host allowed) | gen-dopamine-fasting | Exact Harvard URL opened and quoted; the note now cites it. The Psychology Today critics' quote stays below as a second source. |
 | 13 | 30-day trial (Lembke; Psychology Today 2025) | `gen-30day` stays P; `gen-lembke` VER | gen-30day, gen-lembke, gen-not-treatment | Exact URL found. The article is by Mark S. Gold MD and describes Lembke's view. Text says so. |
 
 ## Sources
@@ -146,7 +147,7 @@ Opened: 2026-12-01, Europe PMC (abstract); E-utilities PubMed record 30408351. R
 > There was an effect of abstinence on verbal memory (P = .002) that was consistent across 4 weeks of abstinence, with no time-by-abstinence interaction, and was driven by improved verbal learning in the first week of abstinence.
 > There was no effect of abstinence on attention: both groups improved similarly, consistent with a practice effect.
 Supports: can-memory.
-Verdict: new source. Was INF ("Memory and focus may feel sharper"). Now VER and reworded: memory yes, attention no.
+Verdict: new source. Was INF ("Memory and focus may feel sharper"). Now VER and reworded: memory yes, attention no. Review round: the first version said "Attention did not change", which was wrong; attention improved in both groups (practice effect). Now: "Attention improved just as much in those who kept using, so the gain was in memory, not attention."
 
 ### van Eijk et al. 2013, Alcohol Clin Exp Res 37(1):67 (PubMed 23072363)
 URL: https://pubmed.ncbi.nlm.nih.gov/23072363
@@ -157,18 +158,21 @@ Opened: 2026-12-01, E-utilities (abstract; the PubMed page returned HTTP 429). T
 Supports: alc-brain-gm (also alc-note-pop).
 Verdict: VER, reworded with n = 49. Keeps the population and "light drinkers were not studied".
 
-### Recovery Research Institute summary of Durazzo et al. 2024 (cortical thickness, 7.3 months)
-URL: https://www.recoveryanswers.org/research-post/brain-recovery-over-time-abstinence-after-alcohol-use-disorder/
-Opened: 2026-12-01, page. Primary paper also read: Durazzo, Stephens & Meyerhoff, "Regional cortical thickness recovery with extended abstinence after treatment in those with alcohol use disorder", Alcohol 2024;114:51-60 (PubMed 37657667, PMC10902196), via E-utilities.
-From the summary page:
-> The findings of this study suggest that the brain has the capacity for physical recovery with continued abstinence, demonstrated by increased thickness in certain brain regions after 7.3 months of abstinence.
-> The increase in brain thickness was more pronounced during early abstinence compared to the extended phase.
-> ... impeded brain recovery in this sample of abstinent individuals who received treatment for alcohol use disorder
-From the paper's abstract:
+### Durazzo, Stephens & Meyerhoff 2024, Alcohol 114:51 (PMC10902196), primary
+URL: https://pmc.ncbi.nlm.nih.gov/articles/PMC10902196
+Opened: 2026-12-01, E-utilities (PMC XML, abstract). Title: "Regional cortical thickness recovery with extended abstinence after treatment in those with alcohol use disorder". PubMed 37657667.
 > AUD participants were studied at approximately 1 week (n=68), 1 month (n=88) and 7.3 months (n=40) of abstinence.
 > AUD demonstrated significant linear thickness increases in 25/34 ROI over 7.3 months of abstinence. The rate of change from 1 week to 1 month was greater than 1 month to 7.3 months in 19/34 ROIs.
 Supports: alc-brain-long, alc-note-pop.
-Verdict: exact URL found (row 7). VER, reworded: "people treated for alcohol use disorder ... about seven months ... fastest in the first month".
+Verdict: VER. Review round: the library links this primary paper (was the recoveryanswers summary) and says "In 40 people treated for alcohol use disorder and followed to seven months".
+
+### Recovery Research Institute summary of Durazzo et al. 2024 (secondary)
+URL: https://www.recoveryanswers.org/research-post/brain-recovery-over-time-abstinence-after-alcohol-use-disorder/
+Opened: 2026-12-01, page. The exact URL asked for in row 7. Kept as the plain-language secondary source; the library no longer links it.
+> The findings of this study suggest that the brain has the capacity for physical recovery with continued abstinence, demonstrated by increased thickness in certain brain regions after 7.3 months of abstinence.
+> The increase in brain thickness was more pronounced during early abstinence compared to the extended phase.
+> ... impeded brain recovery in this sample of abstinent individuals who received treatment for alcohol use disorder
+Supports: none directly (secondary to the section above).
 
 ### Ebrahim et al. 2013, Alcohol Clin Exp Res 37(4):539 (PubMed 23347102)
 URL: https://pubmed.ncbi.nlm.nih.gov/23347102
@@ -183,6 +187,12 @@ Opened: 2026-12-01, Europe PMC and E-utilities (abstract). Title: "Short- and Lo
 > We compared 1192 Dry January participants and 1549 adult drinkers who did not attempt to abstain from alcohol. Key outcomes were self-rated physical health, psychological well-being (Warwick-Edinburgh Mental Well-Being Scale)
 > Beneficial changes in health, WEMWBS, DRSE and AUDIT-C observed among people completing Dry January were not observed among other adult drinkers.
 > Completion of Dry January is associated with short- and longer-term benefits to well-being that are not observed in the general population.
+Corrigendum (Alcohol Alcohol 2022;57(2):272, doi 10.1093/alcalc/agab074, PubMed 34652419). PubMed and Crossref hold no text; academic.oup.com shows a Cloudflare page to curl. Read through WebFetch at https://academic.oup.com/alcalc/article/57/2/272/6395012 on 2026-12-01 (the tool returned the text in short quoted pieces):
+> In the originally published version of this manuscript, there was an error in the third paragraph of the Results section.
+> The percentage 30.2% should read 36.2% as follows:
+> 69.8% of Dry January registrants completed the challenge, but only 36.2% of those who did not register completed it (χ2 = 220.96, P < 0.01).
+> The result of the statistical test is accurate, and the conclusions drawn are not affected.
+The corrigendum changes one completion percentage. It does not touch the well-being result, so alc-mood stands.
 Supports: alc-mood.
 Verdict: new source. Was INF. Now VER. Observational, self-selected participants.
 
@@ -217,9 +227,10 @@ Verdict: new source. Was INF ("Skin, weight or stomach may feel calmer"). Now VE
 URL: https://doi.org/10.1002/ejsp.674
 Opened: 2026-12-01, Crossref (`api.crossref.org/works/10.1002/ejsp.674`, publisher-deposited abstract). doi.org resolves to onlinelibrary.wiley.com, which the proxy blocks, so the abstract was read through Crossref. Title: "How are habits formed: Modelling habit formation in the real world".
 > To investigate the process of habit formation in everyday life, 96 volunteers chose an eating, drinking or activity behaviour to carry out daily in the same context (for example 'after breakfast') for 12 weeks.
+> Nonlinear regressions fitted an asymptotic curve to each individual's automaticity scores over the 84 days. The model fitted for 62 individuals, of whom 39 showed a good fit.
 > The time it took participants to reach 95% of their asymptote of automaticity ranged from 18 to 254 days; indicating considerable variation in how long it takes people to reach their limit of automaticity and highlighting that it can take a very long time. Missing one opportunity to perform the behaviour did not materially affect the habit formation process.
 Supports: alc-habit, can-cue, gam-self, pho-cue, soc-cue.
-Verdict: new source. These were INF ("cravings ... often ease as the routine changes"). Reworded to what the study shows: building a new routine takes 18 to 254 days; one missed day does not materially set it back. The study is about forming new habits, not stopping old ones; the text says "people building new daily habits". The well-known "66 days" median is not in the abstract and is not used.
+Verdict: new source. These were INF ("cravings ... often ease as the routine changes"). Review round wording, used in all five: "In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back." The range is modelled (estimated), from the 39 good fits among 96 people followed for 84 days, so the text says "estimated". gam-self says "may be starting to become a routine". The study is about forming new habits, not stopping old ones. The often-quoted "66 days" median is not in the abstract and is not used. Publisher full text: onlinelibrary.wiley.com was allowed on 1 Dec but serves a Cloudflare page to curl (twice, 30 s apart), and WebFetch cannot resolve it, so the wording rests on the Crossref abstract (see Blocked hosts).
 
 ### Terveyskirjasto (Duodecim), Alkoholivieroitusoireyhtymä ("krapula"), dlk00197
 URL: https://www.terveyskirjasto.fi/dlk00197
@@ -231,7 +242,8 @@ Opened: 2026-12-01, page. Lääkärikirja Duodecim, 20.05.2026, päihdelääkär
 From dlk00376: "Delirium tremens voi kehittyä 1–6 vuorokautta pitkään kestäneen ja runsaan alkoholinkäytön lopettamisen jälkeen. ... henkilön tajunnan taso ja keskittymiskyky ovat häiriintyneet ja hänen ajan- ja paikan tajunsa on hämärtynyt." (confusion)
 (English: withdrawal symptoms include sweating, fast heart rate over 100/min, hand tremor, insomnia, anxiety, nausea; sometimes hallucinations or seizures. In a small share it progresses to life-threatening delirium tremens. Symptoms can be so strong a person cannot stop unaided; then see a doctor or addiction unit within a day or the next few days; with seizures or hallucinations, go to emergency care. After long heavy drinking, anxiety, insomnia and irritability can last weeks.)
 Supports: alc-note-shaky, alc-note-guard; the "poor sleep can last a few weeks" line in alc-sleep howItFeels.
-Verdict: new Finnish primary source. Both safety notes were INF; now VER. The safety wording (shaky, sweaty, confused, heart races, 112, talk to a doctor first) is unchanged; alc-note-guard adds the delirium tremens sentence from this page.
+Verdict: new Finnish primary source. Both safety notes were INF; now VER. alc-note-guard adds the delirium tremens sentence from this page.
+Review round (orchestrator decision, worded to follow this page): alc-note-shaky, the day-1 alc-time warning and alc-mood now say "If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112." The page's "vuorokauden sisällä ... lääkärin tai päihdehoitoyksikön puoleen" gives "within a day", and "epileptisiä kouristuksia tai harha-aistimuksia ... päivystyksellisesti" gives the emergency line. Confusion is the delirium sign in dlk00376. The content test now requires "within a day", "seizure" and "112".
 
 ### Castelo et al. 2025, PNAS Nexus 4(2):pgaf017 (PMC11834938)
 URL: https://pmc.ncbi.nlm.nih.gov/articles/PMC11834938
@@ -247,8 +259,13 @@ Opened: 2026-12-01, E-utilities (PMC full-text XML). academic.oup.com shows a Cl
 > These experience sampling results suggest that the intervention becomes increasingly beneficial as time progresses and that these benefits persist over time.
 > of the 467 who committed to blocking mobile internet for 2 weeks, 266 set up the app required to do so and 119 (25.5% of those who committed) met our preregistered definition of "compliant" (having the block active for at least 10 of the 14 intervention days
 > Even those who did not fully comply with the intervention experienced significant, though more modest, improvements.
+> Across both conditions, 70.5% of participants reported better mental health postintervention than preintervention; this figure was 73.3% for SWB and 58.5% for objectively measured sustained attention. Overall, 90.7% of participants experienced an improvement in at least one of these three outcomes.
+> From T1 to T2, more participants in the Intervention group improved compared with those in the Delayed Intervention group (SWB: 75 vs. 47%, χ 2 = 17.6, P < 0.001; mental health: 68 vs. 52%, χ 2 = 13.0, P < 0.001; sustained attention: 59 vs. 46%, χ 2 = 3.5, P = 0.062).
+> To increase power, we pooled the data from both intervention conditions into combined "pre intervention" observations collected at baseline (T1) and "post intervention" observations collected immediately after the intervention for each group (T2 data for the Intervention group and T3 data for the Delayed Intervention group).
+> In the Delayed Intervention group, daily screen time decreased slightly from 336 min at T1 to 322 min at T2 (d z = 0.32, P = 0.011) and dropped to 190 at T3
 Supports: pho-study, pho-attn, pho-time, pho-sleep, pho-mood, pho-social, pho-body, pho-self, pho-note-comply.
 Verdict: row 8 VER with the exact "91%". pho-attn, pho-time, pho-sleep, pho-mood, pho-social, pho-body and pho-self were INF and are now VER from this paper. Old text said "467 US adults"; corrected to US and Canada.
+Review round: (1) pho-study keeps the 91% only next to the comparison group: over the same two weeks, 47% (well-being), 52% (mental health) and 46% (attention) of the comparison group also improved, so the text says "about half of the comparison group also improved". (2) pho-sleep, pho-social, pho-body and pho-self come from the pooled before/after analysis quoted above, not from a comparison with the control group; each text now says "comparing people before and after their two weeks of blocking (both groups pooled)". (3) pho-time gives the first group's before/after screen time and the comparison group's over the same two weeks (336 to 322 min). (4) pho-note-comply says all phone findings come from this one volunteer trial of US and Canadian iPhone users.
 
 ### Lambert et al. 2022, Cyberpsychol Behav Soc Netw 25(5):287 (PubMed 35512731)
 URL: https://pubmed.ncbi.nlm.nih.gov/35512731
@@ -296,7 +313,7 @@ Opened: 2026-12-01, E-utilities (abstract). Title: "Video gaming and sleep in ad
 > Observational studies showed an association between excessive video gaming, poor sleep quality, and delayed sleep timing, whereas habitual and/or casual use was not associated with poor sleep
 > Experimental evidence shows that playing an arousing VG before sleep delays sleep onset with possible alteration of sleep structure
 Supports: gam-sleep.
-Verdict: new source. Was INF ("go to bed earlier and sleep better"). Now VER, worded as what the review found; it does not promise better sleep for casual players.
+Verdict: new source. Was INF ("go to bed earlier and sleep better"). Now VER, worded as what the review found. Review round: the text now also says "casual play was not linked with poor sleep" (first quote above: "habitual and/or casual use was not associated with poor sleep").
 
 ### Psychology Today, "Do We Need to Detox From Dopamine?" (Mark S. Gold MD, Addiction Outlook)
 URL: https://www.psychologytoday.com/us/blog/addiction-outlook/202502/detoxing-from-dopamine
@@ -306,27 +323,68 @@ Opened: 2026-12-01, page. "Updated November 25, 2025 | Reviewed by Hara Estroff 
 > Dopamine fasting—typically for 30 days, but at least five to 10 days—entails a break from old behavioral patterns
 > The goal is resetting the brain's reward system by abstaining from highly stimulating activities.
 > Critics argue that you cannot "detox" from dopamine, a naturally occurring neurotransmitter essential for survival. The real issue, they contend, is dopamine overstimulation, not dopamine itself. And while dopamine fasting may work for mild compulsions, it's no substitute for real addiction treatment.
-Supports: gen-lembke, gen-dopamine-fasting, gen-not-treatment.
-Verdict: exact URL found (row 13). The article is not by Lembke; it is Mark S. Gold describing her view. gen-lembke VER, reworded to say so. gen-30day stays `P` (the owner's chosen window). gen-dopamine-fasting reworded to the critics' point quoted here and tagged VER from this page; the Harvard Health page (row 12) is still unread (BLOCKED). gen-not-treatment is new.
+Supports: gen-lembke, gen-not-treatment (and, as a second source, gen-dopamine-fasting).
+Verdict: exact URL found (row 13). The article is not by Lembke; it is Mark S. Gold describing her view. gen-lembke VER, reworded to say so. gen-30day stays `P` (the owner's chosen window). gen-not-treatment is new. Review round: gen-dopamine-fasting now cites the Harvard Health page (next section).
+
+### Harvard Health Publishing, "Dopamine fasting: Misunderstanding science spawns a maladaptive fad" (Peter Grinspoon MD, 26 Feb 2020)
+URL: https://www.health.harvard.edu/blog/dopamine-fasting-misunderstanding-science-spawns-a-maladaptive-fad-2020022618917
+Opened: 2026-12-01, page (curl). The URL 301-redirects to the same path on www.harvardhealth.org, allowed by the owner on 1 Dec.
+> February 26, 2020 By Peter Grinspoon, MD
+> The dopamine fast, created by California psychiatrist Dr. Cameron Sepah, has very little to do with either fasting or dopamine. As Sepah told the New York Times, "Dopamine is just a mechanism that explains how addictions can become reinforced, and makes for a catchy title. The title's not to be taken literally."
+> While dopamine does rise in response to rewards or pleasurable activities, it doesn't actually decrease when you avoid overstimulating activities, so a dopamine "fast" doesn't actually lower your dopamine levels.
+> What Sepah intended with his dopamine fast was a method, based on cognitive behavioral therapy, by which we can become less dominated by the unhealthy stimuli — the texts, the notifications, the beeps, the rings — that accompany living in a modern, technology-centric society.
+Supports: gen-dopamine-fasting.
+Verdict: row 12 done. VER. Text: "'Dopamine fasting' is a loose name. Its creator said the title is not to be taken literally, and a Harvard Health article notes that avoiding stimulating activities does not actually lower your dopamine levels. It was meant as a way to be less driven by stimuli such as notifications."
+
+### Hunt, Marx, Lipson & Young 2018, J Soc Clin Psychol 37(10):751 (doi 10.1521/jscp.2018.37.10.751)
+URL: https://doi.org/10.1521/jscp.2018.37.10.751
+Opened: 2026-12-01, Crossref (`api.crossref.org/works/10.1521/jscp.2018.37.10.751`, publisher-deposited abstract). doi.org resolves to guilfordjournals.com, allowed on 1 Dec, but it serves a Cloudflare page to curl (twice, 30 s apart) and WebFetch cannot resolve it. Title: "No More FOMO: Limiting Social Media Decreases Loneliness and Depression".
+> After a week of baseline monitoring, 143 undergraduates at the University of Pennsylvania were randomly assigned to either limit Facebook, Instagram and Snapchat use to 10 minutes, per platform, per day, or to use social media as usual for three weeks.
+> The limited use group showed significant reductions in loneliness and depression over three weeks compared to the control group. Both groups showed significant decreases in anxiety and fear of missing out over baseline, suggesting a benefit of increased self-monitoring.
+Supports: soc-lonely (new benefit, social).
+Verdict: new source, VER. Worded as a limit, not a full break: "limiting Facebook, Instagram and Snapchat to 10 minutes a day per app for three weeks reduced loneliness and depression compared with normal use."
+
+### Brown & Kuss 2020, Int J Environ Res Public Health 17(12):4566 (PMC7345987)
+URL: https://pmc.ncbi.nlm.nih.gov/articles/PMC7345987
+Opened: 2026-12-01, E-utilities (PubMed 32599962 abstract). Title: "Fear of Missing Out, Mental Wellbeing, and Social Connectedness: A Seven-Day Social Media Abstinence Trial".
+> employing a combination of an experimental within-subjects mixed methodology using surveys to obtain both quantitative and qualitative data, this study aimed to compare psychosocial factors of fear of missing out (FoMO), mental wellbeing (MWB), and social connectedness (SC) before and after seven days of SM abstinence.
+> Results revealed that participants (N = 61) experienced a significant increase in MWB and SC, and a significant decrease in FoMO and smartphone use following SM abstinence.
+Supports: soc-note-nocontrol.
+Verdict: new source, VER, used only with "no control group" (the design is within-subjects, before vs after).
+
+### EHYT ry, Päihdeneuvonta (alcohol and drug helpline)
+URL: https://ehyt.fi/paihde-peli-info/paihdeneuvonta/
+Opened: 2026-12-01, page. `https://paihdeneuvonta.fi/` redirects here (curl final URL). Page title: "Päihdeneuvonta: Maksutonta tukea päihteidenkäytön aiheuttamaan huoleen - EHYT ry".
+> Soita maksuttomaan numeroon 0800 900 45, saat apua päihdetyön ammattilaisilta ympäri vuorokauden, vuoden jokaisena päivänä. Puhelut ovat luottamuksellisia ja anonyymeja.
+> Päivystämme 24/7, joten voit soittaa meille vuoden jokaisena päivänä, mihin kellonaikaan tahansa.
+> Soittaminen Päihdeneuvonnan numeroon 0800 900 45 on maksutonta kaikkialta Suomesta.
+> Jos olet akuutissa hädässä tai hengenvaarassa, soita hätänumeroon 112.
+> Emme anna hoitoa tai lääketieteellisiä ohjeita.
+(English: call the free number 0800 900 45 for help from substance-work professionals around the clock, every day of the year; confidential and anonymous; free from anywhere in Finland; in acute danger call 112; they do not give treatment or medical instructions.)
+Supports: alcohol `support` line.
+Verdict: name "Päihdeneuvonta (EHYT ry), free", URL, phone 0800 900 45, hours "24/7, every day of the year (checked 1 Dec 2026)", all VER today. hoursTag VER. A test checks the quote is here.
 
 ## Blocked hosts and pages (not done, not downgraded)
 
+State after the owner allowed more hosts on 1 Dec 2026 (www.harvardhealth.org, paihdelinkki.fi, ehyt.fi, paihdeneuvonta.fi, a-klinikka.fi, onlinelibrary.wiley.com, guilfordjournals.com, each with www.).
+
 | Host | Item | What happened (1 Dec 2026) |
 |---|---|---|
-| www.harvardhealth.org | Row 12, Harvard Health "Dopamine fasting: Misunderstanding science spawns a maladaptive fad" (Grinspoon, 26 Feb 2020) | Exact URL: https://www.health.harvard.edu/blog/dopamine-fasting-misunderstanding-science-spawns-a-maladaptive-fad-2020022618917. health.harvard.edu answers 301 to www.harvardhealth.org, which the proxy refuses: "403 Forbidden (agent proxy: no rule or network setting allows this host)". content.health.harvard.edu is refused too. Not quoted. |
-| newsnetwork.mayoclinic.org | Row 3, Mayo Clinic News Network Q&A "Smokers' brains change in response to high levels of nicotine" | Exact URL: https://newsnetwork.mayoclinic.org/discussion/smokers-brains-change-in-response-to-high-levels-of-nicotine/. curl reaches the host but the site's CDN (Akamai) returns "Access Denied" (HTTP 403) to the script; WebFetch says the host is outside the allowed network domains. I did not try to get around the site's block. Not quoted. The claim itself now rests on Bedi et al. 2011. |
-| paihdelinkki.fi | Alcohol help line (brief task 2) | www.paihdelinkki.fi answers 301 to paihdelinkki.fi, which the proxy refuses. |
-| ehyt.fi, paihdeneuvonta.fi, www.paihdeneuvonta.fi | Alcohol help line: EHYT ry's Päihdeneuvonta (search results name 0800 900 45, open around the clock) | Proxy refuses all three. Not verified, not added to the library. |
-| a-klinikka.fi, www.a-klinikka.fi | Alcohol help line (A-klinikka) | Proxy refuses. |
+| newsnetwork.mayoclinic.org | Row 3, Mayo Clinic News Network Q&A "Smokers' brains change in response to high levels of nicotine" | STILL BLOCKED. Exact URL: https://newsnetwork.mayoclinic.org/discussion/smokers-brains-change-in-response-to-high-levels-of-nicotine/. curl reaches the host but the site's CDN (Akamai) returns "Access Denied" (HTTP 403) to the script; WebFetch says the host is outside the allowed network domains. I did not try to get around the site's block. Not quoted. The claim itself rests on Bedi et al. 2011. |
+| onlinelibrary.wiley.com | Lally et al. 2010 full text (review item 14) | STILL BLOCKED. The proxy now allows it, but the site serves a Cloudflare "Just a moment..." page to curl (two tries, 30 s apart). WebFetch: "getaddrinfo ENOTFOUND onlinelibrary.wiley.com" (not in its allowed domains). The wording rests on the Crossref abstract. |
+| guilfordjournals.com | Hunt et al. 2018 full text (review item 14) | STILL BLOCKED. Same as Wiley: Cloudflare page to curl (two tries, 30 s apart); WebFetch "getaddrinfo ENOTFOUND guilfordjournals.com". The wording rests on the Crossref abstract. |
+| academic.oup.com | de Visser & Piper 2020 corrigendum | Cloudflare page to curl. Read through WebFetch instead (see that section). Done. |
+| www.harvardhealth.org | Row 12, Harvard Health dopamine fasting | RESOLVED 1 Dec after the owner allowed the host. Opened and quoted. |
+| ehyt.fi, paihdeneuvonta.fi | Alcohol help line (Päihdeneuvonta) | RESOLVED 1 Dec. paihdeneuvonta.fi redirects to the EHYT page; opened and quoted. |
+| paihdelinkki.fi, a-klinikka.fi | Alcohol help line (other operators) | Not needed: the operator's own page (EHYT) verified the line. Not opened. |
 | thl.fi | THL pages | Cloudflare "Just a moment..." page (site bot wall, not the network). Not needed once Terveyskirjasto was readable. |
 | www.cdc.gov | CDC "Benefits of quitting" | Akamai "Access Denied". Not needed: the WHO page covers the same claim. |
-| onlinelibrary.wiley.com | Lally et al. 2010 full text | Proxy refuses. The abstract was read through Crossref instead (see that section). |
 
 ## Searches with nothing usable (INF kept after looking)
 
 All on 2026-12-01 through the Europe PMC REST search API unless noted.
 - Gaming abstinence: `(TITLE:"gaming abstinence" OR TITLE:"abstinence from gaming" OR TITLE:"abstinence from video gam*" OR TITLE:"abstain from gaming" OR TITLE:"84-h abstinence")` (3 hits: a 7-day study of gaming-disorder patients on a lab reward task, a letter, a predictor study) and a broader `(abstinence OR abstain OR "break from") AND ("video gaming" OR "video games") AND (randomized OR experiment) AND (sleep OR well-being)` (508 hits, first 10 read, none tested a gaming break in everyday players). Gaming time, mood, focus, social, work, body, money and joy stay INF. gam-note-expect stays INF.
-- Social comparison and loneliness after a social media break: `("social media" OR Facebook OR Instagram) AND (abstinence OR break OR deactivat* OR limiting) AND (loneliness OR "social comparison" OR envy) AND (randomized OR experiment*)`. Found Tromholt 2016 by title; nothing else directly on comparison.
+- Social comparison and loneliness after a social media break: `("social media" OR Facebook OR Instagram) AND (abstinence OR break OR deactivat* OR limiting) AND (loneliness OR "social comparison" OR envy) AND (randomized OR experiment*)`. Found Tromholt 2016 by title; nothing else directly on comparison. The reviewer then pointed to Hunt et al. 2018 and Brown & Kuss 2020, which I had missed; both are now opened and used (sections above).
 - Social media break and sleep: `("social media" OR smartphone) AND (abstinence OR restriction OR "break" OR reduction) AND sleep AND (RCT OR meta-analysis)`. Found only the null trial (Maerevoet 2025). soc-sleep stays INF and says the evidence is unclear.
 - Smell and taste after quitting smoking: broad search returned 14,767 unrelated hits; a title search found Chéruel 2017 (used) and studies of smell after quitting (Frye 1990, Laryngoscope 2020, NSHAP 2019) that show slow, years-long recovery of smell. Smell is therefore no longer promised in nic-joy or nic-breath.
 - Cannabis 30-day break outcomes: the Clear30 app paper (2025) describes users, not outcomes.

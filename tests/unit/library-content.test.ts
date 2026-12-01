@@ -135,15 +135,25 @@ describe("benefit library", () => {
     expect(alc.notes.some((n) => /doctor/i.test(n.text))).toBe(true);
   });
 
-  it("alcohol shows a day-1 medical warning with 112", () => {
+  it("alcohol shows a day-1 medical warning: shaky/sweaty → doctor within a day; seizure → 112", () => {
+    // Wording follows Terveyskirjasto dlk00197/dlk00376 (orchestrator decision, 1 Dec 2026).
     const alc = entries.find((e) => e.key === "alcohol")!.entry;
-    const day1 = alc.benefits
-      .filter((b) => b.windowStartDay === 1)
-      .flatMap((b) => [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds]);
-    const pool = [...alc.notes.map((n) => n.text), ...day1].filter((t) => /shaky|sweaty/.test(t) && /112/.test(t));
-    expect(pool.length).toBeGreaterThan(0);
-    expect(alc.notes.some((n) => /shaky|sweaty/.test(n.text) && /112/.test(n.text))).toBe(true);
-    expect(alc.benefits.some((b) => b.windowStartDay === 1 && /shaky|sweaty/.test(b.howItFeels) && /112/.test(b.howItFeels))).toBe(true);
+    const warns = (t: string) => /shaky|sweaty/.test(t) && /within a day/.test(t) && /seizure/.test(t) && /112/.test(t);
+    expect(alc.notes.some((n) => warns(n.text))).toBe(true);
+    expect(alc.benefits.some((b) => b.windowStartDay === 1 && warns(b.howItFeels))).toBe(true);
+    // Every benefit that carries the 112 warning carries all of it.
+    for (const b of alc.benefits) if (/112/.test(b.howItFeels)) expect(warns(b.howItFeels), b.id).toBe(true);
+  });
+
+  it("alcohol links Päihdeneuvonta (EHYT); VER hours are quoted in sources.md", () => {
+    const alc = entries.find((e) => e.key === "alcohol")!.entry;
+    const s = alc.support.find((l) => l.url === "https://ehyt.fi/paihde-peli-info/paihdeneuvonta/");
+    expect(s).toBeDefined();
+    expect(s!.phone).toBe("0800 900 45");
+    if (s!.hoursTag === "VER") {
+      expect(SOURCES).toContain("Päivystämme 24/7, joten voit soittaa meille vuoden jokaisena päivänä");
+      expect(s!.hours).toMatch(/24\/7, every day of the year/);
+    }
   });
 
   it("every file carries the full rule-2 sentence", () => {

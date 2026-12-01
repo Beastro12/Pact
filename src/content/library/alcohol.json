@@ -23,7 +23,7 @@
         "title": "Ebrahim et al. 2013, Alcohol and sleep I: effects on normal sleep (Alcohol Clin Exp Res; PubMed 23347102)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/23347102"
       },
-      "howItFeels": "The first nights can be restless. After long, heavy drinking, poor sleep can last a few weeks. If you also feel shaky or sweaty, talk to a doctor.",
+      "howItFeels": "The first nights can be restless. After long, heavy drinking, poor sleep can last a few weeks. If you also feel shaky, sweaty or anxious, contact a doctor or health centre within a day.",
       "lookFor": "Each morning, rate how rested you feel from 1 to 5 and note how many times you woke in the night.",
       "helpIt": "Go to bed at the same time every night this week.",
       "whatItAdds": "A full night's sleep makes patience and decisions easier the next day, at work and at home."
@@ -59,13 +59,13 @@
     {
       "id": "alc-brain-long",
       "dimension": "brain",
-      "text": "In people treated for alcohol use disorder, the thickness of the brain's outer layer kept recovering over about seven months without alcohol, fastest in the first month.",
+      "text": "In 40 people treated for alcohol use disorder and followed to seven months without alcohol, the thickness of the brain's outer layer kept recovering, fastest in the first month.",
       "windowStartDay": 14,
       "windowEndDay": 220,
       "tag": "VER",
       "source": {
-        "title": "Recovery Research Institute summary of Durazzo et al. 2024, cortical thickness over 7.3 months of abstinence (Alcohol; PMC10902196)",
-        "url": "https://www.recoveryanswers.org/research-post/brain-recovery-over-time-abstinence-after-alcohol-use-disorder/"
+        "title": "Durazzo et al. 2024, Regional cortical thickness recovery with extended abstinence after treatment in those with alcohol use disorder (Alcohol; PMC10902196)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902196"
       },
       "howItFeels": "Slow and quiet. Most days feel no different from the day before.",
       "lookFor": "On day 30, re-read your notes from day 3 and compare how clear they sound.",
@@ -83,7 +83,7 @@
         "title": "de Visser & Piper 2020, Short- and longer-term benefits of temporary alcohol abstinence during Dry January (Alcohol Alcohol; PubMed 32391879)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/32391879"
       },
-      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty, confused or your heart races, get medical help today. Call 112 if it is severe.",
+      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
       "lookFor": "Log your mood each day and check the 7-day average every Sunday.",
       "helpIt": "When your mood dips, go outside for ten minutes before deciding anything.",
       "whatItAdds": "A steadier mood makes evenings at home calmer for everyone."
@@ -108,7 +108,7 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings can feel long and a bit empty at first. If you feel shaky, sweaty or confused, or your heart races, get medical help today. Call 112 if it is severe.",
+      "howItFeels": "Evenings can feel long and a bit empty at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
       "lookFor": "Once a week, write down what you did with one evening.",
       "helpIt": "Plan one thing for the hour you would usually start drinking.",
       "whatItAdds": "Freed evenings give new habits, sleep and people room to grow."
@@ -139,7 +139,7 @@
       "howItFeels": "Monday morning feels like any other morning.",
       "lookFor": "Count the tasks you finish before lunch on Mondays. Compare week 1 with week 4.",
       "helpIt": "Start the day with your hardest task while you are fresh.",
-      "whatItAdds": "Being reliably sharp builds trust with colleagues."
+      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
     },
     {
       "id": "alc-self",
@@ -188,7 +188,7 @@
     {
       "id": "alc-habit",
       "dimension": "self",
-      "text": "A new evening routine takes time to become automatic. In a study of people building new daily habits, it took 18 to 254 days, and missing one day did not materially set it back.",
+      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 60,
       "tag": "VER",
@@ -198,14 +198,14 @@
       },
       "howItFeels": "A pull at the usual hour, even when you do not want a drink.",
       "lookFor": "Rate the craving each day and look at the line every Sunday.",
-      "helpIt": "Do the same new thing at that hour every day: a walk, a call, a cup of tea.",
+      "helpIt": "Take a walk at that hour every day this week.",
       "whatItAdds": "A new evening routine frees time for sleep and for people."
     }
   ],
   "notes": [
     {
       "id": "alc-note-shaky",
-      "text": "If you feel shaky, sweaty or confused, or your heart races, get medical help today. Call 112 if it is severe.",
+      "text": "If you feel shaky, sweaty or anxious, or your heart races, contact a doctor or health centre within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
       "tag": "VER",
       "source": {
         "title": "Terveyskirjasto (Duodecim), Alkoholivieroitusoireyhtymä (dlk00197)",
@@ -226,8 +226,8 @@
       "text": "The brain-recovery findings here come from studies of people treated for alcohol dependence (alcohol use disorder). They may not apply to light or moderate drinkers.",
       "tag": "VER",
       "source": {
-        "title": "Recovery Research Institute summary of Durazzo et al. 2024 (also van Eijk et al. 2013, PubMed 23072363)",
-        "url": "https://www.recoveryanswers.org/research-post/brain-recovery-over-time-abstinence-after-alcohol-use-disorder/"
+        "title": "Durazzo et al. 2024, Alcohol (PMC10902196); also van Eijk et al. 2013 (PubMed 23072363)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902196"
       }
     },
     {
@@ -236,5 +236,13 @@
       "tag": "INF"
     }
   ],
-  "support": []
+  "support": [
+    {
+      "name": "Päihdeneuvonta (EHYT ry), free",
+      "url": "https://ehyt.fi/paihde-peli-info/paihdeneuvonta/",
+      "phone": "0800 900 45",
+      "hours": "24/7, every day of the year (checked 1 Dec 2026)",
+      "hoursTag": "VER"
+    }
+  ]
 }
