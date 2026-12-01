@@ -139,3 +139,4 @@
 ### RESUME POINT
 - Code: e49f9d6 under review.
 - Next step: review → fixes → merge gate in /home/user/pact-gate → push main → morning summary + batched phone checklist (Phases 1+2).
+- Phase 2 code review (e49f9d6): approve-with-fixes. MUST-FIX: alcohol guard missed Finnish inflected names ("Ei alkoholia", "Olutta", "Kaljaa", "Tipaton tammikuu"...) and "Dry January" — reviewer probed it (VER). Lesson: the owner types Finnish; matching must stem. Also: forged safetyAcks via createDraft, NFC normalisation, nicotine Finnish stems, weak badge assertion, money line cap. Mutation runs proved the alcohol-guard and XSS E2Es are real (VER). Fixes sent to code lead.
