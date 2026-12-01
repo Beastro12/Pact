@@ -16,6 +16,6 @@
     "noEmit": true,
     "types": ["node", "vite-plugin-pwa/client"]
   },
-  "include": ["src", "spike", "tests", "*.config.ts"],
-  "exclude": ["node_modules", "dist", "dist-spike", "site"]
+  "include": ["src", "tests", "*.config.ts"],
+  "exclude": ["node_modules", "dist"]
 }

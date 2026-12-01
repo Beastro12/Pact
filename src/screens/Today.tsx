@@ -29,13 +29,22 @@ export function Today() {
   const [unreadable, setUnreadable] = useState(false);
   /** The date the form fields were loaded for. Save requires it to equal the current date. */
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setPacts(null); // a new date means a new form
     setLoadedDate(null);
+    setLoadError(false);
     void (async () => {
-      const [all, result] = await Promise.all([listPacts(), getLogResult(today)]);
+      let all: Pact[];
+      let result: Awaited<ReturnType<typeof getLogResult>>;
+      try {
+        [all, result] = await Promise.all([listPacts(), getLogResult(today)]);
+      } catch {
+        if (!cancelled) setLoadError(true);
+        return;
+      }
       if (cancelled) return;
       const log = result.log;
       setLoadedDate(today);
@@ -56,6 +65,16 @@ export function Today() {
     };
   }, [today]);
 
+  if (loadError) {
+    return (
+      <section>
+        <h1>Today</h1>
+        <p role="alert" class="error">
+          Could not load your pacts. Close the app and open it again. If it keeps happening, your phone may be blocking storage.
+        </p>
+      </section>
+    );
+  }
   if (pacts === null) return <p class="muted">Loading</p>;
 
   if (pacts.length === 0) {

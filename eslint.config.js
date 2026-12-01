@@ -3,7 +3,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist/**", "dist-spike/**", "site/**","node_modules/**", "test-results/**", "playwright-report/**"] },
+  { ignores: ["dist/**", "node_modules/**", "test-results/**", "playwright-report/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -13,9 +13,5 @@ export default tseslint.config(
   {
     files: ["*.config.{js,ts}", "scripts/**/*.{js,mjs}", "tests/**/*.ts"],
     languageOptions: { globals: { ...globals.node } },
-  },
-  {
-    files: ["spike/public/sw.js"],
-    languageOptions: { globals: { ...globals.serviceworker } },
   },
 );

@@ -37,8 +37,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
         navigateFallback: "index.html",
-        // The Phase 0 spike lives at /spike/ on the same site until the Phase 1 gate. Never answer it with the app shell.
-        navigateFallbackDenylist: [/\/spike(\/|\?|$)/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

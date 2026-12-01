@@ -1,8 +1,6 @@
 node_modules/
 dist/
-dist-spike/
 test-results/
 playwright-report/
 *.tsbuildinfo
 .DS_Store
-site/

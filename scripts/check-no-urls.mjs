@@ -6,7 +6,7 @@
 // Flags: http(s):// and ws(s):// URLs, and protocol-relative //host.tld URLs. It fails closed: a false
 // positive means adding a reasoned, file-scoped allowlist entry, never loosening the pattern.
 //
-// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist, dist-spike and site)
+// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist)
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,16 +14,14 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Each entry: the exact string, the files it may appear in ("<scan dir name>/<path inside it>"), and why.
-// `site` is the assembled Pages artifact: a copy of dist at its root and of dist-spike under spike/.
-const APP_JS = String.raw`(dist|site)/assets/index-[\w-]+\.js`;
-const SPIKE_JS = String.raw`(dist-spike|site/spike)/assets/index-[\w-]+\.js`;
-const WORKBOX = String.raw`(dist|site)/workbox-[\w-]+\.js`;
+const APP_JS = String.raw`dist/assets/index-[\w-]+\.js`;
+const WORKBOX = String.raw`dist/workbox-[\w-]+\.js`;
 const re = (...parts) => new RegExp(`^(?:${parts.join("|")})$`);
 
 const ALLOWED = [
-  // Dexie 4.4.7 error-message strings: text in thrown Errors, never fetched. VER (read in both bundles).
-  { url: "http://bit.ly/2kdckMn", files: re(APP_JS, SPIKE_JS) },
-  { url: "https://tinyurl.com/y2uuvskb", files: re(APP_JS, SPIKE_JS) },
+  // Dexie 4.4.7 error-message strings: text in thrown Errors, never fetched. VER.
+  { url: "http://bit.ly/2kdckMn", files: re(APP_JS) },
+  { url: "https://tinyurl.com/y2uuvskb", files: re(APP_JS) },
   // Preact: XML namespace identifiers passed to createElementNS. Identifiers, not requests.
   { url: "http://www.w3.org/2000/svg", files: re(APP_JS) },
   { url: "http://www.w3.org/1998/Math/MathML", files: re(APP_JS) },
@@ -47,8 +45,10 @@ const PROTO_REL_RE = /(?<=["'`(=,])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?=[/\s"'`)<>?
 
 // Bare scheme literals, the building blocks of a URL assembled at run time: a string that is exactly
 // "https://", "http://", "wss://", "ws://" or "//" in any quote style, or a template literal that starts
-// with a scheme and an interpolation (`https://${host}`). Never allowlisted: report where it is instead.
-const BARE_RE = /(["'`])(?:(?:https?|wss?):)?\/\/\1|`(?:https?|wss?):\/\/\$\{/gi;
+// with a scheme and an interpolation (`https://${host}`), or with a protocol-relative interpolation
+// (`//${host}`), or one that appends to something already built (`${scheme}//${host}`, i.e. "}//${").
+// Never allowlisted: report where it is instead.
+const BARE_RE = /(["'`])(?:(?:https?|wss?):)?\/\/\1|`(?:(?:https?|wss?):)?\/\/\$\{|\}\/\/\$\{/gi;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -60,7 +60,7 @@ function* walk(dir) {
 
 const dirs = process.argv.slice(2).length
   ? process.argv.slice(2).map((d) => resolve(d))
-  : [join(root, "dist"), join(root, "dist-spike"), join(root, "site")];
+  : [join(root, "dist")];
 const offences = new Set();
 let filesScanned = 0;
 

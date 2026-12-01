@@ -298,12 +298,15 @@ test("12. a Save in the frame after the date changes, before the form reloads, w
   // Same JS task: wake up, let Preact render the new date (microtasks only), and press Save before the
   // load effect has replaced yesterday's form values.
   await page.clock.setFixedTime(DAY2);
-  await page.evaluate(async () => {
+  const clicked = await page.evaluate(async () => {
     document.dispatchEvent(new Event("visibilitychange"));
     for (let i = 0; i < 10; i++) await Promise.resolve();
     const save = [...document.querySelectorAll("button")].find((b) => b.textContent === "Save");
     save?.click();
+    return save !== undefined;
   });
+  expect(clicked, "the Save button was found and clicked").toBe(true);
+  await expect(page.getByRole("alert")).toContainText("The date changed while this screen was open");
   await expect(page.getByText("Day 2 of 30")).toBeVisible();
   await expect(page.getByRole("slider", { name: /Craving/ })).toHaveValue("0");
   expect(await readLogs(page)).toEqual([{ date: "2026-12-10", craving: 6, slip: false }]);
@@ -370,4 +373,16 @@ test("11. an unreadable entry for today shows a plain notice and saving replaces
   await expect(page.getByRole("status")).toContainText("Saved");
   await expect(page.getByText("Today's saved entry couldn't be read")).toHaveCount(0);
   expect(await readLogs(page)).toEqual([{ date: today, craving: 2, slip: false }]);
+});
+
+test("13. Today shows a plain error, not endless Loading, when the first load fails", async ({ watched: page }) => {
+  // Opening the database fails (as when the browser blocks storage): the first read rejects.
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException("blocked for the test", "SecurityError");
+    };
+  });
+  await page.goto("/");
+  await expect(page.getByRole("alert")).toContainText("Could not load your pacts");
+  await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
 });

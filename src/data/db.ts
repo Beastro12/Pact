@@ -3,14 +3,14 @@
  * too and skips (and reports) invalid records instead of crashing. The lock-in rule lives here.
  */
 import Dexie, { type EntityTable } from "dexie";
-import { DailyLog, Pact, SCHEMA_VERSION } from "../shared/types";
+import { DailyLog, Pact, SCHEMA_VERSION, migrate } from "../shared/types";
 
 export interface MetaRow {
   key: string;
   value: unknown;
 }
 
-class PactDB extends Dexie {
+export class PactDB extends Dexie {
   pacts!: EntityTable<Pact, "id">;
   logs!: EntityTable<DailyLog, "date">;
   meta!: EntityTable<MetaRow, "key">;
@@ -18,6 +18,20 @@ class PactDB extends Dexie {
   constructor(name = "pact") {
     super(name);
     this.version(1).stores({ pacts: "id", logs: "date", meta: "key" });
+    // v2: same stores. The upgrade runs the shared migrations over the raw records (D-014: identity for 1 to 2),
+    // then stamps meta.schemaVersion. Data stamped with a newer schema makes migrate() throw, which aborts the
+    // upgrade and leaves the stored data untouched.
+    this.version(2)
+      .stores({ pacts: "id", logs: "date", meta: "key" })
+      .upgrade(async (tx) => {
+        const stamp = (await tx.table("meta").get("schemaVersion")) as MetaRow | undefined;
+        const from = typeof stamp?.value === "number" ? stamp.value : 1;
+        const [pacts, logs] = await Promise.all([tx.table("pacts").toArray(), tx.table("logs").toArray()]);
+        const migrated = migrate({ pacts, logs }, from);
+        await tx.table("pacts").bulkPut(migrated.pacts);
+        await tx.table("logs").bulkPut(migrated.logs);
+        await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
+      });
     this.on("populate", (tx) => {
       void tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
     });

@@ -1,7 +1,6 @@
 name: Pact (Pages)
 
-# Deploys the app at the site root and the Phase 0 spike under spike/ from main.
-# Runs the full gate first (which also assembles site/), so nothing ungated goes live.
+# Deploys the app (dist/) from main. Runs the full gate first, so nothing ungated goes live.
 on:
   workflow_dispatch:
   push:
@@ -31,7 +30,7 @@ jobs:
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: dist
 
   deploy:
     needs: build
