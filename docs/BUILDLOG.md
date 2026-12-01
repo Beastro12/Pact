@@ -187,3 +187,16 @@
 ### RESUME POINT
 - Running: Phase 3 lead (fix-research-merge: P2-9, P3-6 diagnosis), content lead (finnish-verified).
 - Next: fixes → reviewer → gate ×2 → main (research live) → Finnish → reviewer → gate → main → audit F–I, L.
+
+## 2 Dec 2026 00:34 Helsinki — PAUSED by owner for 5 hours (P)
+- Owner: "Pause for 5 hours." Both agents stopped, heartbeat scheduled task disabled, one-shot resume scheduled for ~05:35 Helsinki (03:35 UTC).
+- State at pause (all pushed to origin, none on main):
+  - claude/fix-research-merge @ 40514eb: research content + P2-9 test fix + P3-6 real NoticedBox bug fix (reviewed, approved) + note autosave (40514eb, NOT yet reviewed, gate not confirmed after it).
+  - claude/finnish-verified-wip: Kotus copy, check-aliases.py, 198-name Voikko-derived corpus (committed steps 1–2) + WIP step 3 aliases (uncommitted at pause, committed as WIP; not reviewed).
+- Main (live): Phase 3 at ab90cc7 + docs.
+
+### RESUME POINT
+1. Autosave (40514eb): run gate ×2 + phase3 --repeat-each=5 in a clean worktree; send diff 55e3d26..40514eb to a fresh reviewer (check: localStorage draft is local-only, cleared after save, no data leaves device).
+2. If approved: gate ×2 the full fix-research-merge → push to main (research content goes live).
+3. Finnish: resume a content lead on claude/finnish-verified-wip from step 3 (brief docs/briefs/finnish-aliases-verified.md); voikko apt packages must be present (`apt-get install -y voikko-fi python3-libvoikko`).
+4. Re-enable the heartbeat only if the owner wants unattended work again.
