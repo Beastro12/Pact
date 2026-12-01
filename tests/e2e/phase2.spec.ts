@@ -238,7 +238,7 @@ test("P2-7b. choosing 'None' on the chooser leaves the list empty for your own",
 
 test("P2-8. nicotine shows the Stumppi link on review and on the timeline, and nothing is fetched", async ({ watched: page }) => {
   const nic = entry("nicotine");
-  const line = nic.support[0] ?? { name: "Stumppi", url: "https://stumppi.fi" };
+  const line = nic.support[0] ?? { name: "Stumppi", url: "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/" };
   await toReturns(page, "Snus");
   await toReview(page);
   const link = page.getByTestId("support-line").getByRole("link").first();

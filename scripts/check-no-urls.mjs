@@ -32,9 +32,9 @@ const ALLOWED = [
   { url: "https://json-schema.org/draft/2020-12/schema", files: re(APP_JS) },
   { url: "http://json-schema.org/draft-07/schema#", files: re(APP_JS) },
   { url: "http://json-schema.org/draft-04/schema#", files: re(APP_JS) },
-  // Stumppi, the stop-smoking support line shown when the nicotine library file has no support line (src/lib/library.ts).
+  // The Finnish quit line (Stumppi, run by Hengitysliitto), shown when the nicotine library file has no support line (src/lib/library.ts).
   // A link the owner may tap (safety rule 4), never fetched.
-  { url: "https://stumppi.fi", files: re(APP_JS) },
+  { url: "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/", files: re(APP_JS) },
   // Workbox: text inside a console.warn message in the service-worker helper bundle.
   { url: "https://bit.ly/wb-precache", files: re(WORKBOX) },
 ];

@@ -212,12 +212,16 @@ export function isNicotinePact(p: Pick<Pact, "name" | "libraryKey">): boolean {
   return p.libraryKey === "nicotine" || detected(library, p.name).includes("nicotine");
 }
 
-/** Safety rule 4: Stumppi. The library's own support lines win; otherwise this one stands in. UNV hours until rechecked. */
+/**
+ * Safety rule 4: the Finnish quit line. The library's own support lines win; otherwise this one stands in.
+ * VER: name, number and hours quoted from this page on 1 Dec 2026 (stumppi.fi now redirects to Hengitysliitto).
+ */
 export const STUMPPI_FALLBACK: SupportLine = {
-  name: "Stumppi (stop smoking support)",
-  url: "https://stumppi.fi",
+  name: "Stumppi quit line (Hengitysliitto), free",
+  url: "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/",
   phone: "0800 148 484",
-  hoursTag: "UNV",
+  hours: "Mon and Tue 10–18, Thu 13–16 (checked 1 Dec 2026)",
+  hoursTag: "VER",
 };
 
 export function nicotineSupport(lib: Library = library): SupportLine[] {
