@@ -38,7 +38,7 @@
     {
       "id": "gam-sleep",
       "dimension": "sleep_energy",
-      "text": "A review of studies in adults linked heavy gaming with poorer sleep and later bedtimes. In experiments, playing an arousing game just before bed delayed sleep.",
+      "text": "A review of studies in adults linked heavy gaming with poorer sleep and later bedtimes; casual play was not linked with poor sleep. In experiments, playing an arousing game just before bed delayed sleep.",
       "windowStartDay": 3,
       "windowEndDay": 21,
       "tag": "VER",
@@ -97,7 +97,7 @@
       "howItFeels": "The people around you get more of your attention.",
       "lookFor": "Count the evenings this week you spent with someone.",
       "helpIt": "Invite someone for coffee or a walk.",
-      "whatItAdds": "Relationships grow with time spent together."
+      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
     },
     {
       "id": "gam-work",
@@ -109,7 +109,7 @@
       "howItFeels": "More gets done before the evening.",
       "lookFor": "List the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Do the biggest task first.",
-      "whatItAdds": "Visible progress builds confidence at work."
+      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
     },
     {
       "id": "gam-money",
@@ -139,7 +139,7 @@
     {
       "id": "gam-self",
       "dimension": "self",
-      "text": "Choosing something else is turning into a routine. In a study of people building new daily habits, it took 18 to 254 days to become automatic, and missing one day did not materially set it back.",
+      "text": "Choosing something else may be starting to become a routine. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
       "windowStartDay": 24,
       "windowEndDay": 60,
       "tag": "VER",
