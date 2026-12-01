@@ -272,4 +272,36 @@ describe("returns, daily spend and the alcohol guard (Phase 2)", () => {
     const p = await createDraft({ ...draft, name: "Wine" });
     await expect(updateDraft(p.id, { safetyAcks: { alcoholGuardAt: "2026-12-01T10:00:00.000Z" } } as never)).rejects.toThrow(/not an editable field/);
   });
+
+  it("createDraft drops forged fields: safetyAcks, libraryKey, returns, status, lockedAt", async () => {
+    const forged = {
+      ...draft,
+      name: "Wine",
+      safetyAcks: { alcoholGuardAt: "2026-12-01T10:00:00.000Z" },
+      libraryKey: "phone",
+      returns: [RETURN],
+      status: "active",
+      lockedAt: "2026-12-01T10:00:00.000Z",
+      dailySpendEur: 99,
+    };
+    const p = await createDraft(forged as never);
+    expect(p.status).toBe("draft");
+    expect(p.safetyAcks).toBeUndefined();
+    expect(p.libraryKey).toBeUndefined();
+    expect(p.returns).toEqual([]);
+    expect(p.lockedAt).toBeUndefined();
+    expect(p.dailySpendEur).toBeUndefined();
+    await expect(lockPact(p.id)).rejects.toBeInstanceOf(GuardError);
+  });
+
+  it("the ack must be exactly true; truthy values and a stored ack do not count, and the time is the lock time", async () => {
+    const p = await createDraft({ ...draft, name: "Wine" });
+    await expect(lockPact(p.id, { alcoholGuardAcknowledged: "yes" as never })).rejects.toBeInstanceOf(GuardError);
+    // A stored ack on the draft row (forged straight into the table) is ignored.
+    await db.pacts.put({ ...(await db.pacts.get(p.id))!, safetyAcks: { alcoholGuardAt: "2020-01-01T00:00:00.000Z" } });
+    await expect(lockPact(p.id)).rejects.toBeInstanceOf(GuardError);
+    const { pact } = await lockPact(p.id, { alcoholGuardAcknowledged: true });
+    expect(pact.safetyAcks?.alcoholGuardAt).not.toBe("2020-01-01T00:00:00.000Z");
+    expect(Date.now() - Date.parse(pact.safetyAcks!.alcoholGuardAt!)).toBeLessThan(10_000);
+  });
 });

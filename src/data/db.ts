@@ -97,7 +97,19 @@ function newId(): string {
 }
 
 export async function createDraft(input: DraftInput): Promise<Pact> {
-  const pact = Pact.parse({ ...input, id: newId(), returns: [], amendments: [], status: "draft" });
+  // Picked field by field: whatever else a caller passes (safetyAcks, returns, status, ...) never reaches the row.
+  const pact = Pact.parse({
+    name: input.name,
+    mode: input.mode,
+    ruleText: input.ruleText,
+    why: input.why,
+    lengthDays: input.lengthDays,
+    startDate: input.startDate,
+    id: newId(),
+    returns: [],
+    amendments: [],
+    status: "draft",
+  });
   await db.pacts.put(pact);
   return pact;
 }
@@ -192,14 +204,17 @@ export async function lockPact(id: string, opts: LockOptions = {}): Promise<Lock
     const current = await readPact(id);
     if (current.status !== "draft") throw new LockedError("This pact is already locked.");
     const now = new Date().toISOString();
-    let safetyAcks = current.safetyAcks;
+    // Any ack already on the row is ignored: only this call's tick counts, and it is stamped with the lock time.
+    const rest: Record<string, unknown> = { ...current };
+    delete rest.safetyAcks;
+    let safetyAcks: Pact["safetyAcks"];
     if (isAlcoholPact(current)) {
-      if (!opts.alcoholGuardAcknowledged && !safetyAcks?.alcoholGuardAt) {
+      if (opts.alcoholGuardAcknowledged !== true) {
         throw new GuardError("Read the alcohol warning and tick the box before you lock this pact.");
       }
-      safetyAcks = { ...safetyAcks, alcoholGuardAt: safetyAcks?.alcoholGuardAt ?? now };
+      safetyAcks = { alcoholGuardAt: now };
     }
-    const locked = Pact.parse({ ...current, ...(safetyAcks ? { safetyAcks } : {}), status: "active", lockedAt: now });
+    const locked = Pact.parse({ ...rest, ...(safetyAcks ? { safetyAcks } : {}), status: "active", lockedAt: now });
     await db.pacts.put(locked);
     await db.meta.delete(`wizardStep:${id}`);
     return locked;
