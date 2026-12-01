@@ -99,7 +99,7 @@
       "howItFeels": "More calls and meetings with real people, fewer likes.",
       "lookFor": "Count your real conversations each day, in person or by phone.",
       "helpIt": "Message one person directly to suggest a meeting.",
-      "whatItAdds": "Close ties grow with attention."
+      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
     },
     {
       "id": "soc-self",
@@ -127,7 +127,7 @@
       "howItFeels": "Fewer breaks to check.",
       "lookFor": "Count the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Block the apps during work hours.",
-      "whatItAdds": "Visible progress builds confidence."
+      "whatItAdds": "Finishing work on time leaves the evening for people and rest."
     },
     {
       "id": "soc-joy",
@@ -169,7 +169,7 @@
     {
       "id": "soc-cue",
       "dimension": "self",
-      "text": "Checking is a habit, and new habits take time. In a study of people building new daily habits, it took 18 to 254 days, and missing one day did not materially set it back.",
+      "text": "Checking is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "VER",
@@ -181,6 +181,22 @@
       "lookFor": "For one hour, tally each time you reach for the phone. Repeat a week later.",
       "helpIt": "Move the icons off the first screen.",
       "whatItAdds": "Fewer automatic checks mean fewer broken conversations and tasks."
+    },
+    {
+      "id": "soc-lonely",
+      "dimension": "social",
+      "text": "In a trial with 143 US university students, limiting Facebook, Instagram and Snapchat to 10 minutes a day per app for three weeks reduced loneliness and depression compared with normal use.",
+      "windowStartDay": 7,
+      "windowEndDay": 21,
+      "tag": "VER",
+      "source": {
+        "title": "Hunt et al. 2018, No more FOMO: limiting social media decreases loneliness and depression (J Soc Clin Psychol 37(10):751)",
+        "url": "https://doi.org/10.1521/jscp.2018.37.10.751"
+      },
+      "howItFeels": "Fewer evenings alone with a feed, more with a person.",
+      "lookFor": "Rate how lonely you felt from 1 to 5 each Sunday and compare week 1 with week 3.",
+      "helpIt": "Call one friend this week instead of watching their stories.",
+      "whatItAdds": "Feeling less alone makes it easier to rest and to focus at work."
     }
   ],
   "notes": [
@@ -197,6 +213,15 @@
       "id": "soc-note-med",
       "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
       "tag": "INF"
+    },
+    {
+      "id": "soc-note-nocontrol",
+      "text": "In a seven-day study of 61 people with no control group, mental well-being and social connectedness rose, and fear of missing out fell, after a week off social media. Without a control group, the week itself may explain part of this.",
+      "tag": "VER",
+      "source": {
+        "title": "Brown & Kuss 2020, Fear of missing out, mental wellbeing, and social connectedness: a seven-day social media abstinence trial (Int J Environ Res Public Health; PMC7345987)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7345987"
+      }
     }
   ],
   "support": []
