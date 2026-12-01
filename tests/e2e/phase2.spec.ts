@@ -255,7 +255,13 @@ test("P2-8. nicotine shows the Stumppi link on review and on the timeline, and n
 test("P2-9. the timeline shows library notes and the not-medical-advice line; ticking is a disabled placeholder", async ({ watched: page }) => {
   await createAndLock(page, "Phone");
   await openTimeline(page);
-  for (const n of phoneEntry().notes.slice(0, 1)) await expect(page.getByText(n.text, { exact: true })).toBeVisible();
+  // The note paragraph holds the text AND the claim badge (and a source link below), so target the note element
+  // and check the text and the tag separately: both must render.
+  for (const n of phoneEntry().notes.slice(0, 1)) {
+    const note = page.locator(`[data-testid="library-note"][data-note-id="${n.id}"]`);
+    await expect(note.getByTestId("note-text")).toHaveText(n.text);
+    await expect(note.locator(".badge")).toHaveText(n.tag);
+  }
   await expect(page.getByText("Day 1 of 30").first()).toBeVisible();
   await expect(page.getByTestId("today-marker")).toBeVisible();
   // Phase 3: ticking is real. Day 1 of the first card's window has opened, so the box is enabled.

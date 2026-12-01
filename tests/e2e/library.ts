@@ -20,7 +20,7 @@ export interface LEntry {
   key: string;
   name: string;
   benefits: LBenefit[];
-  notes: { text: string }[];
+  notes: { id: string; text: string; tag: string }[];
   support: { name: string; url: string; phone?: string }[];
 }
 
