@@ -1,0 +1,447 @@
+import { expect, type Page } from "@playwright/test";
+import { createAndLock, fillWizard, lockIn, nav, next, test } from "./helpers";
+import { phoneEntry, type LBenefit } from "./library";
+
+const D1 = new Date("2026-12-01T10:00:00Z"); // 12:00 in Helsinki, pact day 1
+const at = (iso: string) => new Date(`${iso}T10:00:00Z`);
+const XSS = "<img src=x onerror=alert(1)>";
+
+async function wakeUp(page: Page) {
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+}
+
+async function openTimeline(page: Page) {
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "Timeline" }).first().click();
+  await expect(page.getByTestId("contract-sentence")).toBeVisible();
+}
+
+async function readLogs(page: Page): Promise<{ date: string; craving: number | null; slip: boolean }[]> {
+  return page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open("pact");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction("logs").objectStore("logs").getAll();
+          all.onsuccess = () => {
+            const rows = all.result as { date: string; pacts: { craving: number; slip: boolean }[] }[];
+            resolve(
+              rows
+                .map((r) => ({ date: r.date, craving: r.pacts[0]?.craving ?? null, slip: r.pacts[0]?.slip ?? false }))
+                .sort((a, b) => a.date.localeCompare(b.date)),
+            );
+          };
+          all.onerror = () => reject(all.error);
+        };
+      }),
+  );
+}
+
+// The tests read the library the app was built from (PACT_LIBRARY_DIR or the real files), so they pass on both.
+const lib: LBenefit[] = phoneEntry().benefits;
+/** A benefit whose window opens on day 1: tickable on Today on the first day. */
+const first: LBenefit = lib.find((b) => b.windowStartDay === 1) ?? lib[0]!;
+const sameArea = lib.filter((b) => b.dimension === first.dimension).length;
+/** An area whose benefits all open after day 1. */
+const closedArea = [...new Set(lib.map((b) => b.dimension))].find((d) => lib.filter((b) => b.dimension === d).every((b) => b.windowStartDay > 1));
+/** Opens within 2 days of day 1 (listed on Today as due, but not yet tickable). */
+const soon: LBenefit | undefined = lib.find((b) => b.windowStartDay >= 2 && b.windowStartDay <= 3);
+/** Opens later than day 3 (not on Today on day 1; on the Timeline). */
+const later: LBenefit = lib.find((b) => b.windowStartDay > 3 && b.windowStartDay <= 30) ?? lib[lib.length - 1]!;
+const dayDate = (n: number) => new Date(D1.getTime() + (n - 1) * 86_400_000);
+
+const dueItem = (page: Page, id: string) =>
+  page.getByTestId("due-item").filter({ has: page.locator(`a[href$="/${encodeURIComponent(id)}"]`) });
+const tlCard = (page: Page, id: string) => page.locator(`[id="b-${id}"]`);
+const save = (page: Page) => page.getByRole("button", { name: "Save", exact: true });
+
+/** Wizard with the library's returns plus one extra return in the same area as `first` (day 1 to 3), then lock. */
+async function lockWithExtraBody(page: Page, name: string) {
+  await page.goto("/");
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "New pact" }).click();
+  await page.getByLabel("Name").fill(name);
+  await next(page);
+  await page.getByRole("radio", { name: /Abstain/ }).click();
+  await next(page);
+  await page.getByLabel("Why").fill("Because");
+  await next(page);
+  await page.getByRole("button", { name: "Add your own" }).click();
+  await page.getByLabel("What you expect").fill("My own extra return");
+  await page.getByLabel("Area of life").selectOption(first.dimension);
+  await page.getByLabel("Starts on day").fill("1");
+  await page.getByLabel("Ends on day").fill("3");
+  await page.getByLabel("How it feels").fill("Lighter");
+  await page.getByLabel("What to look for").fill("Less tension");
+  await page.getByLabel("How to help it show up").fill("A walk");
+  await page.getByLabel("What it adds").fill("Patience");
+  await page.getByRole("button", { name: "Add this return" }).click();
+  await next(page);
+  await next(page);
+  await next(page);
+  await lockIn(page);
+}
+
+test("P3-1. tick on Today, see it on the Timeline, untick there, gone on Today; persists across reload", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("Short ones today");
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect(item.getByRole("status")).toContainText("Saved");
+
+  await openTimeline(page);
+  await expect(tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+  await expect(tlCard(page, first.id).getByLabel("Note (optional)")).toHaveValue("Short ones today");
+
+  await page.reload();
+  await expect(tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+
+  await tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" }).uncheck();
+  await expect(tlCard(page, first.id).getByRole("status")).toContainText("Saved");
+  await page.reload();
+  await expect(tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+
+  await nav(page, "Today");
+  await expect(dueItem(page, first.id).getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+
+  // The other way round: tick on the Timeline, see it on Today, and Save on Today does not undo it.
+  await openTimeline(page);
+  await tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(tlCard(page, first.id).getByRole("status")).toContainText("Saved");
+  await nav(page, "Today");
+  await expect(dueItem(page, first.id).getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+  await save(page).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+});
+
+test("P3-2. ticking before the window opens is disabled with 'opens on day X'", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  if (soon) {
+    const item = dueItem(page, soon.id);
+    await expect(item.getByRole("checkbox", { name: "Noticed" })).toBeDisabled();
+    await expect(item).toContainText(new RegExp(`opens on day ${soon.windowStartDay}(?!\\d)`, "i"));
+  }
+
+  await openTimeline(page);
+  await expect(tlCard(page, later.id).getByRole("checkbox", { name: "Noticed" })).toBeDisabled();
+  await expect(tlCard(page, later.id)).toContainText(new RegExp(`opens on day ${later.windowStartDay}(?!\\d)`, "i"));
+
+  await page.clock.setFixedTime(dayDate(later.windowStartDay));
+  await wakeUp(page);
+  await expect(page.getByText(`Day ${later.windowStartDay} of 30`).first()).toBeVisible();
+  await expect(tlCard(page, later.id).getByRole("checkbox", { name: "Noticed" })).toBeEnabled();
+});
+
+test("P3-3. life wheel: ring labels after ticking 1 of 2 in one area", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await lockWithExtraBody(page, "Phone");
+  await openTimeline(page);
+  await page.getByRole("button", { name: "Life wheel" }).click();
+  const total = sameArea + 1; // the library's returns in this area plus the one added in the wizard
+  await expect(page.getByTestId(`ring-${first.dimension}`)).toContainText(`0 of ${total}`);
+  if (closedArea) await expect(page.getByTestId(`ring-${closedArea}`)).toContainText("not yet open");
+  await page.getByRole("button", { name: "List" }).click();
+  await tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(tlCard(page, first.id).getByRole("status")).toContainText("Saved");
+  await page.getByRole("button", { name: "Life wheel" }).click();
+  const ring = page.getByTestId(`ring-${first.dimension}`);
+  await expect(ring).toContainText(`1 of ${total}`);
+  await expect(ring.getByRole("img")).toHaveAccessibleName(new RegExp(`1 of ${total}`));
+  await expect(page.getByTestId("wheel-summary")).toContainText(/Paying off: [^.]*\./);
+  await expect(page.getByTestId("wheel-summary")).not.toContainText("Paying off: nothing yet");
+});
+
+test("P3-4. history: slip note shown plainly, backfill yesterday, 8 days ago is read-only", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await nav(page, "Today");
+  await page.getByRole("slider", { name: /Craving/ }).fill("6");
+  await page.getByRole("checkbox", { name: /slipped/i }).check();
+  await page.getByLabel("Slip note").fill("after lunch");
+  await page.getByLabel("Journal").fill("First line of the day\nsecond line");
+  await save(page).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+
+  await page.clock.setFixedTime(at("2026-12-02"));
+  await wakeUp(page);
+  await expect(page.getByText("Day 2 of 30").first()).toBeVisible();
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "History" }).click();
+  const row = page.getByTestId("history-day").filter({ hasText: "Tue 1 Dec" });
+  await expect(row).toContainText("Slipped: after lunch");
+  await expect(row).toContainText("Craving 6");
+  await expect(row).toContainText("First line of the day");
+  await expect(row).not.toContainText("second line");
+  await row.getByRole("button", { name: /Show journal/ }).click();
+  await expect(row).toContainText("second line");
+  await expect(page.getByTestId("average-7")).toContainText("6");
+
+  // Backfill yesterday: only yesterday's record changes.
+  await row.getByRole("button", { name: "Edit this day" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Editing Tue 1 Dec");
+  await expect(page.getByRole("slider", { name: /Craving/ })).toHaveValue("6");
+  await page.getByRole("slider", { name: /Craving/ }).fill("2");
+  await save(page).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+  expect(await readLogs(page)).toEqual([{ date: "2026-12-01", craving: 2, slip: true }]);
+
+  // Today (2 Dec) is separate: editing it never touches yesterday.
+  await nav(page, "Today");
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /Craving/ })).toHaveValue("0");
+  await page.getByRole("slider", { name: /Craving/ }).fill("9");
+  await save(page).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+  expect(await readLogs(page)).toEqual([
+    { date: "2026-12-01", craving: 2, slip: true },
+    { date: "2026-12-02", craving: 9, slip: false },
+  ]);
+
+  // 8 days after 1 Dec: read-only.
+  await page.clock.setFixedTime(at("2026-12-09"));
+  await wakeUp(page);
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "History" }).click();
+  const old = page.getByTestId("history-day").filter({ hasText: "Tue 1 Dec" });
+  await expect(old).toContainText("Read only");
+  await expect(old.getByRole("button", { name: "Edit this day" })).toHaveCount(0);
+  await page.goto("/#/day/2026-12-01");
+  await expect(page.getByText(/read only/i).first()).toBeVisible();
+  await expect(save(page)).toHaveCount(0);
+  const recent = page.getByTestId("history-day").filter({ hasText: "Tue 8 Dec" });
+  await page.goto("/#/history");
+  await expect(recent.getByRole("button", { name: "Edit this day" })).toBeVisible();
+});
+
+test("P3-5. amend the rule (reason required), remove a noticed benefit; list, contract sentence and history update", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await page.goto("/");
+  await fillWizard(page, { name: "Phone", limitRule: "No mobile internet" });
+  await lockIn(page);
+  await openTimeline(page);
+  await expect(page.getByTestId("contract-sentence")).toContainText("No mobile internet");
+  await expect(page.getByTestId("lock-line")).toContainText(/Locked on .*; amended 0 times/);
+
+  await tlCard(page, first.id).getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(tlCard(page, first.id).getByRole("status")).toContainText("Saved");
+
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("rule");
+  await page.getByLabel("New rule").fill("No mobile internet except Maps");
+  await expect(page.getByTestId("amend-diff")).toContainText('ruleText: "No mobile internet" → "No mobile internet except Maps"');
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByRole("alert")).toContainText("Write a reason for this change");
+  await expect(page.getByTestId("contract-sentence")).not.toContainText("except Maps");
+  await expect(page.getByTestId("lock-line")).toContainText("amended 0 times");
+  await page.getByLabel("Reason for this change").fill("ab"); // too short
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByRole("alert")).toContainText("Write a reason for this change");
+  await expect(page.getByTestId("lock-line")).toContainText("amended 0 times");
+  await page.getByLabel("Reason for this change").fill("I need Maps for work");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByTestId("contract-sentence")).toContainText("No mobile internet except Maps");
+  await expect(page.getByTestId("lock-line")).toContainText("amended 1 time");
+
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("remove");
+  await page.getByLabel("Which benefit").selectOption(first.id);
+  await expect(page.getByTestId("amend-diff")).toContainText(`returns: removed "${first.text}" (${first.id})`);
+  await page.getByLabel("Reason for this change").fill("Not true for me");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByTestId("lock-line")).toContainText("amended 2 times");
+  await expect(tlCard(page, first.id)).toHaveCount(0);
+  await expect(page.getByTestId("contract-sentence")).not.toContainText(first.text);
+
+  const list = page.getByTestId("amendment");
+  await expect(list).toHaveCount(2);
+  await expect(list.first()).toContainText("Not true for me");
+  await expect(list.first()).toContainText("returns: removed");
+  await expect(list.last()).toContainText("I need Maps for work");
+
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "History" }).click();
+  await expect(page.getByTestId("history-day").first()).toContainText(`${first.text} (removed from pact)`);
+
+  // Length: never below today's day; a longer pact is fine.
+  await openTimeline(page);
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("length");
+  await page.getByLabel("New length in days").fill("45");
+  await page.getByLabel("Reason for this change").fill("Longer is better");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByTestId("lock-line")).toContainText("amended 3 times");
+  await expect(page.getByText("Day 1 of 45").first()).toBeVisible();
+});
+
+test("P3-5b. editing and adding a benefit by amendment uses the same form and errors", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("add");
+  await page.getByLabel("What you expect").fill("Calmer evenings");
+  await page.getByLabel("Claim tag").selectOption("VER");
+  await page.getByLabel("How it feels").fill("Quiet");
+  await page.getByLabel("What to look for").fill("Less tension");
+  await page.getByLabel("How to help it show up").fill("A walk");
+  await page.getByLabel("What it adds").fill("Patience");
+  await page.getByRole("button", { name: "Use this benefit" }).click();
+  await expect(page.getByRole("alert")).toContainText(/VER needs a source|tagged VER needs a source/);
+  await page.getByLabel("Claim tag").selectOption("P");
+  await page.getByRole("button", { name: "Use this benefit" }).click();
+  await expect(page.getByTestId("amend-diff")).toContainText('returns: added "Calmer evenings"');
+  await page.getByLabel("Reason for this change").fill("One more thing I expect");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByText("Calmer evenings").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("edit");
+  await page.getByLabel("Which benefit").selectOption(first.id);
+  await page.getByLabel("What you expect").fill("Body feels lighter");
+  await page.getByRole("button", { name: "Use these changes" }).click();
+  await expect(page.getByTestId("amend-diff")).toContainText(`returns: edited "${first.text}" (${first.id}): text`);
+  await page.getByLabel("Reason for this change").fill("Better words");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(tlCard(page, first.id)).toContainText("Body feels lighter");
+});
+
+test("P3-6. XSS: an amendment reason and a noticed note render as literal text", async ({ watched: page }) => {
+  let dialogs = 0;
+  page.on("dialog", (d) => {
+    dialogs++;
+    void d.dismiss();
+  });
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await item.getByLabel("Note (optional)").fill(XSS);
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect(item.getByRole("status")).toContainText("Saved");
+
+  await openTimeline(page);
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("length");
+  await page.getByLabel("New length in days").fill("40");
+  await page.getByLabel("Reason for this change").fill(XSS);
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByTestId("amendment").first()).toContainText(XSS);
+  await expect(tlCard(page, first.id).getByLabel("Note (optional)")).toHaveValue(XSS);
+
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "History" }).click();
+  await expect(page.getByTestId("history-day").first()).toContainText(XSS);
+  expect(await page.locator("img[src='x']").count()).toBe(0);
+  expect(dialogs).toBe(0);
+});
+
+test("P3-7a. a pact that is not active has no Amend button", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+  await expect(page.getByRole("button", { name: "Amend pact" })).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("pact");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("pacts", "readwrite");
+          const store = tx.objectStore("pacts");
+          const all = store.getAll();
+          all.onsuccess = () => {
+            for (const p of all.result as { status: string }[]) store.put({ ...p, status: "stopped" });
+          };
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  await page.reload();
+  await expect(page.getByTestId("contract-sentence")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Amend pact" })).toHaveCount(0);
+  // Ticking is disabled with the reason, not enabled and then an error.
+  const box = page.getByTestId("benefit-card").first();
+  await expect(box.getByRole("checkbox", { name: "Noticed" })).toBeDisabled();
+  await expect(box).toContainText("This pact is stopped");
+});
+
+test("P3-7b. an abstain pact can amend its rule details from an empty rule", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("rule");
+  await expect(page.getByRole("option", { name: "Rule details (optional)" })).toHaveCount(1);
+  await page.getByLabel("New rule").fill("Only for work calls");
+  await expect(page.getByTestId("amend-diff")).toContainText('ruleText: "" → "Only for work calls"');
+  await page.getByLabel("Reason for this change").fill("Work needs it");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByTestId("amendment").first()).toContainText('ruleText: "" → "Only for work calls"');
+  await expect(page.getByTestId("lock-line")).toContainText("amended 1 time");
+});
+
+test("P3-7c. #/day/<today> is today's form: after midnight, Save writes nothing to the old date", async ({ watched: page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T10:00:00Z"));
+  await createAndLock(page, "Phone");
+  await page.evaluate(() => {
+    window.location.hash = "#/day/2026-12-10";
+  });
+  await expect(page.getByRole("heading", { name: "Today", level: 1 })).toBeVisible();
+  await page.getByRole("slider", { name: /Craving/ }).fill("6");
+  await page.clock.setFixedTime(new Date("2026-12-10T22:30:00Z")); // 00:30 on 11 Dec in Helsinki
+  await save(page).click();
+  await expect(page.getByRole("alert")).toContainText("The date changed while this screen was open");
+  expect(await readLogs(page)).toEqual([]);
+});
+
+test("P3-8. a benefit that shows up after a short pact ends can still be noticed", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+
+  // Shorten the pact to 7 days and add a benefit whose window opens on day 10 (both by amendment).
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("length");
+  await page.getByLabel("New length in days").fill("7");
+  await page.getByLabel("Reason for this change").fill("A short pact");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByText("Day 1 of 7").first()).toBeVisible();
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("add");
+  await page.getByLabel("What you expect").fill("Late bloomer");
+  await page.getByLabel("Starts on day").fill("10");
+  await page.getByLabel("Ends on day").fill("14");
+  await page.getByLabel("How it feels").fill("Calm");
+  await page.getByLabel("What to look for").fill("Less tension");
+  await page.getByLabel("How to help it show up").fill("A walk");
+  await page.getByLabel("What it adds").fill("Patience");
+  await page.getByRole("button", { name: "Use this benefit" }).click();
+  await page.getByLabel("Reason for this change").fill("This one comes late");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  const card = page.locator("article").filter({ hasText: "Late bloomer" });
+  await expect(card).toBeVisible();
+
+  // Day 8: the pact is over but the window has not opened.
+  await page.clock.setFixedTime(dayDate(8));
+  await wakeUp(page);
+  await expect(page.getByText(/Day 8 .*pact length was 7/).first()).toBeVisible();
+  await expect(card.getByRole("checkbox", { name: "Noticed" })).toBeDisabled();
+  await expect(card).toContainText(/opens on day 10(?!\d)/i);
+
+  // Day 12: the pact ended on day 7, the window is open: ticking works and persists.
+  await page.clock.setFixedTime(dayDate(12));
+  await wakeUp(page);
+  await expect(page.getByText(/Day 12 .*pact length was 7/).first()).toBeVisible();
+  await card.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(card.getByRole("status")).toContainText("Saved");
+  await page.reload();
+  await expect(card.getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+});

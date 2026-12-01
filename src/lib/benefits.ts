@@ -73,8 +73,41 @@ function customId(): string {
   return `custom-${uuid}`.slice(0, 64);
 }
 
+export const EMPTY_BENEFIT_FORM: CustomBenefitForm = {
+  dimension: "mood",
+  text: "",
+  start: "1",
+  end: "7",
+  tag: "P",
+  sourceTitle: "",
+  sourceUrl: "",
+  howItFeels: "",
+  lookFor: "",
+  helpIt: "",
+  whatItAdds: "",
+  money: false,
+};
+
+/** The form values for editing an existing benefit. */
+export function benefitToForm(b: Benefit): CustomBenefitForm {
+  return {
+    dimension: b.dimension,
+    text: b.text,
+    start: String(b.windowStartDay),
+    end: String(b.windowEndDay),
+    tag: b.tag,
+    sourceTitle: b.source?.title ?? "",
+    sourceUrl: b.source?.url ?? "",
+    howItFeels: b.howItFeels,
+    lookFor: b.lookFor,
+    helpIt: b.helpIt,
+    whatItAdds: b.whatItAdds,
+    money: b.amountFormula === "dailySpend×day",
+  };
+}
+
 /** Turns the add-your-own form into a Benefit, or says in plain language what to fix. The schema is the judge. */
-export function parseCustomBenefit(f: CustomBenefitForm): CustomBenefitResult {
+export function parseCustomBenefit(f: CustomBenefitForm, keepId?: string): CustomBenefitResult {
   const errors: string[] = [];
   const start = wholeDay(f.start);
   const end = wholeDay(f.end);
@@ -83,7 +116,7 @@ export function parseCustomBenefit(f: CustomBenefitForm): CustomBenefitResult {
   const title = f.sourceTitle.trim();
   const url = f.sourceUrl.trim();
   const candidate = {
-    id: customId(),
+    id: keepId ?? customId(),
     dimension: f.dimension,
     text: f.text,
     windowStartDay: start ?? 0,

@@ -170,9 +170,11 @@ describe("alcohol and nicotine detection", () => {
   });
   it("nicotine support falls back to the Stumppi line when the library has none", () => {
     const lines = nicotineSupport(buildLibrary({}).library);
-    expect(lines[0]?.url).toBe("https://stumppi.fi");
+    expect(lines[0]?.url).toBe("https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/");
+    expect(lines[0]?.name).toBe("Stumppi quit line (Hengitysliitto), free");
     expect(lines[0]?.phone).toBe("0800 148 484");
-    expect(lines[0]?.hoursTag).toBe("UNV");
+    expect(lines[0]?.hours).toBe("Mon and Tue 10–18, Thu 13–16 (checked 1 Dec 2026)");
+    expect(lines[0]?.hoursTag).toBe("VER");
     expect(nicotineSupport(fx)[0]?.name).toBe("Fixture Stumppi");
   });
 });

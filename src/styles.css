@@ -444,3 +444,75 @@ ul.plain > li.card {
 a {
   color: var(--accent);
 }
+
+/* Phase 3: noticed, history, life wheel, amendments */
+.noticed .row {
+  display: flex;
+  gap: 8px;
+}
+.noticed .row input {
+  flex: 1;
+  min-width: 0;
+}
+.contract {
+  font-weight: 600;
+}
+.diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 8px 0;
+}
+.slip {
+  color: var(--err);
+  font-weight: 600;
+}
+.journal-full {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.spark {
+  display: block;
+  max-width: 100%;
+}
+.spark-base {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.spark-line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.spark-dot {
+  fill: var(--accent);
+}
+ul.rings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+li.ring {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ring-track {
+  stroke: var(--line);
+}
+.ring-fill {
+  stroke: var(--accent);
+}
+.ring-num {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+li.ring.closed {
+  opacity: 0.75;
+}
+li.ring.closed .ring-track {
+  stroke-dasharray: 3 3;
+}

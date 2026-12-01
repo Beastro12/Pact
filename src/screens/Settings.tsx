@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { db, getMeta, takeInvalidReports } from "../data/db";
+import { navigate } from "../router";
 import { SCHEMA_VERSION } from "../shared/types";
 
 type Persist = "checking" | "yes" | "no" | "unavailable";
@@ -34,6 +35,11 @@ export function Settings() {
   return (
     <section>
       <h1>Settings</h1>
+      <p>
+        <button type="button" onClick={() => navigate("/history")}>
+          History
+        </button>
+      </p>
       <dl class="facts">
         <dt>Storage kept</dt>
         <dd data-testid="persisted">{persistText[persist]}</dd>

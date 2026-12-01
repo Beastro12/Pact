@@ -238,7 +238,7 @@ test("P2-7b. choosing 'None' on the chooser leaves the list empty for your own",
 
 test("P2-8. nicotine shows the Stumppi link on review and on the timeline, and nothing is fetched", async ({ watched: page }) => {
   const nic = entry("nicotine");
-  const line = nic.support[0] ?? { name: "Stumppi", url: "https://stumppi.fi" };
+  const line = nic.support[0] ?? { name: "Stumppi", url: "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/" };
   await toReturns(page, "Snus");
   await toReview(page);
   const link = page.getByTestId("support-line").getByRole("link").first();
@@ -258,7 +258,8 @@ test("P2-9. the timeline shows library notes and the not-medical-advice line; ti
   for (const n of phoneEntry().notes.slice(0, 1)) await expect(page.getByText(n.text, { exact: true })).toBeVisible();
   await expect(page.getByText("Day 1 of 30").first()).toBeVisible();
   await expect(page.getByTestId("today-marker")).toBeVisible();
-  await expect(cards(page).first().getByRole("checkbox")).toBeDisabled();
+  // Phase 3: ticking is real. Day 1 of the first card's window has opened, so the box is enabled.
+  await expect(cards(page).first().getByRole("checkbox", { name: "Noticed" })).toBeEnabled();
 });
 
 test("P2-10. money benefits show the owner's own daily spend times days, or ask for it", async ({ watched: page }) => {
