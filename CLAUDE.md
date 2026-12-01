@@ -13,7 +13,7 @@ Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.
 ## Rules (condensed)
 1. State lives in files: STATE.md, docs/BUILDLOG.md (RESUME POINT after every gate), docs/DECISIONS.md.
 2. One owner per path. `src/shared/types/` and the data schema change only through the orchestrator.
-3. Worktree per lead. Before running the gate, make sure no agent worktree sits inside the repo folder (lint would scan it). Merge `--no-ff --no-commit`, run `npm run gate`, commit only on exit 0. Main always builds.
+3. Worktree per lead. Run the merge gate from a clean worktree OUTSIDE the repo folder (e.g. /home/user/pact-gate), because agent worktrees under .claude/worktrees would be scanned by lint. Merge `--no-ff --no-commit`, run `npm run gate`, commit only on exit 0. Main always builds.
 4. Diagnose before fixing. Failing test first, record the failure, then fix.
 5. E2E runs in Playwright **WebKit** on every merge. Owner's real-iPhone checklist at every phase gate. Not done until he ran it on his phone.
 6. Claim tags on every factual claim in docs, reports and in-app benefit content: `VER` checked against a source, `INF` concluded, `UNV` not confirmed, `P` owner said it.
@@ -39,12 +39,11 @@ Vite + TypeScript strict + Preact, vite-plugin-pwa, Dexie (IndexedDB), Zod, Vite
 ./
   CLAUDE.md  STATE.md
   docs/BUILDLOG.md  docs/DECISIONS.md  docs/briefs/  docs/OWNER_GUIDE.md (Phase 6)
-  spike/                 Phase 0 throwaway iOS spike (deleted after Phase 1)
   src/shared/types/      orchestrator-owned schema + migrations
   src/content/library/   benefit library JSON
   src/                   app
   tests/unit  tests/e2e
   sponsor/PROJECT_INSTRUCTIONS.md (Phase 4)
   scripts/gate.sh        typecheck, lint, unit, build, URL check, E2E
-  .github/workflows/     pact.yml (gate on push/PR), pact-pages.yml (gate + deploy spike from main)
+  .github/workflows/     pact.yml (gate on push/PR), pact-pages.yml (gate + deploy dist/ from main)
 ```

@@ -131,3 +131,11 @@
 ### RESUME POINT
 - Content merged to main. Code lead still running (worktree agent-a249ba6b0c54340b5, based on b2cddfb; it must merge main to pick up the real library files).
 - Next step: code lead report → reviewer → merge gate in /home/user/pact-gate → push → morning summary + batched phone checklist.
+
+## 2 Dec 2026 night — Phase 2 code lead done
+- e49f9d6 (merged main 9793f22): tasks 0–7 done, spike removed, gate exit 0 (unit 133, WebKit E2E 28). Reviewer running on 9793f22..e49f9d6.
+- CLAUDE.md layout updated (spike gone; gate from a worktree outside the repo).
+
+### RESUME POINT
+- Code: e49f9d6 under review.
+- Next step: review → fixes → merge gate in /home/user/pact-gate → push main → morning summary + batched phone checklist (Phases 1+2).
