@@ -39,3 +39,12 @@
 - Pact CI (gate, WebKit in Actions): success. VER (run 46518478817).
 - Pact spike (Pages): failed at configure-pages with "Get Pages site failed ... Not Found". VER (run 46518478937). Cause: GitHub has no Pages site for the repo, so Pages is not enabled/saved with source "GitHub Actions" (INF). Not a code bug. Asked owner to recheck the setting, then re-run.
 - Actions warns Node 20 actions are deprecated (checkout@v4, setup-node@v4, configure-pages@v5). Bump in Phase 1 (INF: newer majors exist).
+
+## 1 Dec 2026 — STOP: Pact conflicts with Mise AGENTS.md
+- Mise `AGENTS.md` (on main since f1b2705, 25 Oct 2026) says: "Don't start a different project here, not even in a subfolder. ... stop and ask the owner to create a separate GitHub repository for it, then work there." VER.
+- Missed: the session started on `calorie-tracker` (f0c4740), whose AGENTS.md lacked this rule. Merging main (0bd9b73) brought it in; I didn't re-read AGENTS.md after the merge. Lesson: re-read instruction files after every merge from main.
+- Pact commits exist only on branch `claude/pact-habit-tracker-6xqjoj`. Mise main is untouched. The Pages deploy was not re-run.
+
+### RESUME POINT
+- Phase 0 code done and green, but in the wrong repo. Waiting on owner: a separate repo for Pact.
+- Next step: add the new repo, move `pact/` with history (`git subtree split --prefix=pact`), move the two workflows into it, re-run gate + deploy there. Then this branch can be dropped; Mise main never had Pact.
