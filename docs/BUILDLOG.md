@@ -168,3 +168,12 @@
 - Running: research redo (worktree agent-a61c447…), Phase 3 fixes (agent-ac8b301…).
 - Queued: audit D (Finnish aliases via Kotus list + Voikko; voikko-fi is apt-installed in this container but must be re-installed after a container rebuild), then audit F–I, L.
 - Next step: Phase 3 fixes → re-review → merge gate; research → review → merge.
+
+## 1–2 Dec 2026 night — research review, Phase 3 round 2 review
+- Research (24ba75d): reviewer independently opened 26 sources; all quotes present (VER). Fixes: 91% needs comparison-group context; can-memory attention claim wrong; Lally range modelled; alcohol emergency wording made source-faithful (orchestrator decision: shaky/sweaty → doctor within a day; seizure/hallucinations/confusion → 112); missed Hunt 2018 + Brown & Kuss 2020. Sent back.
+- Owner (awake) asked to keep going till morning; remaining research hosts requested and approved (web.archive.org rejected by service, dropped).
+- Phase 3 (7ee47b3): all 7 fixes confirmed by mutation (each rule caught). Round 3: N1 decision = ticks allowed after pact end (benefits often appear later), alias normalisation gap, weak test.
+
+### RESUME POINT
+- Running: research fixes 1–15 (agent-a61c447…), Phase 3 round 3 (agent-ac8b301…).
+- Next: re-reviews → merge Phase 3 code, then research content (rebase-merge; both touch nothing of each other except library-content test expectations) → audit D (Finnish via Kotus+Voikko; voikko apt package installed) → audit F–I, L.
