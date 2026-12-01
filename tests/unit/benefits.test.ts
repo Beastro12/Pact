@@ -78,7 +78,7 @@ describe("benefitsDueAround", () => {
   const mk = (id: string, s: number, e: number): Benefit => ({ ...base, id, windowStartDay: s, windowEndDay: e });
   const all = [mk("a", 1, 3), mk("b", 5, 9), mk("c", 8, 12), mk("d", 9, 20), mk("e", 7, 7)];
   it("returns windows that contain today or start within 2 days", () => {
-    expect(benefitsDueAround(all, 7).map((b) => b.id)).toEqual(["b", "c", "d", "e"].filter((x) => x !== "d"));
+    expect(benefitsDueAround(all, 7).map((b) => b.id)).toEqual(["b", "c", "d", "e"]);
     expect(benefitsDueAround(all, 6).map((b) => b.id)).toEqual(["b", "c", "e"]);
   });
   it("day 7 includes the one starting on day 9 (2 days ahead) and excludes day 10 starts", () => {
