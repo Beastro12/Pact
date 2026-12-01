@@ -237,8 +237,13 @@ test("P3-5. amend the rule (reason required), remove a noticed benefit; list, co
   await page.getByLabel("New rule").fill("No mobile internet except Maps");
   await expect(page.getByTestId("amend-diff")).toContainText('ruleText: "No mobile internet" → "No mobile internet except Maps"');
   await page.getByRole("button", { name: "Save amendment" }).click();
-  await expect(page.getByRole("alert")).toContainText(/reason/i);
+  await expect(page.getByRole("alert")).toContainText("Write a reason for this change");
   await expect(page.getByTestId("contract-sentence")).not.toContainText("except Maps");
+  await expect(page.getByTestId("lock-line")).toContainText("amended 0 times");
+  await page.getByLabel("Reason for this change").fill("ab"); // too short
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByRole("alert")).toContainText("Write a reason for this change");
+  await expect(page.getByTestId("lock-line")).toContainText("amended 0 times");
   await page.getByLabel("Reason for this change").fill("I need Maps for work");
   await page.getByRole("button", { name: "Save amendment" }).click();
   await expect(page.getByTestId("contract-sentence")).toContainText("No mobile internet except Maps");
