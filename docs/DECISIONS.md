@@ -91,3 +91,9 @@ Format: options · choice · reason · reversibility · tag.
 - (a) via npm "voikko" 1.0.1 was rejected: unknown maintainer, no repo or licence metadata, 14 MB (VER, npm view). An official corevoikko Emscripten build would be acceptable but is a bigger job.
 - Choice: (b). Every stem is checked exhaustively, so it is not a guess. Revisit (a) if the corpus shows misses that stems can't fix.
 - Reversibility: high.
+
+## D-017 Sources behind a publisher's own bot wall (orchestrator, 2 Dec 2026)
+- Wiley (Lally 2010) and Guilford (Hunt 2018) answer automated readers with a Cloudflare challenge; Mayo News Network and CDC with Akamai "Access Denied". Network allowlisting cannot fix that (VER: proxy allows the hosts; the site refuses).
+- Rule: a claim from such a source is worded strictly to what the authors' own abstract says (Crossref-deposited abstract, opened and quoted), and the reviewer checks every word against it. Nothing beyond the abstract is claimed. That is the full standard for an abstract-level claim, not a substitute.
+- Mayo row 3 closed as superseded: the claim now rests on the primary study (Bedi 2011, PubMed 20817135), a stronger source than a news summary.
+- Revisit if the owner can provide full texts (e.g. via his own access).
