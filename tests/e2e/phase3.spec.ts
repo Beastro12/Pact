@@ -324,6 +324,8 @@ test("P3-6. XSS: an amendment reason and a noticed note render as literal text",
   await item.getByRole("checkbox", { name: "Noticed" }).check();
   await item.getByLabel("Note (optional)").fill(XSS);
   await item.getByRole("button", { name: "Save note" }).click();
+  // The tick already said "Saved"; wait for the NOTE's own save before leaving the screen.
+  await expect(item).not.toContainText("Note not saved yet");
   await expect(item.getByRole("status")).toContainText("Saved");
 
   await openTimeline(page);
@@ -444,4 +446,24 @@ test("P3-8. a benefit that shows up after a short pact ends can still be noticed
   await expect(card.getByRole("status")).toContainText("Saved");
   await page.reload();
   await expect(card.getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+});
+
+test("P3-9. a note typed right after ticking is not wiped when the stored tick arrives", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  // Tick and type in the same JS task burst: the note is typed before the write and re-read have finished.
+  await item.getByRole("checkbox", { name: "Noticed" }).evaluate(async (box: HTMLInputElement) => {
+    box.click();
+    await new Promise((r) => setTimeout(r, 0));
+    const input = box.closest("li")!.querySelector<HTMLInputElement>('input[id^="note-"]')!;
+    input.value = "typed early";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await expect(item.getByLabel("Note (optional)")).toHaveValue("typed early");
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed early");
 });
