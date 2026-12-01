@@ -1,0 +1,152 @@
+{
+  "key": "alcohol",
+  "name": "Alcohol",
+  "aliases": [
+    "alcohol",
+    "beer",
+    "wine",
+    "drinking",
+    "drink",
+    "booze"
+  ],
+  "benefits": [
+    {
+      "id": "alcohol-01",
+      "dimension": "body",
+      "text": "FIXTURE alcohol body benefit 1",
+      "windowStartDay": 1,
+      "windowEndDay": 3,
+      "tag": "VER",
+      "howItFeels": "Fixture how it feels (body).",
+      "lookFor": "Fixture look for (body).",
+      "helpIt": "Fixture how to help it show up (body).",
+      "whatItAdds": "Fixture what it adds (body).",
+      "source": {
+        "title": "Fixture source",
+        "url": "https://example.org/fixture-source"
+      }
+    },
+    {
+      "id": "alcohol-02",
+      "dimension": "brain",
+      "text": "FIXTURE alcohol brain benefit 2",
+      "windowStartDay": 2,
+      "windowEndDay": 7,
+      "tag": "INF",
+      "howItFeels": "Fixture how it feels (brain).",
+      "lookFor": "Fixture look for (brain).",
+      "helpIt": "Fixture how to help it show up (brain).",
+      "whatItAdds": "Fixture what it adds (brain)."
+    },
+    {
+      "id": "alcohol-03",
+      "dimension": "mood",
+      "text": "FIXTURE alcohol mood benefit 3",
+      "windowStartDay": 3,
+      "windowEndDay": 10,
+      "tag": "UNV",
+      "howItFeels": "Fixture how it feels (mood).",
+      "lookFor": "Fixture look for (mood).",
+      "helpIt": "Fixture how to help it show up (mood).",
+      "whatItAdds": "Fixture what it adds (mood)."
+    },
+    {
+      "id": "alcohol-04",
+      "dimension": "sleep_energy",
+      "text": "FIXTURE alcohol sleep_energy benefit 4",
+      "windowStartDay": 5,
+      "windowEndDay": 14,
+      "tag": "INF",
+      "howItFeels": "Fixture how it feels (sleep_energy).",
+      "lookFor": "Fixture look for (sleep_energy).",
+      "helpIt": "Fixture how to help it show up (sleep_energy).",
+      "whatItAdds": "Fixture what it adds (sleep_energy)."
+    },
+    {
+      "id": "alcohol-05",
+      "dimension": "social",
+      "text": "FIXTURE alcohol social benefit 5",
+      "windowStartDay": 7,
+      "windowEndDay": 14,
+      "tag": "VER",
+      "howItFeels": "Fixture how it feels (social).",
+      "lookFor": "Fixture look for (social).",
+      "helpIt": "Fixture how to help it show up (social).",
+      "whatItAdds": "Fixture what it adds (social).",
+      "source": {
+        "title": "Fixture source",
+        "url": "https://example.org/fixture-source"
+      }
+    },
+    {
+      "id": "alcohol-06",
+      "dimension": "work",
+      "text": "FIXTURE alcohol work benefit 6",
+      "windowStartDay": 7,
+      "windowEndDay": 21,
+      "tag": "INF",
+      "howItFeels": "Fixture how it feels (work).",
+      "lookFor": "Fixture look for (work).",
+      "helpIt": "Fixture how to help it show up (work).",
+      "whatItAdds": "Fixture what it adds (work)."
+    },
+    {
+      "id": "alcohol-07",
+      "dimension": "time",
+      "text": "FIXTURE alcohol time benefit 7",
+      "windowStartDay": 10,
+      "windowEndDay": 20,
+      "tag": "UNV",
+      "howItFeels": "Fixture how it feels (time).",
+      "lookFor": "Fixture look for (time).",
+      "helpIt": "Fixture how to help it show up (time).",
+      "whatItAdds": "Fixture what it adds (time)."
+    },
+    {
+      "id": "alcohol-08",
+      "dimension": "money",
+      "text": "FIXTURE alcohol money benefit 8",
+      "windowStartDay": 14,
+      "windowEndDay": 28,
+      "tag": "INF",
+      "howItFeels": "Fixture how it feels (money).",
+      "lookFor": "Fixture look for (money).",
+      "helpIt": "Fixture how to help it show up (money).",
+      "whatItAdds": "Fixture what it adds (money).",
+      "amountFormula": "dailySpend×day"
+    },
+    {
+      "id": "alcohol-09",
+      "dimension": "self",
+      "text": "FIXTURE alcohol self benefit 9",
+      "windowStartDay": 18,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Fixture how it feels (self).",
+      "lookFor": "Fixture look for (self).",
+      "helpIt": "Fixture how to help it show up (self).",
+      "whatItAdds": "Fixture what it adds (self)."
+    },
+    {
+      "id": "alcohol-10",
+      "dimension": "joy",
+      "text": "FIXTURE alcohol joy benefit 10",
+      "windowStartDay": 21,
+      "windowEndDay": 30,
+      "tag": "P",
+      "howItFeels": "Fixture how it feels (joy).",
+      "lookFor": "Fixture look for (joy).",
+      "helpIt": "Fixture how to help it show up (joy).",
+      "whatItAdds": "Fixture what it adds (joy)."
+    }
+  ],
+  "notes": [
+    {
+      "id": "alcohol-note-1",
+      "text": "FIXTURE alcohol note",
+      "tag": "INF"
+    }
+  ],
+  "support": [],
+  "sourcesCheckedOn": "2026-12-01"
+}

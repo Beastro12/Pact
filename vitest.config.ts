@@ -1,6 +1,11 @@
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const root = fileURLToPath(new URL(".", import.meta.url));
+
 export default defineConfig({
+  resolve: { alias: { "@library": resolve(root, process.env.PACT_LIBRARY_DIR ?? "src/content/library") } },
   test: {
     include: ["tests/unit/**/*.test.ts"],
     environment: "node",
