@@ -1,0 +1,177 @@
+{
+  "key": "cannabis",
+  "name": "Cannabis",
+  "aliases": [
+    "cannabis",
+    "weed",
+    "marijuana",
+    "pot",
+    "hash",
+    "joint",
+    "joints"
+  ],
+  "sourcesCheckedOn": "2026-12-01",
+  "benefits": [
+    {
+      "id": "can-early",
+      "dimension": "brain",
+      "text": "In one study, part of the difference in brain CB1 receptors closed within days of stopping.",
+      "windowStartDay": 2,
+      "windowEndDay": 7,
+      "tag": "UNV",
+      "source": {
+        "title": "CB1 receptor availability after cannabis abstinence (PMC4742341)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4742341"
+      },
+      "howItFeels": "Early days can feel edgy and flat.",
+      "lookFor": "You may notice small changes in how your head feels by day 2 to 3.",
+      "helpIt": "Keep a simple routine: meals, water, a walk.",
+      "whatItAdds": "Early progress helps you keep going."
+    },
+    {
+      "id": "can-cb1",
+      "dimension": "brain",
+      "text": "In daily users, CB1 receptors were reported to return to normal after about four weeks of abstinence.",
+      "windowStartDay": 14,
+      "windowEndDay": 28,
+      "tag": "UNV",
+      "source": {
+        "title": "CB1 receptor in daily cannabis smokers (PubMed 21747398)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21747398"
+      },
+      "howItFeels": "Things slowly feel less muted.",
+      "lookFor": "Compare focus on day 28 with day 3.",
+      "helpIt": "Add one focus task per day.",
+      "whatItAdds": "Clearer thinking helps at work."
+    },
+    {
+      "id": "can-sleep",
+      "dimension": "sleep_energy",
+      "text": "Sleep may be disrupted at first, then settle.",
+      "windowStartDay": 3,
+      "windowEndDay": 28,
+      "tag": "INF",
+      "howItFeels": "Restless nights, vivid dreams.",
+      "lookFor": "Rate your sleep each morning.",
+      "helpIt": "Fixed bedtime, screens off an hour before.",
+      "whatItAdds": "Better sleep makes everything else easier."
+    },
+    {
+      "id": "can-mood",
+      "dimension": "mood",
+      "text": "Irritability and low mood may ease after the first couple of weeks.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Short-tempered early on.",
+      "lookFor": "Watch the 7-day mood average.",
+      "helpIt": "Go outside when mood dips.",
+      "whatItAdds": "Even mood helps your relationships."
+    },
+    {
+      "id": "can-memory",
+      "dimension": "brain",
+      "text": "Memory and focus may feel sharper.",
+      "windowStartDay": 14,
+      "windowEndDay": 60,
+      "tag": "INF",
+      "howItFeels": "Remembering what you read or heard.",
+      "lookFor": "Test: recall three things from yesterday.",
+      "helpIt": "Write down tasks and tick them off.",
+      "whatItAdds": "Better recall helps at work."
+    },
+    {
+      "id": "can-money",
+      "dimension": "money",
+      "text": "Money stays in your account.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "You will see it in your bank app, not in your body.",
+      "lookFor": "Compare your spend at the start with day 30.",
+      "helpIt": "Move the daily amount to savings weekly.",
+      "whatItAdds": "Savings can fund something you wanted.",
+      "amountFormula": "dailySpend×day"
+    },
+    {
+      "id": "can-time",
+      "dimension": "time",
+      "text": "You get evenings back.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Evenings feel longer.",
+      "lookFor": "Write down what you did with one evening.",
+      "helpIt": "Plan one thing for your usual hour.",
+      "whatItAdds": "Time back is where new habits grow."
+    },
+    {
+      "id": "can-work",
+      "dimension": "work",
+      "text": "You may get more done on weekday mornings.",
+      "windowStartDay": 7,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Mornings feel less slow.",
+      "lookFor": "Count tasks finished before noon.",
+      "helpIt": "Start with the hardest task.",
+      "whatItAdds": "Reliable work builds trust."
+    },
+    {
+      "id": "can-social",
+      "dimension": "social",
+      "text": "You are more present with people you care about.",
+      "windowStartDay": 7,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Conversations feel more direct.",
+      "lookFor": "Notice evenings with friends or family you remember well.",
+      "helpIt": "Suggest one sober plan.",
+      "whatItAdds": "Presence strengthens relationships."
+    },
+    {
+      "id": "can-self",
+      "dimension": "self",
+      "text": "Each day is a promise kept to yourself.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Pride mixed with doubt on hard days.",
+      "lookFor": "Count kept days.",
+      "helpIt": "Mark each day done before bed.",
+      "whatItAdds": "Self-trust spreads to other pacts."
+    },
+    {
+      "id": "can-joy",
+      "dimension": "joy",
+      "text": "Hobbies and ordinary things may feel more interesting.",
+      "windowStartDay": 14,
+      "windowEndDay": 60,
+      "tag": "INF",
+      "howItFeels": "Small things become more enjoyable.",
+      "lookFor": "Name one thing you enjoyed this week.",
+      "helpIt": "Try an old hobby for 20 minutes.",
+      "whatItAdds": "Joy not tied to the habit lasts."
+    },
+    {
+      "id": "can-cue",
+      "dimension": "self",
+      "text": "Cravings tied to times and places fade as the routine changes.",
+      "windowStartDay": 7,
+      "windowEndDay": 60,
+      "tag": "INF",
+      "howItFeels": "A pull at the usual hour.",
+      "lookFor": "Rate craving daily and watch the trend.",
+      "helpIt": "Change what you do at that hour.",
+      "whatItAdds": "A changed routine outlasts willpower."
+    }
+  ],
+  "notes": [
+    {
+      "id": "can-note-med",
+      "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
+      "tag": "INF"
+    }
+  ],
+  "support": []
+}

@@ -1,0 +1,97 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/types/schema";
+
+const DIR = join(__dirname, "../../src/content/library");
+const load = (f: string): unknown => JSON.parse(readFileSync(join(DIR, f), "utf8"));
+
+const entries = LIBRARY_KEYS.map((k) => ({ key: k, entry: LibraryEntry.parse(load(`${k}.json`)) }));
+
+describe("benefit library", () => {
+  it("has exactly one file per habit plus _general (and the code lead's _fixture dir)", () => {
+    const files = readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
+    expect(files).toEqual([...LIBRARY_KEYS.map((k) => `${k}.json`), "_general.json"].sort());
+  });
+
+  it("_general.json parses", () => {
+    expect(() => LibraryGeneral.parse(load("_general.json"))).not.toThrow();
+  });
+
+  it("file key matches file name", () => {
+    for (const { key, entry } of entries) expect(entry.key).toBe(key);
+  });
+
+  it("ids are unique across all files", () => {
+    const ids: string[] = [];
+    for (const { entry } of entries) {
+      ids.push(...entry.benefits.map((b) => b.id), ...entry.notes.map((n) => n.id));
+    }
+    ids.push(...LibraryGeneral.parse(load("_general.json")).notes.map((n) => n.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("aliases do not repeat across entries", () => {
+    const all = entries.flatMap(({ entry }) => entry.aliases);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  for (const { key, entry } of entries) {
+    describe(key, () => {
+      it("has 10 to 16 benefits", () => {
+        expect(entry.benefits.length).toBeGreaterThanOrEqual(10);
+        expect(entry.benefits.length).toBeLessThanOrEqual(16);
+      });
+
+      it("covers at least 8 of 10 dimensions", () => {
+        expect(new Set(entry.benefits.map((b) => b.dimension)).size).toBeGreaterThanOrEqual(8);
+      });
+
+      it("every VER has an https source", () => {
+        for (const b of entry.benefits.filter((x) => x.tag === "VER")) {
+          expect(b.source?.url.startsWith("https://")).toBe(true);
+        }
+      });
+
+      it("money items use the formula and carry no euro figure", () => {
+        const money = entry.benefits.filter((b) => b.dimension === "money");
+        expect(money.length).toBeGreaterThan(0);
+        for (const b of money) {
+          expect(b.amountFormula).toBe("dailySpend×day");
+          const all = [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds].join(" ");
+          expect(all).not.toMatch(/€|\beur\b|euros?\b|\d\s*(e|eur)\b/i);
+          expect(all).not.toMatch(/\d+[.,]?\d*\s*€|€\s*\d/);
+        }
+      });
+
+      it("windows end by day 365", () => {
+        for (const b of entry.benefits) expect(b.windowEndDay).toBeLessThanOrEqual(365);
+      });
+
+      it("every benefit has all four answers", () => {
+        for (const b of entry.benefits) {
+          for (const f of [b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds]) expect(f.length).toBeGreaterThan(0);
+        }
+      });
+    });
+  }
+
+  it("nicotine has a Stumppi support line; hours are not VER", () => {
+    const nic = entries.find((e) => e.key === "nicotine")!.entry;
+    const s = nic.support.find((l) => l.url === "https://stumppi.fi");
+    expect(s).toBeDefined();
+    expect(s!.phone).toBe("0800 148 484");
+    expect(s!.hoursTag).not.toBe("VER");
+  });
+
+  it("alcohol text never calls stopping safe", () => {
+    const alc = entries.find((e) => e.key === "alcohol")!.entry;
+    const blob = JSON.stringify(alc.benefits).toLowerCase();
+    expect(blob).not.toMatch(/safe to (stop|quit)|stopping is safe/);
+    expect(alc.notes.some((n) => /doctor/i.test(n.text))).toBe(true);
+  });
+
+  it("every file carries the not-medical-advice note", () => {
+    for (const { entry } of entries) expect(entry.notes.some((n) => /Not medical advice/.test(n.text))).toBe(true);
+  });
+});

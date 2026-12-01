@@ -1,0 +1,173 @@
+{
+  "key": "phone",
+  "name": "Phone and screen time",
+  "aliases": [
+    "phone",
+    "screen time",
+    "doomscrolling",
+    "scrolling",
+    "smartphone",
+    "mobile",
+    "mobile internet"
+  ],
+  "sourcesCheckedOn": "2026-12-01",
+  "benefits": [
+    {
+      "id": "pho-study",
+      "dimension": "mood",
+      "text": "In one study, blocking mobile internet for two weeks improved well-being, mental health and sustained attention. Most people improved on at least one measure.",
+      "windowStartDay": 1,
+      "windowEndDay": 14,
+      "tag": "UNV",
+      "source": {
+        "title": "Blocking mobile internet for two weeks (PNAS Nexus 2025)",
+        "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
+      },
+      "howItFeels": "Strange at first, like missing a limb.",
+      "lookFor": "Compare your mood on day 1 and day 14.",
+      "helpIt": "Turn off mobile data or use a block app.",
+      "whatItAdds": "Early gains show it is worth it."
+    },
+    {
+      "id": "pho-attn",
+      "dimension": "brain",
+      "text": "Your attention may hold longer.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Reading or working feels less scattered.",
+      "lookFor": "Time how long you can focus on one task.",
+      "helpIt": "Use a 25-minute focus timer.",
+      "whatItAdds": "Better focus helps at work."
+    },
+    {
+      "id": "pho-time",
+      "dimension": "time",
+      "text": "You get time back, often hours a day.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Gaps appear where you used to scroll.",
+      "lookFor": "Compare your screen-time report.",
+      "helpIt": "Fill the first gap with a set action.",
+      "whatItAdds": "Time back goes to people or rest."
+    },
+    {
+      "id": "pho-sleep",
+      "dimension": "sleep_energy",
+      "text": "You may fall asleep sooner without late scrolling.",
+      "windowStartDay": 3,
+      "windowEndDay": 21,
+      "tag": "INF",
+      "howItFeels": "Bed feels calmer.",
+      "lookFor": "Note when you fall asleep.",
+      "helpIt": "Charge the phone outside the bedroom.",
+      "whatItAdds": "Better sleep lifts everything."
+    },
+    {
+      "id": "pho-mood",
+      "dimension": "mood",
+      "text": "Your mood may be steadier.",
+      "windowStartDay": 5,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Less restless.",
+      "lookFor": "Watch your 7-day mood.",
+      "helpIt": "Take a walk without the phone.",
+      "whatItAdds": "Calmer mood helps your relationships."
+    },
+    {
+      "id": "pho-social",
+      "dimension": "social",
+      "text": "You may be more present with people.",
+      "windowStartDay": 3,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Conversations feel fuller.",
+      "lookFor": "Notice how often you glance at the phone.",
+      "helpIt": "Leave the phone in another room at dinner.",
+      "whatItAdds": "Presence strengthens relationships."
+    },
+    {
+      "id": "pho-work",
+      "dimension": "work",
+      "text": "You may get more done with fewer interruptions.",
+      "windowStartDay": 5,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Longer stretches of focus.",
+      "lookFor": "Count tasks done each day.",
+      "helpIt": "Keep the phone out of reach while working.",
+      "whatItAdds": "Output builds confidence."
+    },
+    {
+      "id": "pho-body",
+      "dimension": "body",
+      "text": "Less neck strain and more movement.",
+      "windowStartDay": 3,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Looser neck and shoulders.",
+      "lookFor": "Notice neck and shoulder tension.",
+      "helpIt": "Look up and stretch hourly.",
+      "whatItAdds": "Comfort helps all day."
+    },
+    {
+      "id": "pho-money",
+      "dimension": "money",
+      "text": "Fewer impulse purchases and in-app spending.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "You will see it in your bank app, not in your body.",
+      "lookFor": "Compare spend at the start with day 30.",
+      "helpIt": "Move the daily amount to savings weekly.",
+      "whatItAdds": "Savings can fund something else.",
+      "amountFormula": "dailySpend×day"
+    },
+    {
+      "id": "pho-joy",
+      "dimension": "joy",
+      "text": "Boredom can turn into curiosity.",
+      "windowStartDay": 10,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Boring at first, then interesting.",
+      "lookFor": "Name one thing you noticed.",
+      "helpIt": "Carry a book.",
+      "whatItAdds": "Curiosity returns."
+    },
+    {
+      "id": "pho-self",
+      "dimension": "self",
+      "text": "Each day is a promise kept to yourself.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Pride mixed with doubt on hard days.",
+      "lookFor": "Count kept days.",
+      "helpIt": "Mark each day done before bed.",
+      "whatItAdds": "Self-trust spreads to other pacts."
+    },
+    {
+      "id": "pho-cue",
+      "dimension": "self",
+      "text": "Reaching for the phone fades as the routine changes.",
+      "windowStartDay": 7,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Hand moves before you decide.",
+      "lookFor": "Count how often you reach for it.",
+      "helpIt": "Move the apps off the home screen.",
+      "whatItAdds": "A changed routine lasts."
+    }
+  ],
+  "notes": [
+    {
+      "id": "pho-note-med",
+      "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
+      "tag": "INF"
+    }
+  ],
+  "support": []
+}

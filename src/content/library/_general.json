@@ -1,0 +1,20 @@
+{
+  "sourcesCheckedOn": "2026-12-01",
+  "notes": [
+    {
+      "id": "gen-dopamine-fasting",
+      "text": "\"Dopamine fasting\" in the literal sense is not real. Staying away from a habit works on receptors for drugs and on cues for behaviours.",
+      "tag": "UNV"
+    },
+    {
+      "id": "gen-30day",
+      "text": "Thirty days is a working window you chose, not a proven threshold. Anna Lembke (Stanford) suggests a 30-day abstinence trial.",
+      "tag": "P"
+    },
+    {
+      "id": "gen-med",
+      "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
+      "tag": "INF"
+    }
+  ]
+}
