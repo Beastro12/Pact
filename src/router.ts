@@ -1,10 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 
-/** Hash-based routes: #/today, #/pacts, #/new, #/new/<draftId>, #/settings. */
+/** Hash-based routes: #/today, #/pacts, #/new, #/new/<draftId>, #/pact/<id>[/<benefitId>], #/settings. */
 export type Route =
   | { name: "today" }
   | { name: "pacts" }
   | { name: "new"; draftId?: string }
+  | { name: "pact"; id: string; benefitId?: string }
   | { name: "settings" };
 
 export function parseHash(hash: string): Route {
@@ -14,6 +15,12 @@ export function parseHash(hash: string): Route {
       return { name: "pacts" };
     case "settings":
       return { name: "settings" };
+    case "pact": {
+      const id = parts[1] ? decodeURIComponent(parts[1]) : "";
+      if (!id) return { name: "pacts" };
+      const benefitId = parts[2] ? decodeURIComponent(parts[2]) : undefined;
+      return benefitId ? { name: "pact", id, benefitId } : { name: "pact", id };
+    }
     case "new": {
       const draftId = parts[1] ? decodeURIComponent(parts[1]) : undefined;
       return draftId ? { name: "new", draftId } : { name: "new" };

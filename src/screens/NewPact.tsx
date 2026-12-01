@@ -1,11 +1,17 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { SupportLines } from "../components/Badge";
 import { createDraft, getMeta, listPacts, lockPact, setMeta, updateDraft } from "../data/db";
 import { NOT_MEDICAL_ADVICE, contractSentence } from "../lib/contract";
 import { helsinkiDate } from "../lib/dates";
+import { isAlcoholPact, isNicotinePact, nicotineSupport } from "../lib/library";
 import { navigate } from "../router";
+import { ReturnsStep, type ReturnsValue } from "./ReturnsStep";
 import { PACT_LENGTH_DEFAULT, PACT_LENGTH_MAX, PACT_LENGTH_MIN, type Pact, type PactMode } from "../shared/types";
 
-const STEPS = ["Name", "Mode", "Why", "Length", "Start", "Review"] as const;
+const STEPS = ["Name", "Mode", "Why", "Returns", "Length", "Start", "Review"] as const;
+const RETURNS = 3;
+export const ALCOHOL_GUARD =
+  "If you drink heavily every day, stopping suddenly can cause dangerous withdrawal, including seizures. Talk to a doctor before you start.";
 const REVIEW = STEPS.length - 1;
 
 interface Props {
@@ -24,6 +30,9 @@ export function NewPact({ draftId }: Props) {
   const [start, setStart] = useState(() => helsinkiDate());
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [guardRead, setGuardRead] = useState(false);
+  const [returnsVisited, setReturnsVisited] = useState(false);
+  const returnsValue = useRef<ReturnsValue | undefined>(undefined);
 
   // Resume a saved draft.
   useEffect(() => {
@@ -42,7 +51,9 @@ export function NewPact({ draftId }: Props) {
       setLength(String(found.lengthDays));
       setStart(found.startDate);
       const saved = await getMeta<number>(`wizardStep:${found.id}`);
-      setStep(typeof saved === "number" && saved >= 0 && saved <= REVIEW ? saved : 0);
+      const resumeAt = typeof saved === "number" && saved >= 0 && saved <= REVIEW ? saved : 0;
+      setReturnsVisited(resumeAt > RETURNS);
+      setStep(resumeAt);
       setLoading(false);
     })();
   }, [draftId]);
@@ -50,6 +61,8 @@ export function NewPact({ draftId }: Props) {
   if (loading) return <p class="muted">Loading</p>;
 
   const lengthNumber = Number(length);
+  const guard = pact ? isAlcoholPact(pact) : false;
+  const nicotine = pact ? isNicotinePact(pact) : false;
 
   /** Validates the current step. Returns an error message in plain language, or "" when fine. */
   const check = (): string => {
@@ -58,10 +71,11 @@ export function NewPact({ draftId }: Props) {
     if (step === 1 && mode === "limit" && rule.trim().length === 0) {
       return "Write the rule you will keep, for example: two cups of coffee a day, none after noon.";
     }
-    if (step === 3 && !(Number.isInteger(lengthNumber) && lengthNumber >= PACT_LENGTH_MIN && lengthNumber <= PACT_LENGTH_MAX)) {
+    if (step === RETURNS && returnsValue.current?.error) return returnsValue.current.error;
+    if (step === 4 && !(Number.isInteger(lengthNumber) && lengthNumber >= PACT_LENGTH_MIN && lengthNumber <= PACT_LENGTH_MAX)) {
       return `Pick a length from ${PACT_LENGTH_MIN} to ${PACT_LENGTH_MAX} days.`;
     }
-    if (step === 4 && !/^\d{4}-\d{2}-\d{2}$/.test(start)) return "Pick a start date.";
+    if (step === 5 && !/^\d{4}-\d{2}-\d{2}$/.test(start)) return "Pick a start date.";
     return "";
   };
 
@@ -82,8 +96,19 @@ export function NewPact({ draftId }: Props) {
     if (!current) throw new Error("Start with the name.");
     if (step === 1) return updateDraft(current.id, { mode, ruleText: mode === "limit" ? rule.trim() : "" });
     if (step === 2) return updateDraft(current.id, { why: why.trim() });
-    if (step === 3) return updateDraft(current.id, { lengthDays: lengthNumber });
-    if (step === 4) return updateDraft(current.id, { startDate: start });
+    if (step === RETURNS) {
+      const v = returnsValue.current;
+      if (!v) return current;
+      const money = v.returns.some((b) => b.amountFormula);
+      setReturnsVisited(true);
+      return updateDraft(current.id, {
+        returns: v.returns,
+        libraryKey: v.libraryKey,
+        dailySpendEur: money ? v.dailySpendEur : null,
+      });
+    }
+    if (step === 4) return updateDraft(current.id, { lengthDays: lengthNumber });
+    if (step === 5) return updateDraft(current.id, { startDate: start });
     return current;
   };
 
@@ -114,7 +139,7 @@ export function NewPact({ draftId }: Props) {
     setBusy(true);
     setError("");
     try {
-      await lockPact(pact.id);
+      await lockPact(pact.id, { alcoholGuardAcknowledged: guardRead });
       navigate("/today");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not lock this pact.");
@@ -175,7 +200,18 @@ export function NewPact({ draftId }: Props) {
         </div>
       )}
 
-      {step === 3 && (
+      {step === RETURNS && pact && (
+        <ReturnsStep
+          pact={pact}
+          name={name.trim()}
+          visited={returnsVisited}
+          onChange={(v) => {
+            returnsValue.current = v;
+          }}
+        />
+      )}
+
+      {step === 4 && (
         <div class="field">
           <label class="field-label" for="np-length">
             Length in days
@@ -195,7 +231,7 @@ export function NewPact({ draftId }: Props) {
         </div>
       )}
 
-      {step === 4 && (
+      {step === 5 && (
         <div class="field">
           <label class="field-label" for="np-start">
             Start date
@@ -212,7 +248,17 @@ export function NewPact({ draftId }: Props) {
             {contractSentence(pact)}
           </blockquote>
           <p class="disclaimer">{NOT_MEDICAL_ADVICE}</p>
-          <button type="button" class="primary" disabled={busy} onClick={() => void lock()}>
+          {guard && (
+            <div class="card warn">
+              <p>{ALCOHOL_GUARD}</p>
+              <label class="check">
+                <input type="checkbox" checked={guardRead} onChange={(e) => setGuardRead(e.currentTarget.checked)} />
+                <span>I've read this</span>
+              </label>
+            </div>
+          )}
+          {nicotine && <SupportLines lines={nicotineSupport()} />}
+          <button type="button" class="primary" disabled={busy || (guard && !guardRead)} onClick={() => void lock()}>
             Lock in
           </button>
         </div>

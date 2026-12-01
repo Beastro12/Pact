@@ -1,6 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
+import { Badge } from "../components/Badge";
 import { Segmented } from "../components/Segmented";
 import { getLogResult, listPacts, saveLog } from "../data/db";
+import { benefitsDueAround } from "../lib/benefits";
 import { dayLabel, dayStatus } from "../lib/dates";
 import { useToday } from "../lib/useToday";
 import { navigate } from "../router";
@@ -101,6 +103,12 @@ export function Today() {
     setState("dirty");
   };
 
+  const due = pacts.flatMap((p) => {
+    const s = dayStatus(p.startDate, p.lengthDays, today);
+    if (s.kind === "before") return [];
+    return benefitsDueAround(p.returns, s.day).map((benefit) => ({ pact: p, benefit }));
+  });
+
   const loggable = pacts.filter((p) => dayStatus(p.startDate, p.lengthDays, today).kind !== "before");
 
   const save = async () => {
@@ -168,6 +176,9 @@ export function Today() {
           <div class="card" key={p.id}>
             <h2>{p.name}</h2>
             <p class="day">{dayLabel(s)}</p>
+            <button type="button" class="link" onClick={() => navigate(`/pact/${encodeURIComponent(p.id)}`)}>
+              Timeline
+            </button>
             {s.kind !== "before" && (
               <>
                 <div class="field">
@@ -210,6 +221,27 @@ export function Today() {
           </div>
         );
       })}
+
+      {due.length > 0 && (
+        <div class="card">
+          <h2>Benefits due around now</h2>
+          <ul class="plain" data-testid="due-list">
+            {due.map(({ pact, benefit }) => (
+              <li key={`${pact.id}:${benefit.id}`} data-testid="due-item" class="due">
+                <p class="muted">{pact.name}</p>
+                <p class="benefit-text">
+                  {benefit.text} <Badge tag={benefit.tag} />
+                </p>
+                <p>
+                  <span class="muted">What to look for: </span>
+                  {benefit.lookFor}
+                </p>
+                <a href={`#/pact/${encodeURIComponent(pact.id)}/${encodeURIComponent(benefit.id)}`}>See on timeline</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div class="card">
         <Segmented label="Mood" value={mood} onChange={touch(setMood)} />

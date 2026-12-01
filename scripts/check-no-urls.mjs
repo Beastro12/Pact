@@ -7,7 +7,7 @@
 // positive means adding a reasoned, file-scoped allowlist entry, never loosening the pattern.
 //
 // Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist)
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,9 +32,33 @@ const ALLOWED = [
   { url: "https://json-schema.org/draft/2020-12/schema", files: re(APP_JS) },
   { url: "http://json-schema.org/draft-07/schema#", files: re(APP_JS) },
   { url: "http://json-schema.org/draft-04/schema#", files: re(APP_JS) },
+  // Stumppi, the stop-smoking support line shown when the nicotine library file has no support line (src/lib/library.ts).
+  // A link the owner may tap (safety rule 4), never fetched.
+  { url: "https://stumppi.fi", files: re(APP_JS) },
   // Workbox: text inside a console.warn message in the service-worker helper bundle.
   { url: "https://bit.ly/wb-precache", files: re(WORKBOX) },
 ];
+
+// Benefit-library source links and support lines (src/content/library/*.json, or PACT_LIBRARY_DIR) are data the
+// owner may tap, shown as <a href>; the app never fetches them. Each https URL that appears as a string value in
+// those files is allowed in the app bundle, and only that exact string. Anything else still fails.
+const libraryDir = resolve(root, process.env.PACT_LIBRARY_DIR ?? "src/content/library");
+function libraryUrls() {
+  const found = new Set();
+  const visit = (v) => {
+    if (typeof v === "string") {
+      if (/^https:\/\/[^\s"'`)<>\\]+$/i.test(v)) found.add(v);
+    } else if (Array.isArray(v)) v.forEach(visit);
+    else if (v && typeof v === "object") Object.values(v).forEach(visit);
+  };
+  if (existsSync(libraryDir)) {
+    for (const f of readdirSync(libraryDir)) {
+      if (f.endsWith(".json") && statSync(join(libraryDir, f)).isFile()) visit(JSON.parse(readFileSync(join(libraryDir, f), "utf8")));
+    }
+  }
+  return found;
+}
+for (const url of libraryUrls()) ALLOWED.push({ url, files: re(APP_JS) });
 
 const SCAN_EXT = new Set([".js", ".mjs", ".html", ".webmanifest", ".json", ".css"]);
 // Absolute URLs with a network scheme (case-insensitive).

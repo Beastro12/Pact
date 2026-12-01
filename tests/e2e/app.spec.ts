@@ -1,51 +1,7 @@
-import { expect, test as base, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { createAndLock, fillWizard, logToday, next, nav, NOT_MEDICAL, test } from "./helpers";
 import { watchOutsideRequests } from "./no-network";
-
-const NOT_MEDICAL =
-  "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.";
-
-/** A page that is watched for outside requests / CSP violations; the test fails if any were seen (safety rule 1). */
-const test = base.extend<{ watched: Page }>({
-  watched: async ({ page, baseURL }, use) => {
-    const outside = await watchOutsideRequests(page, baseURL ?? "http://127.0.0.1:4174");
-    await use(page);
-    expect(outside, "requests or CSP violations that left the app's origin").toEqual([]);
-  },
-});
-
-async function nav(page: Page, name: "Today" | "Pacts" | "Settings") {
-  await page.getByRole("navigation").getByRole("button", { name, exact: true }).click();
-}
-
-async function next(page: Page) {
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-}
-
-/** Walks the New pact wizard up to (and including) the review step. */
-async function fillWizard(page: Page, opts: { name: string; limitRule?: string; why?: string }) {
-  await nav(page, "Pacts");
-  await page.getByRole("button", { name: "New pact" }).click();
-  await page.getByLabel("Name").fill(opts.name);
-  await next(page);
-  if (opts.limitRule !== undefined) {
-    await page.getByRole("radio", { name: /Limit/ }).click();
-    await page.getByLabel("Rule").fill(opts.limitRule);
-  } else {
-    await page.getByRole("radio", { name: /Abstain/ }).click();
-  }
-  await next(page);
-  await page.getByLabel("Why").fill(opts.why ?? "More energy in the evening");
-  await next(page);
-  await expect(page.getByLabel("Length in days")).toHaveValue("30");
-  await next(page);
-  await next(page); // start date: default today
-}
-
-async function createAndLock(page: Page, name: string) {
-  await page.goto("/");
-  await fillWizard(page, { name });
-  await page.getByRole("button", { name: "Lock in" }).click();
-}
+import { contractFor, phoneEntry } from "./library";
 
 async function countLogs(page: Page): Promise<{ count: number; cravings: number[] }> {
   return page.evaluate(
@@ -65,16 +21,10 @@ async function countLogs(page: Page): Promise<{ count: number; cravings: number[
   );
 }
 
-async function logToday(page: Page, craving: string) {
-  await page.getByRole("slider", { name: /Craving/ }).fill(craving);
-}
-
 test("1. new pact, review shows the contract and the not-medical-advice line, lock in, Today shows Day 1 of 30", async ({ watched: page }) => {
   await page.goto("/");
   await fillWizard(page, { name: "Phone" });
-  await expect(page.getByTestId("contract-sentence")).toHaveText(
-    "I put in 30 days of no Phone and lock this in. In return I expect the returns I write down as I go by day 30.",
-  );
+  await expect(page.getByTestId("contract-sentence")).toHaveText(contractFor("Phone", phoneEntry().benefits));
   await expect(page.getByText(NOT_MEDICAL, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Lock in" }).click();
   await nav(page, "Today");
@@ -328,8 +278,9 @@ test("10. leave a draft and resume it from Pacts", async ({ watched: page }) => 
   await expect(page.getByText("Draft, not locked")).toBeVisible();
   await page.getByRole("button", { name: "Resume" }).click();
   await expect(page.getByLabel("Why")).toBeVisible(); // back on the step it was left on
-  await next(page);
-  await next(page);
+  await next(page); // returns
+  await next(page); // length
+  await next(page); // start
   await next(page);
   await expect(page.getByTestId("contract-sentence")).toContainText("I put in 30 days of two cups a day and lock this in.");
   await page.getByRole("button", { name: "Lock in" }).click();
