@@ -211,6 +211,8 @@ test("P2-6. HTML in a hand-typed benefit shows as literal text on review, timeli
   await openTimeline(page);
   await expect(cards(page)).toContainText(evil);
   await page.waitForTimeout(300);
+  // The dialog check alone proves little: the CSP (script-src 'self', no inline handlers) would also stop
+  // onerror from running. The real check is that the text is literal and no <img> element was created.
   expect(dialogs).toEqual([]);
   await expect(page.locator("img[src='x']")).toHaveCount(0);
 });
@@ -242,7 +244,8 @@ test("P2-8. nicotine shows the Stumppi link on review and on the timeline, and n
   await expect(link).toHaveAttribute("href", line.url);
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
-  await expect(page.getByTestId("support-line").getByText(/UNV|VER|INF|P/).first()).toBeVisible();
+  // The hours carry a claim tag, shown as a badge element with the tag as its exact text.
+  await expect(page.getByTestId("support-line").locator(".badge").first()).toHaveText(/^(VER|INF|UNV|P)$/);
   await page.getByRole("button", { name: "Lock in" }).click();
   await openTimeline(page);
   await expect(page.getByTestId("support-line").getByRole("link").first()).toHaveAttribute("href", line.url);
@@ -267,10 +270,8 @@ test("P2-10. money benefits show the owner's own daily spend times days, or ask 
   await toReview(page);
   await page.getByRole("button", { name: "Lock in" }).click();
   await openTimeline(page);
-  // Day 1 of the pact: the window is not open on day 1 unless it starts on day 1; either way the number is 10 x a day.
-  const card = cards(page).filter({ hasText: money!.text });
-  const open = money!.windowStartDay <= 1 && money!.windowEndDay >= 1;
-  await expect(card).toContainText(`≈ €${10 * (open ? 1 : money!.windowEndDay)}`);
+  // Day 1 of the pact: 10 euros x min(day 1, window end, pact length) = 10.
+  await expect(cards(page).filter({ hasText: money!.text })).toContainText("≈ €10");
 });
 
 test("P2-11. a money benefit without a daily spend asks for it", async ({ watched: page }) => {
@@ -279,4 +280,48 @@ test("P2-11. a money benefit without a daily spend asks for it", async ({ watche
   await createAndLock(page, "Phone");
   await openTimeline(page);
   await expect(cards(page).filter({ hasText: money!.text })).toContainText("add your daily spend to see this");
+});
+
+test("P2-12. a pact that starts in 2 days shows its first items on Today as 'starts in 2 days'", async ({ watched: page }) => {
+  const early = phoneEntry().benefits.filter((b) => b.windowStartDay <= 2);
+  test.skip(early.length === 0, "the phone entry has no benefit starting on day 1 or 2");
+  await page.clock.setFixedTime(new Date("2026-12-01T10:00:00Z"));
+  await createAndLock(page, "Phone");
+  await page.clock.setFixedTime(new Date("2026-11-29T10:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await nav(page, "Today");
+  await expect(page.getByText("Starts in 2 days").first()).toBeVisible();
+  const list = page.getByTestId("due-list");
+  await expect(list.getByTestId("due-item")).toHaveCount(early.length);
+  await expect(list.getByTestId("due-item").first()).toContainText("starts in 2 days");
+});
+
+test("P2-13. a pact that starts in 3 days shows no due items yet", async ({ watched: page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T10:00:00Z"));
+  await createAndLock(page, "Phone");
+  await page.clock.setFixedTime(new Date("2026-11-28T10:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await nav(page, "Today");
+  await expect(page.getByText("Starts in 3 days").first()).toBeVisible();
+  await expect(page.getByTestId("due-list")).toHaveCount(0);
+});
+
+test("P2-14. past day 365 the timeline says where today is instead of dropping the marker silently", async ({ watched: page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-01T10:00:00Z"));
+  await createAndLock(page, "Phone");
+  await page.clock.setFixedTime(new Date("2028-01-15T10:00:00Z")); // day 411
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await openTimeline(page);
+  await expect(page.getByTestId("past-end")).toContainText("Today is day 411");
+});
+
+test("P2-15. resuming a draft when storage fails shows a plain error, not endless Loading", async ({ watched: page }) => {
+  await page.addInitScript(() => {
+    IDBFactory.prototype.open = () => {
+      throw new DOMException("blocked for the test", "SecurityError");
+    };
+  });
+  await page.goto("/#/new/some-draft");
+  await expect(page.getByRole("alert")).toContainText("Could not load");
+  await expect(page.getByText("Loading", { exact: true })).toHaveCount(0);
 });

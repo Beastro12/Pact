@@ -20,6 +20,7 @@ interface Props {
 
 export function NewPact({ draftId }: Props) {
   const [loading, setLoading] = useState(draftId !== undefined);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [pact, setPact] = useState<Pact | undefined>();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
@@ -38,7 +39,14 @@ export function NewPact({ draftId }: Props) {
   useEffect(() => {
     if (!draftId) return;
     void (async () => {
-      const found = (await listPacts()).find((p) => p.id === draftId);
+      let found: Pact | undefined;
+      try {
+        found = (await listPacts()).find((p) => p.id === draftId);
+      } catch {
+        setLoadFailed(true);
+        setLoading(false);
+        return;
+      }
       if (!found || found.status !== "draft") {
         navigate("/pacts");
         return;
@@ -50,7 +58,12 @@ export function NewPact({ draftId }: Props) {
       setWhy(found.why);
       setLength(String(found.lengthDays));
       setStart(found.startDate);
-      const saved = await getMeta<number>(`wizardStep:${found.id}`);
+      let saved: number | undefined;
+      try {
+        saved = await getMeta<number>(`wizardStep:${found.id}`);
+      } catch {
+        saved = undefined; // the draft itself loaded; start it from the first step
+      }
       const resumeAt = typeof saved === "number" && saved >= 0 && saved <= REVIEW ? saved : 0;
       setReturnsVisited(resumeAt > RETURNS);
       setStep(resumeAt);
@@ -58,6 +71,16 @@ export function NewPact({ draftId }: Props) {
     })();
   }, [draftId]);
 
+  if (loadFailed) {
+    return (
+      <section>
+        <h1>New pact</h1>
+        <p role="alert" class="error">
+          Could not load this draft. Close the app and open it again. If it keeps happening, your phone may be blocking storage.
+        </p>
+      </section>
+    );
+  }
   if (loading) return <p class="muted">Loading</p>;
 
   const lengthNumber = Number(length);

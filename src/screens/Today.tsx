@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { Badge } from "../components/Badge";
 import { Segmented } from "../components/Segmented";
 import { getLogResult, listPacts, saveLog } from "../data/db";
-import { benefitsDueAround } from "../lib/benefits";
+import { dueItems } from "../lib/benefits";
 import { dayLabel, dayStatus } from "../lib/dates";
 import { useToday } from "../lib/useToday";
 import { navigate } from "../router";
@@ -103,11 +103,9 @@ export function Today() {
     setState("dirty");
   };
 
-  const due = pacts.flatMap((p) => {
-    const s = dayStatus(p.startDate, p.lengthDays, today);
-    if (s.kind === "before") return [];
-    return benefitsDueAround(p.returns, s.day).map((benefit) => ({ pact: p, benefit }));
-  });
+  const due = pacts.flatMap((p) =>
+    dueItems(p.returns, dayStatus(p.startDate, p.lengthDays, today)).map((item) => ({ pact: p, ...item })),
+  );
 
   const loggable = pacts.filter((p) => dayStatus(p.startDate, p.lengthDays, today).kind !== "before");
 
@@ -226,9 +224,12 @@ export function Today() {
         <div class="card">
           <h2>Benefits due around now</h2>
           <ul class="plain" data-testid="due-list">
-            {due.map(({ pact, benefit }) => (
+            {due.map(({ pact, benefit, startsIn }) => (
               <li key={`${pact.id}:${benefit.id}`} data-testid="due-item" class="due">
-                <p class="muted">{pact.name}</p>
+                <p class="muted">
+                  {pact.name}
+                  {startsIn !== undefined && ` — starts in ${startsIn} ${startsIn === 1 ? "day" : "days"}`}
+                </p>
                 <p class="benefit-text">
                   {benefit.text} <Badge tag={benefit.tag} />
                 </p>

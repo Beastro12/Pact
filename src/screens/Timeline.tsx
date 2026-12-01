@@ -79,6 +79,11 @@ export function Timeline({ id, benefitId }: { id: string; benefitId?: string }) 
       </button>
       <h1>{pact.name}</h1>
       <p class="day">{dayLabel(status)}</p>
+      {dayNow > 365 && (
+        <p class="muted" data-testid="past-end">
+          Today is day {dayNow}, past the end of this timeline (day 365).
+        </p>
+      )}
       <p class="disclaimer">{NOT_MEDICAL_ADVICE}</p>
 
       {isNicotinePact(pact) && <SupportLines lines={nicotineSupport()} />}
@@ -116,7 +121,7 @@ export function Timeline({ id, benefitId }: { id: string; benefitId?: string }) 
                 {d === pact.lengthDays && <span class="muted"> last day</span>}
               </span>
               {here.map((b) => {
-                const money = moneyText(b, pact.dailySpendEur, dayNow);
+                const money = moneyText(b, pact.dailySpendEur, dayNow, pact);
                 return (
                   <article
                     key={b.id}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { benefitsDueAround, moneyText, parseCustomBenefit, type CustomBenefitForm } from "../../src/lib/benefits";
+import { benefitsDueAround, dueItems, moneyText, parseCustomBenefit, type CustomBenefitForm } from "../../src/lib/benefits";
+import type { DayStatus } from "../../src/lib/dates";
 import type { Benefit } from "../../src/shared/types";
 
 const base: Benefit = {
@@ -92,18 +93,37 @@ describe("benefitsDueAround", () => {
 
 describe("moneyText", () => {
   const m: Benefit = { ...base, amountFormula: "dailySpend×day", windowStartDay: 3, windowEndDay: 10 };
-  it("uses the window end when today is outside the window", () => {
-    expect(moneyText(m, 12.5, 20)).toBe("≈ €125");
-    expect(moneyText(m, 12.5, 1)).toBe("≈ €125");
+  const abstain = { lengthDays: 30, mode: "abstain" } as const;
+  it("multiplies by min(today, window end, pact length)", () => {
+    expect(moneyText(m, 12.5, 20, abstain)).toBe("≈ €125"); // window end
+    expect(moneyText(m, 12.5, 4, abstain)).toBe("≈ €50"); // today
+    expect(moneyText(m, 12.5, 1, abstain)).toBe("≈ €12.5"); // before the window: only the days so far
+    expect(moneyText(m, 12.5, 20, { lengthDays: 7, mode: "abstain" })).toBe("≈ €87.5"); // pact length caps it
   });
-  it("uses today while the window is open", () => {
-    expect(moneyText(m, 12.5, 4)).toBe("≈ €50");
+  it("limit mode says 'Up to'", () => {
+    expect(moneyText(m, 12.5, 20, { lengthDays: 30, mode: "limit" })).toBe("Up to ≈ €125");
   });
   it("rounds to cents and asks for the input when it is missing", () => {
-    expect(moneyText(m, 3.333, 20)).toBe("≈ €33.33");
-    expect(moneyText(m, undefined, 20)).toBe("add your daily spend to see this");
+    expect(moneyText(m, 3.333, 20, abstain)).toBe("≈ €33.33");
+    expect(moneyText(m, undefined, 20, abstain)).toBe("add your daily spend to see this");
   });
   it("is null for a benefit without the formula", () => {
-    expect(moneyText(base, 5, 5)).toBeNull();
+    expect(moneyText(base, 5, 5, abstain)).toBeNull();
+  });
+});
+
+describe("dueItems", () => {
+  const mk = (id: string, s: number, e: number): Benefit => ({ ...base, id, windowStartDay: s, windowEndDay: e });
+  const all = [mk("a", 1, 3), mk("b", 2, 9), mk("c", 3, 12)];
+  const before = (daysUntil: number): DayStatus => ({ kind: "before", daysUntil });
+  it("an active pact uses its day", () => {
+    expect(dueItems(all, { kind: "active", day: 10, length: 30 }).map((x) => x.benefit.id)).toEqual(["c"]);
+  });
+  it("a pact starting in 1 or 2 days shows its day 1-2 items with startsIn", () => {
+    expect(dueItems(all, before(2)).map((x) => [x.benefit.id, x.startsIn])).toEqual([["a", 2], ["b", 2]]);
+    expect(dueItems(all, before(1)).map((x) => x.startsIn)).toEqual([1, 1]);
+  });
+  it("a pact starting in 3 or more days shows nothing", () => {
+    expect(dueItems(all, before(3))).toEqual([]);
   });
 });

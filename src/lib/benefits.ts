@@ -1,3 +1,4 @@
+import type { DayStatus } from "./dates";
 import { Benefit, type ClaimTag, type Dimension } from "../shared/types";
 
 export const DIMENSION_LABEL: Record<Dimension, string> = {
@@ -128,14 +129,35 @@ export function benefitsDueAround(benefits: Benefit[], day: number): Benefit[] {
   return benefits.filter((b) => b.windowStartDay <= day + 2 && b.windowEndDay >= day);
 }
 
+export interface DueItem {
+  benefit: Benefit;
+  /** Set when the pact has not started yet: the number of days until day 1. */
+  startsIn?: number;
+}
+
+/** What Today lists for one pact: due around day N, or, for a pact starting within 2 days, its day 1-2 items. */
+export function dueItems(returns: Benefit[], status: DayStatus): DueItem[] {
+  if (status.kind === "before") {
+    if (status.daysUntil > 2) return [];
+    return returns.filter((b) => b.windowStartDay <= 2).map((benefit) => ({ benefit, startsIn: status.daysUntil }));
+  }
+  return benefitsDueAround(returns, status.day).map((benefit) => ({ benefit }));
+}
+
 /**
- * "dailySpend×day": the owner's own € per day times the window's last day, or times today's day while the window
- * is open. Null for a benefit with no formula. Never an invented number.
+ * "dailySpend×day": the owner's own € per day times min(today's day, the window's last day, the pact length).
+ * In limit mode the owner may still spend some, so the figure is an upper bound ("Up to").
+ * Null for a benefit with no formula. Never an invented number.
  */
-export function moneyText(b: Benefit, dailySpendEur: number | undefined, day: number): string | null {
+export function moneyText(
+  b: Benefit,
+  dailySpendEur: number | undefined,
+  day: number,
+  pact: { lengthDays: number; mode: "abstain" | "limit" },
+): string | null {
   if (b.amountFormula !== "dailySpend×day") return null;
   if (dailySpendEur === undefined) return "add your daily spend to see this";
-  const open = day >= b.windowStartDay && day <= b.windowEndDay;
-  const euros = Math.round(dailySpendEur * (open ? day : b.windowEndDay) * 100) / 100;
-  return `≈ €${euros}`;
+  const days = Math.max(0, Math.min(day, b.windowEndDay, pact.lengthDays));
+  const euros = Math.round(dailySpendEur * days * 100) / 100;
+  return `${pact.mode === "limit" ? "Up to " : ""}≈ €${euros}`;
 }

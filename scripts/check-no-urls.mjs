@@ -103,6 +103,27 @@ for (const dir of dirs) {
   }
 }
 
+// Our own source (not dependencies, not tests): no network API calls at all. The dist bundle mixes in dependency
+// code that legitimately contains such names, so this scans src/ instead. Override the directory for a plant test
+// with PACT_SRC_DIR.
+const NET_API_RE = /\bfetch\s*\(|\bsendBeacon\b|\bXMLHttpRequest\b|\bWebSocket\s*\(|\bEventSource\s*\(/g;
+const srcDir = resolve(process.env.PACT_SRC_DIR ?? join(root, "src"));
+let srcScanned = 0;
+if (existsSync(srcDir)) {
+  const srcWalk = function* (dir) {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) yield* srcWalk(p);
+      else if (/\.(?:ts|tsx|js|jsx|mjs)$/.test(name)) yield p;
+    }
+  };
+  for (const file of srcWalk(srcDir)) {
+    srcScanned++;
+    const text = readFileSync(file, "utf8");
+    for (const hit of text.match(NET_API_RE) ?? []) offences.add(`src/${relative(srcDir, file).split("\\").join("/")}: network API ${hit.trim()}`);
+  }
+}
+
 if (filesScanned === 0) {
   console.error("check-no-urls: no files scanned (did you build first?)");
   process.exit(2);
@@ -112,4 +133,4 @@ if (offences.size > 0) {
   for (const o of offences) console.error("  " + o);
   process.exit(1);
 }
-console.log(`check-no-urls: OK (${filesScanned} files scanned in ${dirs.length} dirs, ${ALLOWED.length} scoped allowlist entries)`);
+console.log(`check-no-urls: OK (${filesScanned} dist files scanned in ${dirs.length} dirs, ${srcScanned} src files checked for network APIs, ${ALLOWED.length} scoped allowlist entries)`);
