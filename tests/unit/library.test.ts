@@ -6,6 +6,7 @@ import {
   library as realLibrary,
   isNicotinePact,
   matchEntries,
+  matchLibrary,
   nicotineSupport,
   normalizeName,
 } from "../../src/lib/library";
@@ -69,6 +70,17 @@ describe("matchEntries", () => {
     expect(one("beerhall")).toBe("none");
     expect(one("smokinggun")).toBe("none");
     expect(one("pottery")).toBe("none");
+    expect(one("pot")).toBe("cannabis");
+    expect(one("hash")).toBe("cannabis");
+    expect(one("potato")).toBe("none");
+    expect(one("hashtag")).toBe("none");
+  });
+  it("the real library matches pot and hash only as whole words", () => {
+    if (!realLibrary.entries.cannabis) return;
+    expect(matchLibrary("pot")).toEqual({ kind: "one", key: "cannabis" });
+    expect(matchLibrary("no hash")).toEqual({ kind: "one", key: "cannabis" });
+    expect(matchLibrary("potato")).toEqual({ kind: "none" });
+    expect(matchLibrary("hashtag")).toEqual({ kind: "none" });
   });
   it("is tolerant of Finnish letters and punctuation", () => {
     expect(one("Tupakka (ei!)")).toBe("nicotine");
