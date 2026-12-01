@@ -4,20 +4,24 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 1 — Walking skeleton.** Status: brief written, build lead starting. Phase 0 spike passed on owner's iPhone (see below); restart-survival result still owed.
+**Phase 1 — Walking skeleton.** Status: brief written, build lead starting. Phase 0 spike fully passed on owner's iPhone.
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
 | Check | Safari tab | Home-screen app |
 |---|---|---|
 | (a) standalone | NO | **YES** (VER) |
-| (b) IndexedDB write | works | works (VER); swipe-close + phone restart survival: **not yet reported** |
+| (b) IndexedDB write | works | works; **survives swipe-close and phone restart** (VER, owner 1 Dec 2026) |
 | (c) persist() / persisted() | NO / NO | **YES / YES** (VER) |
 | (d) Push + Notification API | missing | **present, permission granted** (VER) |
 | Service worker | registered, shell cached | registered, shell cached (VER) |
 - iOS likely 27 (Safari Version/27.2; OS in UA frozen at 18_7). INF.
 - Home-screen app and Safari tab keep separate storage (counts 5 vs 2). INF. Owner must always use the icon.
 - Push *delivery* not yet tested (needs the Phase 5 sender). UNV.
+
+## Owner working preferences (P, 1 Dec 2026)
+- "Proceed with the build and don't ask me trivial questions like that again."
+- So: no one-off phone checks or confirmations mid-phase. Phone checks go only into the phase-gate checklist, batched, and never block the next phase from starting. Defaults in DECISIONS stand unless he objects.
 
 ## Owner's answers — do not ask again (P, given 30 Nov 2026)
 
