@@ -14,74 +14,78 @@
     {
       "id": "gam-urge",
       "dimension": "self",
-      "text": "The urge to open the game comes in waves, and each wave usually passes.",
+      "text": "The urge to start a game tends to come in waves, and each wave passes.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "A pull to open it, strong at your usual time.",
-      "lookFor": "Note how long each urge lasts.",
-      "helpIt": "Start a ten-minute task when the urge hits.",
+      "howItFeels": "A pull to switch it on, strongest at your usual playing time.",
+      "lookFor": "When an urge hits, note the time and how many minutes it lasts.",
+      "helpIt": "Start a ten-minute task the moment the urge hits.",
       "whatItAdds": "Learning that urges pass helps with other habits too."
     },
     {
       "id": "gam-time",
       "dimension": "time",
-      "text": "You may get time back each day.",
+      "text": "The hours you used to play are yours to spend on something else.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings feel wide open.",
-      "lookFor": "Note how many hours you used to play, then what you did instead.",
-      "helpIt": "Plan the first hour of your usual play time.",
-      "whatItAdds": "Time back can go to people, sleep or projects."
+      "howItFeels": "Evenings feel wide open, sometimes too open.",
+      "lookFor": "Write down how many hours you used to play in a week, then what you did with them this week.",
+      "helpIt": "Plan the first hour of your usual playing time before it starts.",
+      "whatItAdds": "Those hours can go to people, sleep or a project."
     },
     {
       "id": "gam-sleep",
       "dimension": "sleep_energy",
-      "text": "You may go to bed earlier and sleep better.",
+      "text": "A review of studies in adults linked heavy gaming with poorer sleep and later bedtimes. In experiments, playing an arousing game just before bed delayed sleep.",
       "windowStartDay": 3,
       "windowEndDay": 21,
-      "tag": "INF",
-      "howItFeels": "Bedtime comes sooner.",
-      "lookFor": "Record the time you go to bed.",
-      "helpIt": "Set a wind-down alarm.",
-      "whatItAdds": "Better sleep lifts mood and focus."
+      "tag": "VER",
+      "source": {
+        "title": "De Rosa et al. 2024, Video gaming and sleep in adults: a systematic review (Sleep Med; PubMed 39284267)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/39284267"
+      },
+      "howItFeels": "Bedtime comes sooner, and your head is quieter when you lie down.",
+      "lookFor": "Write down the time you go to bed each night and compare week 1 with week 3.",
+      "helpIt": "Set a wind-down alarm an hour before bed.",
+      "whatItAdds": "Better sleep lifts mood and focus the next day."
     },
     {
       "id": "gam-energy",
       "dimension": "sleep_energy",
-      "text": "Daytime energy may rise.",
+      "text": "Daytime energy may rise as late nights drop away.",
       "windowStartDay": 7,
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Less sluggish afternoons.",
-      "lookFor": "Rate energy at 15:00 each day.",
+      "lookFor": "Rate your energy from 1 to 5 at 15:00 each day.",
       "helpIt": "Take a short walk at midday.",
       "whatItAdds": "Afternoon energy leaves something for exercise or family after work."
     },
     {
       "id": "gam-mood",
       "dimension": "mood",
-      "text": "Irritability may ease. Frustration from games may stop carrying into your day.",
+      "text": "Frustration from bad sessions may stop spilling into the rest of your day.",
       "windowStartDay": 5,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Calmer after bad sessions you no longer have.",
-      "lookFor": "Watch your 7-day mood.",
-      "helpIt": "Breathe slowly for a minute when tense.",
-      "whatItAdds": "Calmer mood helps your relationships."
+      "howItFeels": "Fewer evenings that end on a lost match and a short temper.",
+      "lookFor": "Check your 7-day mood average every Sunday.",
+      "helpIt": "When you feel tense, breathe out slowly for one minute.",
+      "whatItAdds": "A calmer evening is easier on the people you live with."
     },
     {
       "id": "gam-brain",
       "dimension": "brain",
-      "text": "Focus on longer tasks may improve.",
+      "text": "Long, slow tasks such as reading may hold your attention better.",
       "windowStartDay": 10,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Reading or working feels less scattered.",
-      "lookFor": "Time how long you can focus on one task.",
-      "helpIt": "Use a 25-minute timer.",
-      "whatItAdds": "Longer focus helps work."
+      "lookFor": "Time how long you can stay on one task before switching, in week 1 and in week 4.",
+      "helpIt": "Work in 25-minute blocks with a timer.",
+      "whatItAdds": "Longer focus helps at work and with any project you care about."
     },
     {
       "id": "gam-social",
@@ -90,22 +94,22 @@
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Conversations around you get your attention.",
-      "lookFor": "Count evenings with someone.",
-      "helpIt": "Invite someone for coffee.",
-      "whatItAdds": "Relationships can grow with time."
+      "howItFeels": "The people around you get more of your attention.",
+      "lookFor": "Count the evenings this week you spent with someone.",
+      "helpIt": "Invite someone for coffee or a walk.",
+      "whatItAdds": "Relationships grow with time spent together."
     },
     {
       "id": "gam-work",
       "dimension": "work",
-      "text": "You may get more done on projects.",
+      "text": "Projects may move forward faster.",
       "windowStartDay": 18,
       "windowEndDay": 45,
       "tag": "INF",
-      "howItFeels": "More done before the evening.",
-      "lookFor": "List tasks finished each day.",
+      "howItFeels": "More gets done before the evening.",
+      "lookFor": "List the tasks you finish each day and compare week 1 with week 4.",
       "helpIt": "Do the biggest task first.",
-      "whatItAdds": "Output builds confidence at work."
+      "whatItAdds": "Visible progress builds confidence at work."
     },
     {
       "id": "gam-money",
@@ -114,10 +118,10 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare last month's spend on games and in-game items in your bank app with this month's.",
-      "helpIt": "Move the daily amount to savings weekly.",
-      "whatItAdds": "Savings can fund something else.",
+      "howItFeels": "You will notice it in your bank app, not in your body.",
+      "lookFor": "Open your bank app and compare this month's spending on games and in-game items with last month's.",
+      "helpIt": "At the end of each week, move what you would have spent into savings.",
+      "whatItAdds": "Saved money can pay for something else you enjoy.",
       "amountFormula": "dailySpend×day"
     },
     {
@@ -128,21 +132,25 @@
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Less stiffness, more steps.",
-      "lookFor": "Check your step count.",
-      "helpIt": "Walk for 20 minutes where you would have played.",
+      "lookFor": "Check your phone's step count each evening.",
+      "helpIt": "Walk for 20 minutes during time you would have played.",
       "whatItAdds": "More movement helps sleep and mood."
     },
     {
       "id": "gam-self",
       "dimension": "self",
-      "text": "You keep choosing something else when the urge hits.",
+      "text": "Choosing something else is turning into a routine. In a study of people building new daily habits, it took 18 to 254 days to become automatic, and missing one day did not materially set it back.",
       "windowStartDay": 24,
       "windowEndDay": 60,
-      "tag": "INF",
+      "tag": "VER",
+      "source": {
+        "title": "Lally et al. 2010, How are habits formed: modelling habit formation in the real world (Eur J Soc Psychol)",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      },
       "howItFeels": "Pride, with some boredom.",
-      "lookFor": "Count how many times you picked something else this week.",
-      "helpIt": "Keep a short list of replacements in your phone notes.",
-      "whatItAdds": "Choosing on purpose shows up in how you spend money and evenings."
+      "lookFor": "Count how many times this week you picked something else when the urge came.",
+      "helpIt": "Keep a short list of alternatives in your phone notes.",
+      "whatItAdds": "Choosing on purpose shows up in how you spend money and evenings too."
     },
     {
       "id": "gam-joy",
@@ -152,15 +160,15 @@
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "Curiosity about things you dropped.",
-      "lookFor": "Name one new thing you tried.",
-      "helpIt": "Try one old hobby for 20 minutes.",
+      "lookFor": "Name one new thing you tried this week.",
+      "helpIt": "Spend 20 minutes on an old hobby.",
       "whatItAdds": "A second hobby gives you something to share with people who don't game."
     }
   ],
   "notes": [
     {
       "id": "gam-note-expect",
-      "text": "No receptor-level data was found for gaming. Expect gains through time and sleep, not brain chemistry.",
+      "text": "We found no study of brain changes after a gaming break in everyday players. Expect gains through time and sleep, not brain chemistry.",
       "tag": "INF"
     },
     {
