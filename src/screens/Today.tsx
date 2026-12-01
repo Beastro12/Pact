@@ -1,7 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { Segmented } from "../components/Segmented";
-import { getLog, listPacts, saveLog } from "../data/db";
-import { dayLabel, dayStatus, helsinkiDate } from "../lib/dates";
+import { getLogResult, listPacts, saveLog } from "../data/db";
+import { dayLabel, dayStatus } from "../lib/dates";
+import { useToday } from "../lib/useToday";
 import { navigate } from "../router";
 import type { DailyLog, Pact } from "../shared/types";
 
@@ -14,7 +15,7 @@ interface Entry {
 type SaveState = "loading" | "saved" | "dirty" | "error";
 
 export function Today() {
-  const [today] = useState(() => helsinkiDate());
+  const { today, refresh } = useToday();
   const [pacts, setPacts] = useState<Pact[] | null>(null);
   const [existing, setExisting] = useState<DailyLog | undefined>(undefined);
   const [entries, setEntries] = useState<Record<string, Entry>>({});
@@ -24,12 +25,17 @@ export function Today() {
   const [journal, setJournal] = useState("");
   const [state, setState] = useState<SaveState>("loading");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [unreadable, setUnreadable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
+    setPacts(null); // a new date means a new form
     void (async () => {
-      const [all, log] = await Promise.all([listPacts(), getLog(today)]);
+      const [all, result] = await Promise.all([listPacts(), getLogResult(today)]);
       if (cancelled) return;
+      const log = result.log;
+      setUnreadable(result.unreadable);
       setPacts(all.filter((p) => p.status === "active"));
       setExisting(log);
       const map: Record<string, Entry> = {};
@@ -76,6 +82,12 @@ export function Today() {
 
   const save = async () => {
     setError("");
+    // Never write to a date that has passed: re-read the date first. If it moved on, reload for the new day instead.
+    if (refresh() !== today) {
+      setNotice("The date changed while this screen was open. Today's form is new; check it and save again.");
+      return;
+    }
+    setNotice("");
     try {
       const kept = (existing?.pacts ?? []).filter((e) => !loggable.some((p) => p.id === e.pactId));
       const log: DailyLog = {
@@ -100,6 +112,7 @@ export function Today() {
       };
       const saved = await saveLog(log);
       setExisting(saved);
+      setUnreadable(false);
       setState("saved");
     } catch (e) {
       setState("error");
@@ -111,6 +124,16 @@ export function Today() {
     <section>
       <h1>Today</h1>
       <p class="muted">{today}</p>
+      {notice && (
+        <p role="alert" class="error">
+          {notice}
+        </p>
+      )}
+      {unreadable && state !== "saved" && (
+        <p role="alert" class="error">
+          Today's saved entry couldn't be read; saving will replace it.
+        </p>
+      )}
 
       {pacts.map((p) => {
         const s = dayStatus(p.startDate, p.lengthDays, today);

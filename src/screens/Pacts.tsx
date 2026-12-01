@@ -1,12 +1,13 @@
 import { useEffect, useState } from "preact/hooks";
 import { listPacts } from "../data/db";
-import { dayLabel, dayStatus, helsinkiDate } from "../lib/dates";
+import { dayLabel, dayStatus } from "../lib/dates";
+import { useToday } from "../lib/useToday";
 import { navigate } from "../router";
 import type { Pact } from "../shared/types";
 
 export function Pacts() {
   const [pacts, setPacts] = useState<Pact[] | null>(null);
-  const [today] = useState(() => helsinkiDate());
+  const { today } = useToday();
 
   useEffect(() => {
     void listPacts().then(setPacts);

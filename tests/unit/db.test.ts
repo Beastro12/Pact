@@ -5,11 +5,13 @@ import {
   createDraft,
   db,
   getLog,
+  getLogResult,
   getMeta,
   listLogs,
   listPacts,
   lockPact,
   saveLog,
+  setMeta,
   takeInvalidReports,
   updateDraft,
 } from "../../src/data/db";
@@ -62,14 +64,45 @@ describe("pacts", () => {
     const { pact, persisted } = await lockPact(p.id);
     expect(pact.status).toBe("active");
     expect(pact.lockedAt).toMatch(/^\d{4}-\d\d-\d\dT/);
-    expect(persisted === true || persisted === false || persisted === null).toBe(true);
+    // Node has no navigator.storage, so the honest answer here is "unknown".
+    expect(persisted).toBeNull();
     const meta = await getMeta<{ persisted: boolean | null }>("persistResult");
-    expect(meta).toBeDefined();
-    expect(meta?.persisted).toBe(persisted);
+    expect(meta?.persisted).toBeNull();
+  });
+
+  it("deletes the wizardStep bookkeeping row when locking", async () => {
+    const p = await createDraft(draft);
+    await setMeta(`wizardStep:${p.id}`, 3);
+    await lockPact(p.id);
+    expect(await getMeta(`wizardStep:${p.id}`)).toBeUndefined();
+  });
+
+  it("two concurrent locks: exactly one wins", async () => {
+    const p = await createDraft(draft);
+    const results = await Promise.allSettled([lockPact(p.id), lockPact(p.id)]);
+    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const lost = results.find((r) => r.status === "rejected");
+    expect(lost?.status === "rejected" && lost.reason).toBeInstanceOf(LockedError);
+  });
+
+  it("refuses status, lockedAt and id changes on a locked pact, and unknown keys always", async () => {
+    const p = await createDraft(draft);
+    await lockPact(p.id);
+    await expect(updateDraft(p.id, { status: "draft" } as never)).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { lockedAt: "2020-01-01T00:00:00Z" } as never)).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { id: "other" } as never)).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { amendments: [] } as never)).rejects.toBeInstanceOf(LockedError);
+    await expect(updateDraft(p.id, { surprise: 1 } as never)).rejects.toThrow(/not an editable field/);
+    const d = await createDraft(draft);
+    await expect(updateDraft(d.id, { status: "active" } as never)).rejects.toThrow();
+    const stored = (await listPacts()).find((x) => x.id === p.id);
+    expect(stored?.status).toBe("active");
+    expect(stored?.id).toBe(p.id);
   });
 
   it("calls navigator.storage.persist() when locking and records true", async () => {
     let calls = 0;
+    const original = Object.getOwnPropertyDescriptor(globalThis, "navigator");
     Object.defineProperty(globalThis, "navigator", {
       value: { storage: { persist: async () => (calls++, true) } },
       configurable: true,
@@ -80,7 +113,8 @@ describe("pacts", () => {
       expect(calls).toBe(1);
       expect(r.persisted).toBe(true);
     } finally {
-      Object.defineProperty(globalThis, "navigator", { value: undefined, configurable: true });
+      if (original) Object.defineProperty(globalThis, "navigator", original);
+      else delete (globalThis as { navigator?: unknown }).navigator;
     }
   });
 
@@ -168,6 +202,13 @@ describe("reads validate", () => {
     expect(await listLogs()).toHaveLength(1);
     expect(takeInvalidReports()).toHaveLength(1);
     expect(await getLog("not-a-date")).toBeUndefined();
+  });
+
+  it("getLogResult tells a missing entry from an unreadable one", async () => {
+    expect(await getLogResult("2026-12-01")).toEqual({ log: undefined, unreadable: false });
+    await db.logs.put({ date: "2026-12-01", junk: true } as never);
+    expect(await getLogResult("2026-12-01")).toEqual({ log: undefined, unreadable: true });
+    expect(takeInvalidReports()).toHaveLength(1);
   });
 });
 

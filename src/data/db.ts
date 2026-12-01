@@ -91,22 +91,35 @@ export async function createDraft(input: DraftInput): Promise<Pact> {
 // name is in the contract sentence and startDate drives day N, so both freeze too. `why` stays editable.
 const FROZEN_AFTER_LOCK = ["name", "startDate", "ruleText", "returns", "mode", "lengthDays"] as const;
 
+const EDITABLE_KEYS = new Set<string>([...FROZEN_AFTER_LOCK, "why"]);
+/** Never set through updateDraft. On a locked pact, naming one of these is a lock violation. */
+const PROTECTED_KEYS = new Set<string>(["id", "status", "lockedAt", "amendments"]);
+
 export type PactPatch = Partial<Pick<Pact, "why" | (typeof FROZEN_AFTER_LOCK)[number]>>;
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
-  const current = await readPact(id);
-  if (current.status !== "draft") {
-    for (const k of FROZEN_AFTER_LOCK) {
-      if (k in patch && !same(patch[k], current[k])) {
+  return db.transaction("rw", db.pacts, async () => {
+    const current = await readPact(id);
+    const locked = current.status !== "draft";
+    const clean: Record<string, unknown> = {};
+    // Whitelist at runtime: types do not stop a caller that casts.
+    for (const [k, v] of Object.entries(patch)) {
+      if (PROTECTED_KEYS.has(k) && locked) {
+        throw new LockedError(`This pact is locked. "${k}" cannot be changed.`);
+      }
+      if (!EDITABLE_KEYS.has(k)) throw new Error(`"${k}" is not an editable field.`);
+      if (v === undefined) continue;
+      if (locked && (FROZEN_AFTER_LOCK as readonly string[]).includes(k) && !same(v, current[k as keyof Pact])) {
         throw new LockedError(`This pact is locked. "${k}" can only change by a dated amendment.`);
       }
+      clean[k] = v;
     }
-  }
-  const next = Pact.parse({ ...current, ...patch });
-  await db.pacts.put(next);
-  return next;
+    const next = Pact.parse({ ...current, ...clean });
+    await db.pacts.put(next);
+    return next;
+  });
 }
 
 async function readPact(id: string): Promise<Pact> {
@@ -137,10 +150,16 @@ export interface LockResult {
 }
 
 export async function lockPact(id: string): Promise<LockResult> {
-  const current = await readPact(id);
-  if (current.status !== "draft") throw new LockedError("This pact is already locked.");
-  const pact = Pact.parse({ ...current, status: "active", lockedAt: new Date().toISOString() });
-  await db.pacts.put(pact);
+  // One transaction for read-check-write, so two taps cannot both lock. persist() is asked afterwards:
+  // awaiting a non-Dexie promise inside a transaction would let it commit early.
+  const pact = await db.transaction("rw", db.pacts, db.meta, async () => {
+    const current = await readPact(id);
+    if (current.status !== "draft") throw new LockedError("This pact is already locked.");
+    const locked = Pact.parse({ ...current, status: "active", lockedAt: new Date().toISOString() });
+    await db.pacts.put(locked);
+    await db.meta.delete(`wizardStep:${id}`);
+    return locked;
+  });
   const persisted = await askPersist();
   await setMeta("persistResult", { persisted, at: new Date().toISOString() });
   return { pact, persisted };
@@ -165,13 +184,18 @@ export async function saveLog(log: DailyLog): Promise<DailyLog> {
   return parsed;
 }
 
-export async function getLog(date: string): Promise<DailyLog | undefined> {
+/** Like getLog, but says whether a stored entry exists and could not be read. */
+export async function getLogResult(date: string): Promise<{ log: DailyLog | undefined; unreadable: boolean }> {
   const raw = await db.logs.get(date);
-  if (!raw) return undefined;
+  if (!raw) return { log: undefined, unreadable: false };
   const parsed = DailyLog.safeParse(raw);
-  if (parsed.success) return parsed.data;
+  if (parsed.success) return { log: parsed.data, unreadable: false };
   report("logs", date, parsed.error.message);
-  return undefined;
+  return { log: undefined, unreadable: true };
+}
+
+export async function getLog(date: string): Promise<DailyLog | undefined> {
+  return (await getLogResult(date)).log;
 }
 
 export async function listLogs(): Promise<DailyLog[]> {
