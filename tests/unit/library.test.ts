@@ -117,6 +117,28 @@ describe("alcohol and nicotine detection", () => {
     expect(isAlcoholPact({ name: "Phone" })).toBe(false);
     expect(isAlcoholPact({ name: "Chess", libraryKey: "phone" })).toBe(false);
   });
+  it("detects Finnish and slang alcohol names (stem matching)", () => {
+    for (const n of ["Ei alkoholia", "alkoholiton tammikuu", "Olutta", "Kaljaa", "Alko", "Kossu", "Tipaton tammikuu", "viinaa", "Dry January", "Sober October", "Drunk", "krapula", "juoda vähemmän"]) {
+      expect(isAlcoholPact({ name: n }), n).toBe(true);
+    }
+  });
+  it("does not flag unrelated Finnish words; viinimarja is a known, accepted false positive", () => {
+    for (const n of ["juoksu", "Juusto", "olohuone", "Chess"]) expect(isAlcoholPact({ name: n }), n).toBe(false);
+    expect(isAlcoholPact({ name: "viinimarja" })).toBe(true); // viin* stem: a false positive only shows the warning
+  });
+  it("detects Finnish nicotine names (stem matching)", () => {
+    for (const n of ["Ei tupakkaa", "Nuuskaa", "Tupakoinnin lopetus", "Röökit", "sätkät", "vapettaminen", "nikotiini"]) {
+      expect(isNicotinePact({ name: n }), n).toBe(true);
+    }
+    expect(isNicotinePact({ name: "juoksu" })).toBe(false);
+  });
+  it("normalizes decomposed (NFD) input the same as composed input", () => {
+    const nfd = "Ro\u0308o\u0308kit".normalize("NFD");
+    expect(nfd).not.toBe("Röökit");
+    expect(normalizeName(nfd)).toBe("röökit");
+    expect(isNicotinePact({ name: nfd })).toBe(true);
+    expect(isAlcoholPact({ name: "Ka\u0308lja".normalize("NFD") })).toBe(false); // not a word; must not crash
+  });
   it("detects nicotine by key or by name", () => {
     expect(isNicotinePact({ name: "Snus" })).toBe(true);
     expect(isNicotinePact({ name: "smoking weed" })).toBe(true);

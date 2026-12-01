@@ -57,6 +57,7 @@ export const library: Library = loaded.library;
 /** Lowercase, punctuation to single spaces. Letters keep their accents (Finnish ä, ö). */
 export function normalizeName(name: string): string {
   return name
+    .normalize("NFC")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
@@ -65,18 +66,28 @@ export function normalizeName(name: string): string {
 /** True when `phrase` (already normalised) appears in `haystack` (already normalised) as whole words. */
 function hasWholeWords(haystack: string, phrase: string): boolean {
   if (phrase.length === 0) return false;
+  if (phrase.endsWith("*")) {
+    const stem = phrase.slice(0, -1);
+    return stem.length > 0 && haystack.split(" ").some((w) => w.startsWith(stem));
+  }
   return ` ${haystack} `.includes(` ${phrase} `);
 }
 
-/** Words that mark an alcohol pact even if the library file is missing or has no such alias (safety rule 3). */
+/**
+ * Words that mark an alcohol or nicotine pact even if the library file is missing or has no such alias
+ * (safety rules 3 and 4). A trailing "*" means "any word starting with this" (Finnish word forms:
+ * alkoholia, olutta, tupakkaa). Stems are chosen so common words stay clear (no bare "juo*": juoksu is running).
+ * A false positive only shows a warning or a support line, which is acceptable.
+ */
 const ALCOHOL_FALLBACK = [
   "alcohol", "alcoholic", "drink", "drinks", "drinking", "booze", "beer", "beers", "wine", "wines", "liquor",
-  "spirits", "vodka", "whisky", "whiskey", "cider", "cocktail", "cocktails", "alkoholi", "olut", "oluet",
-  "viini", "viina", "kalja", "juominen",
+  "spirits", "vodka", "whisky", "whiskey", "cider", "cocktail", "cocktails", "dry january", "sober", "drunk*",
+  "hangover*", "alkohol*", "olu*", "kalja*", "viin*", "kossu*", "alko", "tipaton", "krapula*", "humala*",
+  "juomi*", "juoda", "juon",
 ];
 const NICOTINE_FALLBACK = [
-  "nicotine", "smoking", "smoke", "cigarette", "cigarettes", "cigs", "vape", "vaping", "snus", "tobacco",
-  "tupakka", "tupakointi", "nuuska", "savuke",
+  "nicotine", "smoking", "smoke", "cigarette", "cigarettes", "cigs", "vaping", "snus", "tobacco", "tupak*",
+  "nuusk*", "röök*", "savuk*", "sätkä*", "vape*", "vapett*", "nikotiini*",
 ];
 
 const FALLBACKS: Partial<Record<LibraryKey, string[]>> = { alcohol: ALCOHOL_FALLBACK, nicotine: NICOTINE_FALLBACK };
@@ -84,8 +95,8 @@ const FALLBACKS: Partial<Record<LibraryKey, string[]>> = { alcohol: ALCOHOL_FALL
 function phrasesFor(lib: Library, key: LibraryKey): string[] {
   const entry = lib.entries[key];
   return [...(entry?.aliases ?? []), ...(entry?.name ? [entry.name] : []), ...(FALLBACKS[key] ?? [])]
-    .map(normalizeName)
-    .filter((p) => p.length > 0);
+    .map((p) => (p.endsWith("*") ? `${normalizeName(p.slice(0, -1))}*` : normalizeName(p)))
+    .filter((p) => p.length > 0 && p !== "*");
 }
 
 export type LibraryMatch = { kind: "none" } | { kind: "one"; key: LibraryKey } | { kind: "many"; keys: LibraryKey[] };
