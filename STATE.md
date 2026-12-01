@@ -19,6 +19,9 @@ Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deploy
 - Home-screen app and Safari tab keep separate storage (counts 5 vs 2). INF. Owner must always use the icon.
 - Push *delivery* not yet tested (needs the Phase 5 sender). UNV.
 
+## Morning decisions for the owner (parked overnight)
+1. **Allow research hosts so sources can be checked.** The content lead couldn't open any source (DNS blocked by the environment's network policy, VER). Needed hosts: pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, jnm.snmjournals.org, academic.oup.com, www.nber.org, stumppi.fi (+ exact URLs to find for Mayo Clinic, Harvard Health, Psychology Today, recoveryanswers.org). Until then every study claim in the library is UNV (honest downgrade, not an error). Approval is a prompt on his side, so it waits for him.
+
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."
 - So: no one-off phone checks or confirmations mid-phase. Phone checks go only into the phase-gate checklist, batched, and never block the next phase from starting. Defaults in DECISIONS stand unless he objects.
