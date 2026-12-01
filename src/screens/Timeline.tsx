@@ -196,6 +196,7 @@ export function Timeline({ id, benefitId }: { id: string; benefitId?: string }) 
                       day={dayNow}
                       date={today}
                       info={noticed[b.id]}
+                      pactStatus={pact.status}
                       onChanged={() => load()}
                     />
                   </article>

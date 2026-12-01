@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { clearNoticed, setNoticed, type NoticedInfo } from "../data/db";
-import type { Benefit } from "../shared/types";
+import type { Benefit, Pact } from "../shared/types";
 
 interface Props {
   pactId: string;
@@ -10,12 +10,14 @@ interface Props {
   /** The Helsinki day a new tick is stored under. */
   date: string;
   info: NoticedInfo | undefined;
+  /** The pact's status. Only active and done pacts can have benefits noticed. */
+  pactStatus?: Pact["status"];
   /** Called after every successful write, so the screen can re-read what is stored. */
   onChanged: () => void | Promise<void>;
 }
 
 /** "Noticed" checkbox plus an optional one-line note. Ticking is allowed once the benefit's window has opened. */
-export function NoticedBox({ pactId, benefit, day, date, info, onChanged }: Props) {
+export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "active", onChanged }: Props) {
   const [note, setNote] = useState(info?.note ?? "");
   const [status, setStatus] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -27,6 +29,7 @@ export function NoticedBox({ pactId, benefit, day, date, info, onChanged }: Prop
     setNote(info?.note ?? "");
   }, [info?.note, info === undefined]);
 
+  const pactOpen = pactStatus === "active" || pactStatus === "done";
   const opened = day >= benefit.windowStartDay;
   const ticked = pending ?? info !== undefined;
 
@@ -55,12 +58,13 @@ export function NoticedBox({ pactId, benefit, day, date, info, onChanged }: Prop
         <input
           type="checkbox"
           checked={ticked}
-          disabled={(!opened && !ticked) || busy}
+          disabled={!pactOpen || (!opened && !ticked) || busy}
           onChange={(ev) => void toggle(ev.currentTarget.checked)}
         />
         <span>Noticed</span>
       </label>
-      {!opened && !ticked && <p class="hint">Opens on day {benefit.windowStartDay}</p>}
+      {!pactOpen && <p class="hint">This pact is {pactStatus}</p>}
+      {pactOpen && !opened && !ticked && <p class="hint">Opens on day {benefit.windowStartDay}</p>}
       {ticked && (
         <div class="field">
           <label class="field-label" for={`note-${pactId}-${benefit.id}`}>

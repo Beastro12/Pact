@@ -367,6 +367,10 @@ test("P3-7a. a pact that is not active has no Amend button", async ({ watched: p
   await page.reload();
   await expect(page.getByTestId("contract-sentence")).toBeVisible();
   await expect(page.getByRole("button", { name: "Amend pact" })).toHaveCount(0);
+  // Ticking is disabled with the reason, not enabled and then an error.
+  const box = page.getByTestId("benefit-card").first();
+  await expect(box.getByRole("checkbox", { name: "Noticed" })).toBeDisabled();
+  await expect(box).toContainText("This pact is stopped");
 });
 
 test("P3-7b. an abstain pact can amend its rule details from an empty rule", async ({ watched: page }) => {
