@@ -56,3 +56,16 @@
 ### RESUME POINT
 - Phase 0: deployed. Waiting on owner's iPhone spike checklist results (pasted "Copy results" + answers to the restart test).
 - Next step: record results as VER in STATE.md ((a) install, (b) storage survives close + restart, (c) persist() value, (d) push permission). Decide Phase 5 go/park. Write Phase 1 brief. Bump GitHub Actions majors (Node 20 deprecation) in Phase 1.
+
+## 1 Dec 2026 — spike results, run 1 (owner's iPhone, Safari tab) — P/VER
+- UA: iPhone OS 18_7 (frozen), Safari Version/27.2. Build 2026-12-01T10:39:22Z.
+- (a) standalone NO on both checks → this run was in a Safari tab, not the home-screen app.
+- (b) IndexedDB writes work (count 5). Close/restart survival not reported yet.
+- (c) persisted NO, persist() NO, quota 38.4 GB.
+- (d) PushManager and Notification missing.
+- Service worker: registered, shell cached.
+- Read (INF): iOS exposes Push/Notification only to home-screen web apps, so (d) "missing" in a tab is expected and says nothing about Phase 5 yet. (c) may also differ when installed. Need run 2 from the home-screen icon before deciding Phase 5.
+
+### RESUME POINT
+- Waiting on owner: run 2 from the home-screen icon + kept/lost after swipe-close and phone restart.
+- Next step: record run 2; decide Phase 5 go/park; write Phase 1 brief.
