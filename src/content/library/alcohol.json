@@ -15,66 +15,78 @@
     {
       "id": "alc-sleep",
       "dimension": "sleep_energy",
-      "text": "Your sleep may feel more settled after the first days.",
+      "text": "Alcohol before bed breaks up the second half of the night. A review of lab studies in healthy sleepers found this at every dose tested.",
       "windowStartDay": 3,
       "windowEndDay": 14,
-      "tag": "INF",
-      "howItFeels": "Sleep can be broken for a few nights. If you also feel shaky or sweaty, talk to a doctor.",
-      "lookFor": "Note how rested you feel at wake-up, 1 to 5, each morning.",
-      "helpIt": "Keep a fixed bedtime for the first week.",
-      "whatItAdds": "Better sleep makes decisions and patience easier the next day."
+      "tag": "VER",
+      "source": {
+        "title": "Ebrahim et al. 2013, Alcohol and sleep I: effects on normal sleep (Alcohol Clin Exp Res; PubMed 23347102)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/23347102"
+      },
+      "howItFeels": "The first nights can be restless. After long, heavy drinking, poor sleep can last a few weeks. If you also feel shaky, sweaty or anxious, contact a doctor, health centre or addiction clinic within a day.",
+      "lookFor": "Each morning, rate how rested you feel from 1 to 5 and note how many times you woke in the night.",
+      "helpIt": "Go to bed at the same time every night this week.",
+      "whatItAdds": "A full night's sleep makes patience and decisions easier the next day, at work and at home."
     },
     {
       "id": "alc-morning",
       "dimension": "sleep_energy",
-      "text": "Mornings may feel clearer and less heavy.",
+      "text": "Mornings may start to feel lighter, without the heavy head.",
       "windowStartDay": 3,
-      "windowEndDay": 14,
+      "windowEndDay": 21,
       "tag": "INF",
-      "howItFeels": "The first mornings can feel flat. Then the fog may lift.",
-      "lookFor": "Compare how you feel at 9:00 on a pact day with a day you used to drink.",
+      "howItFeels": "The first mornings can still feel flat. Later you may find you are up before the alarm, or less foggy at breakfast.",
+      "lookFor": "At 9:00, rate your energy from 1 to 5. Compare a pact weekday with how a weekday after drinking used to feel.",
       "helpIt": "Put water and breakfast out the night before.",
-      "whatItAdds": "A clear morning gives you time you used to lose."
+      "whatItAdds": "An unhurried morning leaves time for breakfast, a walk or a calm start with the people you live with."
     },
     {
       "id": "alc-brain-gm",
       "dimension": "brain",
-      "text": "One study reported that, in people in treatment for alcohol dependence, brain gray-matter volume began to recover in the first weeks of abstinence. Not tested in light drinkers.",
+      "text": "In 49 people treated for alcohol dependence, brain grey-matter volume had partly recovered after two weeks without alcohol. Light drinkers were not studied.",
       "windowStartDay": 1,
       "windowEndDay": 14,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "Gray matter volume in abstinent alcohol-dependent patients (PubMed 23072363)",
+        "title": "van Eijk et al. 2013, Rapid partial regeneration of brain volume during the first 14 days of abstinence from alcohol (Alcohol Clin Exp Res; PubMed 23072363)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/23072363"
       },
-      "howItFeels": "You will not feel this directly. It may show up as thinking a bit more sharply.",
-      "lookFor": "Watch for small things: remembering names, finishing a thought, reading a page.",
-      "helpIt": "Pick one focus task each day and finish it.",
-      "whatItAdds": "Sharper focus helps at work and at home."
+      "howItFeels": "You will not feel this directly. Some people notice they think a little more clearly.",
+      "lookFor": "Each evening, write down one small thing: a name you remembered, a page you read to the end, a thought you finished.",
+      "helpIt": "Pick one task that needs focus each day and finish it.",
+      "whatItAdds": "Clearer thinking shows up in conversations at home and in fewer slips at work."
     },
     {
       "id": "alc-brain-long",
       "dimension": "brain",
-      "text": "One study reported that brain recovery in abstinent drinkers continued for months and was fastest early. It studied people treated for dependence.",
+      "text": "In 40 people treated for alcohol use disorder and followed to seven months without alcohol, the thickness of the brain's outer layer kept recovering, fastest in the first month.",
       "windowStartDay": 14,
       "windowEndDay": 220,
-      "tag": "UNV",
-      "howItFeels": "Changes are slow and quiet. Some days feel no different.",
-      "lookFor": "Re-read your own day notes at day 30 and compare with day 3.",
-      "helpIt": "Keep logging. The trend matters more than any one day.",
-      "whatItAdds": "Clearer thinking over months shows up in work decisions and in remembering conversations."
+      "tag": "VER",
+      "source": {
+        "title": "Durazzo et al. 2024, Regional cortical thickness recovery with extended abstinence after treatment in those with alcohol use disorder (Alcohol; PMC10902196)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902196"
+      },
+      "howItFeels": "Slow and quiet. Most days feel no different from the day before.",
+      "lookFor": "On day 30, re-read your notes from day 3 and compare how clear they sound.",
+      "helpIt": "Keep logging each day. The trend matters more than any one day.",
+      "whatItAdds": "Month by month, clearer thinking helps you follow and remember conversations and decisions."
     },
     {
       "id": "alc-mood",
       "dimension": "mood",
-      "text": "You may feel steadier over time. Moods can swing less when drinking is not part of the week.",
+      "text": "In a UK study of about 1,200 Dry January participants, those who completed the month reported better mental well-being. Other drinkers who carried on did not show the same change.",
       "windowStartDay": 7,
       "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty, confused or your heart races, get medical help today. Call 112 if it is severe.",
-      "lookFor": "Use the mood score in the daily log and look at the 7-day average.",
-      "helpIt": "When mood dips, go outside for ten minutes before deciding anything.",
-      "whatItAdds": "Even mood makes you easier to be around."
+      "tag": "VER",
+      "source": {
+        "title": "de Visser & Piper 2020, Short- and longer-term benefits of temporary alcohol abstinence during Dry January (Alcohol Alcohol; PubMed 32391879)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32391879"
+      },
+      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor, health centre or addiction clinic within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
+      "lookFor": "Log your mood each day and check the 7-day average every Sunday.",
+      "helpIt": "When your mood dips, go outside for ten minutes before deciding anything.",
+      "whatItAdds": "A steadier mood makes evenings at home calmer for everyone."
     },
     {
       "id": "alc-money",
@@ -83,112 +95,140 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare last month's alcohol spend in your bank app with this month's.",
-      "helpIt": "Move the daily amount into savings at the end of each week.",
-      "whatItAdds": "Money saved can pay for something you have been putting off.",
+      "howItFeels": "You will notice it in your bank app, not in your body.",
+      "lookFor": "Open your bank app and compare this month's alcohol spending with last month's.",
+      "helpIt": "At the end of each week, move what you would have spent into savings.",
+      "whatItAdds": "Saved money can pay for something you have been putting off, like a trip or a hobby.",
       "amountFormula": "dailySpend×day"
     },
     {
       "id": "alc-time",
       "dimension": "time",
-      "text": "You may get evenings and the next morning back.",
+      "text": "Evenings, and the slow mornings after them, can come back to you.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings can feel longer. That can feel empty at first. If you feel shaky, sweaty or confused, or your heart races, get medical help today. Call 112 if it is severe.",
-      "lookFor": "Write down what you did with one evening each week.",
-      "helpIt": "Plan one thing for your usual drinking hour.",
-      "whatItAdds": "Time back is where new habits can grow."
+      "howItFeels": "Evenings can feel long and a bit empty at first. If you feel shaky, sweaty or anxious, or your heart races, contact a doctor, health centre or addiction clinic within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
+      "lookFor": "Once a week, write down what you did with one evening.",
+      "helpIt": "Plan one thing for the hour you would usually start drinking.",
+      "whatItAdds": "Freed evenings give new habits, sleep and people room to grow."
     },
     {
       "id": "alc-social",
       "dimension": "social",
-      "text": "You may be more present in conversations and can get home clear-headed.",
-      "windowStartDay": 3,
-      "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Social events may feel awkward at first, then easier.",
-      "lookFor": "Notice whether you remember the whole evening.",
-      "helpIt": "Decide your alcohol-free drink before you arrive.",
-      "whatItAdds": "People often notice when you are really there."
+      "text": "Saying no to a drink can get easier. In a UK study of 857 Dry January participants, confidence in refusing drinks was higher six months later.",
+      "windowStartDay": 7,
+      "windowEndDay": 180,
+      "tag": "VER",
+      "source": {
+        "title": "de Visser et al. 2016, Voluntary temporary abstinence from alcohol during Dry January and subsequent alcohol use (Health Psychol; PubMed 26690637)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26690637"
+      },
+      "howItFeels": "Awkward at first when someone offers you a glass. Later it can feel routine.",
+      "lookFor": "After each social event, note whether you remember the whole evening and how you got home.",
+      "helpIt": "Decide on your alcohol-free drink before you arrive.",
+      "whatItAdds": "People notice when you are fully there, and you remember what they told you."
     },
     {
       "id": "alc-work",
       "dimension": "work",
-      "text": "You may get more done on the day after a social evening.",
+      "text": "The day after a social evening can be a full working day instead of a recovery day.",
       "windowStartDay": 18,
       "windowEndDay": 45,
       "tag": "INF",
-      "howItFeels": "Work days feel less like recovery days.",
-      "lookFor": "Count tasks finished on Monday and Friday mornings.",
-      "helpIt": "Start with the hardest task while you are fresh.",
-      "whatItAdds": "Reliable work can build trust with colleagues."
+      "howItFeels": "Monday morning feels like any other morning.",
+      "lookFor": "Count the tasks you finish before lunch on Mondays. Compare week 1 with week 4.",
+      "helpIt": "Start the day with your hardest task while you are fresh.",
+      "whatItAdds": "Leaving work on time without a hangover leaves the evening for family and rest."
     },
     {
       "id": "alc-self",
       "dimension": "self",
-      "text": "Three weeks of kept days add up to trust in your own word.",
+      "text": "In a study of 4,232 Dry January participants, general confidence in handling challenges rose over the month, more in those who completed it.",
       "windowStartDay": 21,
       "windowEndDay": 60,
-      "tag": "INF",
-      "howItFeels": "A quiet pride, mixed with doubt on hard days.",
-      "lookFor": "Count your kept days in the app.",
+      "tag": "VER",
+      "source": {
+        "title": "de Visser & Nicholls 2020, Temporary abstinence during Dry January: predictors of success; impact on well-being and self-efficacy (Psychol Health; PubMed 32216557)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32216557"
+      },
+      "howItFeels": "Quiet pride, mixed with doubt on hard days.",
+      "lookFor": "Count your kept days in the app every Sunday.",
       "helpIt": "Mark the day done before bed, every night.",
-      "whatItAdds": "Trusting your own word makes it easier to start changes elsewhere, such as exercise or saving."
+      "whatItAdds": "Trusting your own word makes the next change, such as exercise or saving, easier to start."
     },
     {
       "id": "alc-joy",
       "dimension": "joy",
-      "text": "Ordinary things can start to feel good on their own: food, music, a walk.",
+      "text": "Ordinary things such as food, music or a walk may feel good on their own again.",
       "windowStartDay": 20,
       "windowEndDay": 45,
       "tag": "INF",
-      "howItFeels": "Things may feel dull first, then sharper.",
-      "lookFor": "Name one small thing each day that was nice.",
-      "helpIt": "Do one thing you enjoy sober this week.",
-      "whatItAdds": "Pleasure that does not depend on a drink is easier to share with friends and family."
+      "howItFeels": "Things may feel dull at first, then sharper.",
+      "lookFor": "Each evening, name one small thing from the day that was good.",
+      "helpIt": "This week, do one thing you enjoy without a drink.",
+      "whatItAdds": "Pleasures that do not need a drink are easy to share with friends and family."
     },
     {
       "id": "alc-body",
       "dimension": "body",
-      "text": "Skin, weight or stomach may feel calmer.",
-      "windowStartDay": 7,
-      "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Small changes, not dramatic ones.",
-      "lookFor": "Look at your face in the mirror on day 1 and day 30.",
-      "helpIt": "Drink water through the day.",
+      "text": "In a study of moderate-to-heavy drinkers, a month without alcohol lowered blood pressure, weight and insulin resistance. The weight change was small, about 1.5%.",
+      "windowStartDay": 21,
+      "windowEndDay": 35,
+      "tag": "VER",
+      "source": {
+        "title": "Mehta et al. 2018, Short-term abstinence from alcohol and changes in cardiovascular risk factors (BMJ Open; PMC5942469)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5942469"
+      },
+      "howItFeels": "Small changes, not dramatic ones. Clothes may fit a little differently.",
+      "lookFor": "If you can, check your weight or blood pressure on day 1 and on day 30, at the same time of day.",
+      "helpIt": "Keep a glass of water with every meal.",
       "whatItAdds": "Feeling better in your body can make exercise easier to start."
     },
     {
       "id": "alc-habit",
       "dimension": "self",
-      "text": "Cravings tied to places and times often fade as the routine changes.",
+      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 60,
-      "tag": "INF",
+      "tag": "VER",
+      "source": {
+        "title": "Lally et al. 2010, How are habits formed: modelling habit formation in the real world (Eur J Soc Psychol)",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      },
       "howItFeels": "A pull at the usual hour, even when you do not want a drink.",
-      "lookFor": "Rate the craving each day and watch the line.",
-      "helpIt": "Change what you do at that hour.",
-      "whatItAdds": "A changed evening routine frees time for sleep and people."
+      "lookFor": "Rate the craving each day and look at the line every Sunday.",
+      "helpIt": "Take a walk at that hour every day this week.",
+      "whatItAdds": "A new evening routine frees time for sleep and for people."
     }
   ],
   "notes": [
     {
       "id": "alc-note-shaky",
-      "text": "If you feel shaky, sweaty or confused, or your heart races, get medical help today. Call 112 if it is severe.",
-      "tag": "INF"
+      "text": "If you feel shaky, sweaty or anxious, or your heart races, contact a doctor, health centre or addiction clinic within a day. If you have a seizure, see or hear things that are not there, or are confused, call 112.",
+      "tag": "VER",
+      "source": {
+        "title": "Terveyskirjasto (Duodecim), Alkoholivieroitusoireyhtymä (dlk00197)",
+        "url": "https://www.terveyskirjasto.fi/dlk00197"
+      }
     },
     {
       "id": "alc-note-guard",
-      "text": "If you drink heavily every day, stopping suddenly can be dangerous. Talk to a doctor first. This library does not tell you it is safe.",
-      "tag": "INF"
+      "text": "If you drink heavily every day, stopping suddenly can be dangerous. In a small share of people, withdrawal turns into delirium tremens, which is life-threatening. Talk to a doctor first. This library does not tell you it is safe.",
+      "tag": "VER",
+      "source": {
+        "title": "Terveyskirjasto (Duodecim), Alkoholivieroitusoireyhtymä (dlk00197)",
+        "url": "https://www.terveyskirjasto.fi/dlk00197"
+      }
     },
     {
       "id": "alc-note-pop",
-      "text": "The brain-recovery findings reported here come from studies of people treated for alcohol dependence. They may not apply to light or moderate drinkers.",
-      "tag": "UNV"
+      "text": "The brain-recovery findings here come from studies of people treated for alcohol dependence (alcohol use disorder). They may not apply to light or moderate drinkers.",
+      "tag": "VER",
+      "source": {
+        "title": "Durazzo et al. 2024, Alcohol (PMC10902196); also van Eijk et al. 2013 (PubMed 23072363)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10902196"
+      }
     },
     {
       "id": "alc-note-med",
@@ -196,5 +236,13 @@
       "tag": "INF"
     }
   ],
-  "support": []
+  "support": [
+    {
+      "name": "Päihdeneuvonta (EHYT ry), free",
+      "url": "https://ehyt.fi/paihde-peli-info/paihdeneuvonta/",
+      "phone": "0800 900 45",
+      "hours": "24/7, every day of the year (checked 1 Dec 2026)",
+      "hoursTag": "VER"
+    }
+  ]
 }

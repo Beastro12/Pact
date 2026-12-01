@@ -16,91 +16,103 @@
     {
       "id": "soc-week",
       "dimension": "mood",
-      "text": "One study reported that a one-week break from social media improved well-being, depression and anxiety scores.",
+      "text": "In a trial with 154 adults, one week off Facebook, Instagram, Twitter and TikTok improved well-being and lowered depression and anxiety scores, compared with using them as usual.",
       "windowStartDay": 1,
       "windowEndDay": 7,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "One-week social media break (PubMed 35512731)",
+        "title": "Lambert et al. 2022, Taking a one-week break from social media improves well-being, depression, and anxiety: a randomized controlled trial (Cyberpsychol Behav Soc Netw; PubMed 35512731)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/35512731"
       },
-      "howItFeels": "Restless hands, a pull to check.",
-      "lookFor": "Rate your mood each day for the first week.",
+      "howItFeels": "Restless hands and a pull to check.",
+      "lookFor": "Rate your mood from 1 to 5 each evening of the first week.",
       "helpIt": "Log out of the apps on your phone.",
-      "whatItAdds": "A calmer first week can make it easier to answer messages and plan to see people in person."
+      "whatItAdds": "A calmer first week makes it easier to answer messages and plan to see people in person."
     },
     {
       "id": "soc-six",
       "dimension": "mood",
-      "text": "In one study, six weeks off Facebook and Instagram was reported to improve mood slightly.",
+      "text": "In two large US experiments, six weeks off Facebook or Instagram improved a combined measure of happiness, depression and anxiety. The effect was small.",
       "windowStartDay": 7,
       "windowEndDay": 42,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "Six weeks off Facebook/Instagram (NBER w33697)",
+        "title": "Allcott et al. 2025, The effect of deactivating Facebook and Instagram on users' emotional state (NBER Working Paper 33697)",
         "url": "https://www.nber.org/papers/w33697"
       },
-      "howItFeels": "Slow and small. Some days nothing.",
-      "lookFor": "Compare your 7-day mood average at day 7 and day 42.",
-      "helpIt": "Keep the apps off the home screen.",
-      "whatItAdds": "Small steady gains add up."
+      "howItFeels": "Slow and small. Some days nothing changes.",
+      "lookFor": "Compare your 7-day mood average on day 7 and day 42.",
+      "helpIt": "Keep the apps off your home screen.",
+      "whatItAdds": "Small, steady gains add up over a month."
     },
     {
       "id": "soc-time",
       "dimension": "time",
-      "text": "You may get time back.",
+      "text": "In a US experiment, four weeks off Facebook freed up about an hour a day for the average person.",
       "windowStartDay": 1,
       "windowEndDay": 30,
-      "tag": "INF",
+      "tag": "VER",
+      "source": {
+        "title": "Allcott et al. 2019, The welfare effects of social media (NBER Working Paper 25514)",
+        "url": "https://www.nber.org/papers/w25514"
+      },
       "howItFeels": "Odd gaps in the day where you used to scroll.",
-      "lookFor": "Check your old screen-time number against now.",
-      "helpIt": "Fill the first gap with a set action.",
-      "whatItAdds": "Time back can go to people or rest."
+      "lookFor": "Check your phone's weekly screen-time report and compare it with the week before the pact.",
+      "helpIt": "Decide now what you will do in the first gap of the day.",
+      "whatItAdds": "An hour a day can go to people, rest or a project."
     },
     {
       "id": "soc-brain",
       "dimension": "brain",
-      "text": "Your attention may hold longer.",
+      "text": "Your attention may hold longer on one thing.",
       "windowStartDay": 7,
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Reading or working feels less scattered.",
-      "lookFor": "Time how long you can focus on one task.",
-      "helpIt": "Use a 25-minute focus timer.",
-      "whatItAdds": "Better focus helps at work."
+      "lookFor": "Time how long you can stay on one task before switching, in week 1 and in week 4.",
+      "helpIt": "Work in 25-minute blocks with the phone in another room.",
+      "whatItAdds": "A longer attention span helps at work and makes films and conversations easier to follow."
     },
     {
       "id": "soc-sleep",
       "dimension": "sleep_energy",
-      "text": "You may fall asleep sooner without late scrolling.",
+      "text": "You may fall asleep sooner without scrolling in bed. Studies have not shown this clearly yet.",
       "windowStartDay": 3,
       "windowEndDay": 21,
       "tag": "INF",
-      "howItFeels": "Bed feels calmer.",
-      "lookFor": "Note when you fall asleep.",
+      "howItFeels": "Bed feels calmer without the last scroll.",
+      "lookFor": "Note roughly when you fall asleep and compare week 1 with week 3.",
       "helpIt": "Charge your phone outside the bedroom.",
-      "whatItAdds": "Better sleep lifts everything."
+      "whatItAdds": "Better sleep makes the next day easier."
     },
     {
       "id": "soc-social",
       "dimension": "social",
-      "text": "You may talk to people more directly.",
+      "text": "In the same four-week Facebook experiment, people spent more time offline, including with friends and family.",
       "windowStartDay": 3,
       "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "More messages or calls with real people.",
-      "lookFor": "Count real conversations per day.",
-      "helpIt": "Message one person directly.",
-      "whatItAdds": "Close ties grow with attention."
+      "tag": "VER",
+      "source": {
+        "title": "Allcott et al. 2019, The welfare effects of social media (NBER Working Paper 25514)",
+        "url": "https://www.nber.org/papers/w25514"
+      },
+      "howItFeels": "More calls and meetings with real people, fewer likes.",
+      "lookFor": "Count your real conversations each day, in person or by phone.",
+      "helpIt": "Message one person directly to suggest a meeting.",
+      "whatItAdds": "Friends you actually meet are the ones who can help on a bad day."
     },
     {
       "id": "soc-self",
       "dimension": "self",
-      "text": "You may compare yourself less with other people's highlights.",
-      "windowStartDay": 18,
-      "windowEndDay": 42,
-      "tag": "INF",
-      "howItFeels": "Fewer moments of feeling behind.",
+      "text": "In a one-week Danish experiment with 1,095 people, quitting Facebook raised life satisfaction, more so for people who tended to envy others on Facebook.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "VER",
+      "source": {
+        "title": "Tromholt 2016, The Facebook experiment: quitting Facebook leads to higher levels of well-being (Cyberpsychol Behav Soc Netw; PubMed 27831756)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/27831756"
+      },
+      "howItFeels": "Fewer moments of feeling behind everyone else.",
       "lookFor": "Tally each 'I'm behind' thought on day 2 and on day 20.",
       "helpIt": "Unfollow accounts that make you feel worse.",
       "whatItAdds": "When you compare less, it gets easier to say yes to plans and to try things badly at first."
@@ -113,9 +125,9 @@
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Fewer breaks to check.",
-      "lookFor": "Count tasks done each day.",
-      "helpIt": "Block the apps in work hours.",
-      "whatItAdds": "Output builds confidence."
+      "lookFor": "Count the tasks you finish each day and compare week 1 with week 4.",
+      "helpIt": "Block the apps during work hours.",
+      "whatItAdds": "Getting through the to-do list by afternoon frees the evening for rest instead of catching up."
     },
     {
       "id": "soc-joy",
@@ -124,9 +136,9 @@
       "windowStartDay": 20,
       "windowEndDay": 60,
       "tag": "INF",
-      "howItFeels": "More curiosity about things around you.",
-      "lookFor": "Name one thing you enjoyed.",
-      "helpIt": "Try one activity offline.",
+      "howItFeels": "More curiosity about what is around you.",
+      "lookFor": "Name one thing you enjoyed this week that nobody saw online.",
+      "helpIt": "Try one offline activity this week.",
       "whatItAdds": "Pleasure that does not need an audience is easier to share."
     },
     {
@@ -136,10 +148,10 @@
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Less sitting with a phone.",
-      "lookFor": "Check step count.",
-      "helpIt": "Walk 20 minutes in your usual scroll time.",
-      "whatItAdds": "Movement helps mood."
+      "howItFeels": "Less sitting with a phone in your hand.",
+      "lookFor": "Check your step count each evening.",
+      "helpIt": "Walk for 20 minutes during your usual scrolling time.",
+      "whatItAdds": "Moving more helps mood and sleep."
     },
     {
       "id": "soc-money",
@@ -148,30 +160,68 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare last month's impulse spend in your bank app with this month's.",
-      "helpIt": "Move the daily amount to savings weekly.",
-      "whatItAdds": "Savings can fund something you chose.",
+      "howItFeels": "You will notice it in your bank app, not in your body.",
+      "lookFor": "Open your bank app and compare this month's impulse spending with last month's.",
+      "helpIt": "At the end of each week, move what you would have spent into savings.",
+      "whatItAdds": "Money not spent on what ads suggested can go to something you chose yourself.",
       "amountFormula": "dailySpend×day"
     },
     {
       "id": "soc-cue",
       "dimension": "self",
-      "text": "Checking habits often ease as the routine changes.",
+      "text": "Checking is a habit. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 45,
-      "tag": "INF",
+      "tag": "VER",
+      "source": {
+        "title": "Lally et al. 2010, How are habits formed: modelling habit formation in the real world (Eur J Soc Psychol)",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      },
       "howItFeels": "Reaching for the phone without a thought.",
-      "lookFor": "Count how often you reach for it.",
+      "lookFor": "For one hour, tally each time you reach for the phone. Repeat a week later.",
       "helpIt": "Move the icons off the first screen.",
-      "whatItAdds": "Fewer automatic checks means fewer broken conversations and tasks."
+      "whatItAdds": "Fewer automatic checks mean fewer half-finished tasks at work."
+    },
+    {
+      "id": "soc-lonely",
+      "dimension": "social",
+      "text": "In a trial with 143 US university students, limiting Facebook, Instagram and Snapchat to 10 minutes a day per app for three weeks reduced loneliness and depression compared with normal use.",
+      "windowStartDay": 7,
+      "windowEndDay": 21,
+      "tag": "VER",
+      "source": {
+        "title": "Hunt et al. 2018, No more FOMO: limiting social media decreases loneliness and depression (J Soc Clin Psychol 37(10):751)",
+        "url": "https://doi.org/10.1521/jscp.2018.37.10.751"
+      },
+      "howItFeels": "Fewer evenings alone with a feed, more with a person.",
+      "lookFor": "Rate how lonely you felt from 1 to 5 each Sunday and compare week 1 with week 3.",
+      "helpIt": "Call one friend this week instead of watching their stories.",
+      "whatItAdds": "Feeling less alone makes it easier to rest and to focus at work."
     }
   ],
   "notes": [
     {
+      "id": "soc-note-null",
+      "text": "Not every study finds a benefit. A small trial that limited social media to 30 minutes a day for two weeks found no improvement in sleep, self-esteem or well-being.",
+      "tag": "VER",
+      "source": {
+        "title": "Maerevoet et al. 2025, Causal effects of social media use on self-esteem, mindfulness, sleep and emotional well-being (Front Public Health; PubMed 40520283)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/40520283"
+      }
+    },
+    {
       "id": "soc-note-med",
       "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
       "tag": "INF"
+    },
+    {
+      "id": "soc-note-nocontrol",
+      "text": "In a seven-day study of 61 people with no control group, mental well-being and social connectedness rose, and fear of missing out fell, after a week off social media. The study had no comparison group, so it cannot show that the break caused the change.",
+      "tag": "VER",
+      "source": {
+        "title": "Brown & Kuss 2020, Fear of missing out, mental wellbeing, and social connectedness: a seven-day social media abstinence trial (Int J Environ Res Public Health; PMC7345987)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7345987"
+      }
     }
   ],
   "support": []

@@ -13,70 +13,82 @@
     {
       "id": "can-early",
       "dimension": "brain",
-      "text": "One study reported that part of the difference in brain CB1 receptors closed within days of stopping.",
+      "text": "In a brain-scan study of 11 cannabis-dependent men, their lower level of brain CB1 receptors was no longer different from non-users after just two days without cannabis.",
       "windowStartDay": 2,
       "windowEndDay": 7,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "CB1 receptor availability after cannabis abstinence (PMC4742341)",
+        "title": "D'Souza et al. 2016, Rapid changes in CB1 receptor availability in cannabis dependent males after abstinence from cannabis (Biol Psychiatry Cogn Neurosci Neuroimaging; PMC4742341)",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4742341"
       },
-      "howItFeels": "Early days can feel edgy and flat.",
-      "lookFor": "Rate how clear your head feels, 1–5, on day 1 and day 4.",
-      "helpIt": "Keep a simple routine: meals, water, a walk.",
-      "whatItAdds": "A routine of meals and walks carries over into steadier days."
+      "howItFeels": "The first days can feel edgy and flat.",
+      "lookFor": "Rate how clear your head feels from 1 to 5 on day 1 and on day 4.",
+      "helpIt": "Take a walk at the same time each day.",
+      "whatItAdds": "A plain routine of meals and walks carries over into steadier days."
     },
     {
       "id": "can-cb1",
       "dimension": "brain",
-      "text": "One study reported that in daily users CB1 receptors returned to normal after about four weeks of abstinence.",
-      "windowStartDay": 14,
-      "windowEndDay": 28,
-      "tag": "UNV",
+      "text": "In chronic daily cannabis smokers kept on a secure research unit, CB1 receptor levels in the brain were back to normal after about four weeks without cannabis.",
+      "windowStartDay": 21,
+      "windowEndDay": 35,
+      "tag": "VER",
       "source": {
-        "title": "CB1 receptor in daily cannabis smokers (PubMed 21747398)",
+        "title": "Hirvonen et al. 2012, Reversible and regionally selective downregulation of brain cannabinoid CB1 receptors in chronic daily cannabis smokers (Mol Psychiatry; PubMed 21747398)",
         "url": "https://pubmed.ncbi.nlm.nih.gov/21747398"
       },
       "howItFeels": "Things slowly feel less muted.",
-      "lookFor": "Compare focus on day 28 with day 3.",
-      "helpIt": "Add one focus task per day.",
-      "whatItAdds": "Clearer thinking helps at work."
+      "lookFor": "Compare how easily you focus on day 28 with day 3, on the same kind of task.",
+      "helpIt": "Give yourself one focus task each day.",
+      "whatItAdds": "Clearer thinking helps at work and in conversations."
     },
     {
       "id": "can-sleep",
       "dimension": "sleep_energy",
-      "text": "Sleep may be disrupted at first, then settle.",
-      "windowStartDay": 3,
-      "windowEndDay": 28,
-      "tag": "INF",
-      "howItFeels": "Restless nights, vivid dreams.",
-      "lookFor": "Rate your sleep each morning.",
-      "helpIt": "Fixed bedtime, screens off an hour before.",
-      "whatItAdds": "Better sleep makes the next day easier."
+      "text": "Poor sleep and strange dreams are common after stopping. A clinical review says withdrawal symptoms peak on days 2 to 6, and some last three weeks or more in heavy users.",
+      "windowStartDay": 1,
+      "windowEndDay": 21,
+      "tag": "VER",
+      "source": {
+        "title": "Connor et al. 2022, Clinical management of cannabis withdrawal (Addiction; PMC9110555)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9110555"
+      },
+      "howItFeels": "Restless nights and vivid dreams.",
+      "lookFor": "Rate your sleep from 1 to 5 each morning and compare week 1 with week 3.",
+      "helpIt": "Keep a fixed bedtime and put screens away an hour before.",
+      "whatItAdds": "As sleep settles, the next day gets easier."
     },
     {
       "id": "can-mood",
       "dimension": "mood",
-      "text": "Irritability and low mood may ease after the first couple of weeks.",
-      "windowStartDay": 7,
-      "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Short-tempered early on.",
-      "lookFor": "Watch the 7-day mood average.",
-      "helpIt": "Go outside when mood dips.",
-      "whatItAdds": "Even mood helps your relationships."
+      "text": "Irritability and anxiety in the first days are withdrawal, and they pass. In a study of 18 heavy users, most symptoms peaked on days 2 to 6 and lasted 4 to 14 days.",
+      "windowStartDay": 2,
+      "windowEndDay": 14,
+      "tag": "VER",
+      "source": {
+        "title": "Budney et al. 2003, The time course and significance of cannabis withdrawal (J Abnorm Psychol; PubMed 12943018)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/12943018"
+      },
+      "howItFeels": "Short-tempered and on edge early on.",
+      "lookFor": "Rate your irritability from 0 to 10 each evening and watch it fall after the first week.",
+      "helpIt": "When you feel on edge, go outside for ten minutes.",
+      "whatItAdds": "Knowing the edginess has an end date makes it easier on the people around you."
     },
     {
       "id": "can-memory",
       "dimension": "brain",
-      "text": "Memory and focus may feel sharper.",
-      "windowStartDay": 14,
-      "windowEndDay": 60,
-      "tag": "INF",
-      "howItFeels": "Remembering what you read or heard.",
-      "lookFor": "Test: recall three things from yesterday.",
-      "helpIt": "Write down tasks and tick them off.",
-      "whatItAdds": "Better recall helps at work."
+      "text": "In a trial with 88 young people (16 to 25) who used cannabis regularly, four weeks off improved verbal learning, mostly in the first week. Attention improved just as much in those who kept using, so the gain was in memory, not attention.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "VER",
+      "source": {
+        "title": "Schuster et al. 2018, One month of cannabis abstinence in adolescents and young adults is associated with improved memory (J Clin Psychiatry; PMC6587572)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6587572"
+      },
+      "howItFeels": "Remembering what you read or heard comes a little easier.",
+      "lookFor": "Each evening, write down three things from the day before without looking anything up.",
+      "helpIt": "Write tasks down and tick them off.",
+      "whatItAdds": "Better recall helps at work and keeps promises to people from slipping."
     },
     {
       "id": "can-money",
@@ -85,52 +97,52 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare last month's cannabis spend in your bank app with this month's.",
-      "helpIt": "Move the daily amount to savings weekly.",
-      "whatItAdds": "Savings can fund something you wanted.",
+      "howItFeels": "You will notice it in your bank app, not in your body.",
+      "lookFor": "Open your bank app and compare this month's cannabis spending with last month's.",
+      "helpIt": "At the end of each week, move what you would have spent into savings.",
+      "whatItAdds": "Saved money can pay for something you have wanted for a while.",
       "amountFormula": "dailySpend×day"
     },
     {
       "id": "can-time",
       "dimension": "time",
-      "text": "You may get evenings back.",
+      "text": "Your evenings can come back to you.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings can feel longer.",
-      "lookFor": "Write down what you did with one evening.",
-      "helpIt": "Plan one thing for your usual hour.",
-      "whatItAdds": "Time back is where new habits can grow."
+      "howItFeels": "Evenings can feel long at first.",
+      "lookFor": "Once a week, write down what you did with one evening.",
+      "helpIt": "Plan one thing for the hour you would usually smoke.",
+      "whatItAdds": "Freed evenings give new habits room to grow."
     },
     {
       "id": "can-work",
       "dimension": "work",
-      "text": "You may get more done on weekday mornings.",
+      "text": "Weekday mornings may get more done.",
       "windowStartDay": 18,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Mornings feel less slow.",
-      "lookFor": "Count tasks finished before noon.",
-      "helpIt": "Start with the hardest task.",
-      "whatItAdds": "Reliable work can build trust."
+      "lookFor": "Count the tasks you finish before noon. Compare week 1 with week 4.",
+      "helpIt": "Start the day with your hardest task.",
+      "whatItAdds": "Being reliable at work builds trust."
     },
     {
       "id": "can-social",
       "dimension": "social",
-      "text": "You may be more present with people you care about.",
+      "text": "You may be more present with the people you care about.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Conversations can feel more direct.",
-      "lookFor": "Notice evenings with friends or family you remember well.",
-      "helpIt": "Suggest one plan that does not involve it.",
-      "whatItAdds": "Presence can strengthen relationships."
+      "lookFor": "Notice evenings with friends or family that you remember well the next day.",
+      "helpIt": "Suggest one plan with friends that does not involve smoking.",
+      "whatItAdds": "Clear-headed evenings with friends make it easier to ask for help when something goes wrong."
     },
     {
       "id": "can-self",
       "dimension": "self",
-      "text": "You have handled evenings without it, many times now.",
+      "text": "You have now got through many evenings without it.",
       "windowStartDay": 24,
       "windowEndDay": 60,
       "tag": "INF",
@@ -142,25 +154,29 @@
     {
       "id": "can-joy",
       "dimension": "joy",
-      "text": "Hobbies and ordinary things may feel more interesting.",
+      "text": "Hobbies and ordinary things may start to feel interesting again.",
       "windowStartDay": 20,
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "Small things become more enjoyable.",
       "lookFor": "Name one thing you enjoyed this week.",
-      "helpIt": "Try an old hobby for 20 minutes.",
+      "helpIt": "Spend 20 minutes on an old hobby.",
       "whatItAdds": "An evening hobby fills the hour that used to belong to the habit."
     },
     {
       "id": "can-cue",
       "dimension": "self",
-      "text": "Cravings tied to times and places often ease as the routine changes.",
+      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days among those whose data fit the model. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 60,
-      "tag": "INF",
+      "tag": "VER",
+      "source": {
+        "title": "Lally et al. 2010, How are habits formed: modelling habit formation in the real world (Eur J Soc Psychol)",
+        "url": "https://doi.org/10.1002/ejsp.674"
+      },
       "howItFeels": "A pull at the usual hour.",
-      "lookFor": "Rate craving daily and watch the trend.",
-      "helpIt": "Change what you do at that hour.",
+      "lookFor": "Rate the craving each day and look at the line every Sunday.",
+      "helpIt": "Do the same new thing at that hour every day.",
       "whatItAdds": "A new evening routine can protect your sleep."
     }
   ],
