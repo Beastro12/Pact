@@ -99,7 +99,7 @@ test("P2-1. Phone: returns prefilled from the library, remove one, lock, timelin
   const inDim = rest.filter((b) => b.dimension === dim);
   await page.getByRole("button", { name: DIM_LABEL[dim]!, exact: true }).click();
   await expect(cards(page)).toHaveCount(inDim.length);
-  await expect(cards(page).first()).toContainText(inDim[0]!.text);
+  for (const b of inDim) await expect(cards(page).filter({ hasText: b.text })).toHaveCount(1);
   await page.getByRole("button", { name: "All", exact: true }).click();
   await expect(cards(page)).toHaveCount(rest.length);
 });
@@ -184,8 +184,8 @@ test("P2-5. Today shows 'Benefits due around now' for day 7", async ({ watched: 
   expect(due.length).toBeGreaterThan(0);
   const list = page.getByTestId("due-list");
   await expect(list.getByTestId("due-item")).toHaveCount(due.length);
-  for (const b of due) await expect(list.getByText(b.text, { exact: true })).toBeVisible();
-  for (const b of notDue) await expect(list.getByText(b.text, { exact: true })).toHaveCount(0);
+  for (const b of due) await expect(list.getByTestId("due-item").filter({ hasText: b.text })).toHaveCount(1);
+  for (const b of notDue) await expect(list.getByTestId("due-item").filter({ hasText: b.text })).toHaveCount(0);
   // Each item shows its tag and links to its card on the timeline.
   const item = list.getByTestId("due-item").filter({ hasText: due[0]!.text });
   await expect(item.getByText(due[0]!.tag, { exact: true })).toBeVisible();
