@@ -34,6 +34,11 @@ Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deploy
 9. Confirm or change: contract sentence wording, and that name/start date/rule/returns/daily spend freeze at lock (D-013).
 Reply with anything that looked wrong; "all fine" is enough otherwise.
 
+## BLOCKED — needs owner (asked 1–2 Dec night; he was asleep)
+- **More research hosts** (environment "mise" network allowlist): www.harvardhealth.org (Harvard "dopamine fasting" 2020 source), paihdelinkki.fi, ehyt.fi, paihdeneuvonta.fi, www.paihdeneuvonta.fi, a-klinikka.fi, www.a-klinikka.fi (to verify a Finnish alcohol help line for the alcohol entry, e.g. Päihdeneuvonta 0800 900 45: UNV, not in the app), onlinelibrary.wiley.com (Lally 2010 full text; abstract read via Crossref).
+  - Not fixable by allowlist: Mayo News Network and CDC block automated readers at their own edge (Akamai). The Mayo claim is now VER from the primary study instead (Bedi 2011).
+  - Until approved: the Harvard row and the alcohol help line are BLOCKED. Nothing ships in their place.
+
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."
 - So: no one-off phone checks or confirmations mid-phase. Phone checks go only into the phase-gate checklist, batched, and never block the next phase from starting. Defaults in DECISIONS stand unless he objects.
