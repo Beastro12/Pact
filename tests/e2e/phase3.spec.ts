@@ -397,3 +397,47 @@ test("P3-7c. #/day/<today> is today's form: after midnight, Save writes nothing 
   await expect(page.getByRole("alert")).toContainText("The date changed while this screen was open");
   expect(await readLogs(page)).toEqual([]);
 });
+
+test("P3-8. a benefit that shows up after a short pact ends can still be noticed", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await openTimeline(page);
+
+  // Shorten the pact to 7 days and add a benefit whose window opens on day 10 (both by amendment).
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("length");
+  await page.getByLabel("New length in days").fill("7");
+  await page.getByLabel("Reason for this change").fill("A short pact");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByText("Day 1 of 7").first()).toBeVisible();
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("add");
+  await page.getByLabel("What you expect").fill("Late bloomer");
+  await page.getByLabel("Starts on day").fill("10");
+  await page.getByLabel("Ends on day").fill("14");
+  await page.getByLabel("How it feels").fill("Calm");
+  await page.getByLabel("What to look for").fill("Less tension");
+  await page.getByLabel("How to help it show up").fill("A walk");
+  await page.getByLabel("What it adds").fill("Patience");
+  await page.getByRole("button", { name: "Use this benefit" }).click();
+  await page.getByLabel("Reason for this change").fill("This one comes late");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  const card = page.locator("article").filter({ hasText: "Late bloomer" });
+  await expect(card).toBeVisible();
+
+  // Day 8: the pact is over but the window has not opened.
+  await page.clock.setFixedTime(dayDate(8));
+  await wakeUp(page);
+  await expect(page.getByText(/Day 8 .*pact length was 7/).first()).toBeVisible();
+  await expect(card.getByRole("checkbox", { name: "Noticed" })).toBeDisabled();
+  await expect(card).toContainText(/opens on day 10(?!\d)/i);
+
+  // Day 12: the pact ended on day 7, the window is open: ticking works and persists.
+  await page.clock.setFixedTime(dayDate(12));
+  await wakeUp(page);
+  await expect(page.getByText(/Day 12 .*pact length was 7/).first()).toBeVisible();
+  await card.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(card.getByRole("status")).toContainText("Saved");
+  await page.reload();
+  await expect(card.getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+});

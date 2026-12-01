@@ -63,7 +63,7 @@ export function buildLibrary(files: Record<string, unknown>): { library: Library
       continue;
     }
     const aliases = parsed.data.aliases.filter((alias) => {
-      const why = aliasProblem(alias);
+      const why = aliasProblem(normalizePhrase(alias)); // as the matcher will see it
       if (why) {
         rejected.push({ file, alias, why });
         errors.push(`${file}: alias "${alias}" skipped: ${why}`);

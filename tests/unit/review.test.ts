@@ -54,15 +54,6 @@ async function locked(over: { lengthDays?: number; mode?: "abstain" | "limit"; r
 }
 
 describe("1. the Today form and ticks do not overwrite each other", () => {
-  it("the old read-then-save lost a tick made in between (documents the race)", async () => {
-    const p = await locked();
-    await saveLog({ date: "2026-12-02", pacts: [{ pactId: p.id, craving: 1, slip: false }], benefitsNoticed: [] });
-    const stale = (await getLog("2026-12-02"))!;
-    await setNoticed("2026-12-02", p.id, "b1");
-    await saveLog({ ...stale, pacts: [{ pactId: p.id, craving: 5, slip: false }] });
-    expect(Object.keys(await noticedMap(p.id))).toEqual([]); // the tick is gone
-  });
-
   it("saveDayForm keeps ticks made before, and concurrently with, the save", async () => {
     const p = await locked();
     const fields = { pacts: [{ pactId: p.id, craving: 5, slip: false }], mood: 3 };
@@ -121,34 +112,43 @@ describe("2. duplicate benefit ids", () => {
   });
 });
 
-describe("3. setNoticed date rules", () => {
-  it("refuses a date before the pact starts", async () => {
+describe("3. setNoticed date rules (N1: benefits can show up after the pact ends)", () => {
+  it("refuses a date before the benefit's window opens, including before the pact starts", async () => {
     const p = await locked();
-    await expect(setNoticed("2026-11-30", p.id, "b1")).rejects.toThrow(/before/i);
+    await expect(setNoticed("2026-11-30", p.id, "b1")).rejects.toThrow(/opens on day 1/i);
+    const late: Benefit = { ...B1, id: "late", windowStartDay: 10, windowEndDay: 14 };
+    await db.pacts.put({ ...p, returns: [B1, late] });
+    await expect(setNoticed("2026-12-09", p.id, "late")).rejects.toThrow(/opens on day 10/i); // day 9
+    await expect(setNoticed("2026-12-10", p.id, "late")).resolves.toBeUndefined(); // day 10
   });
-  it("refuses a date after the pact's last day (start + length - 1)", async () => {
+  it("allows a tick after the pact's last day, once the window has opened", async () => {
     const p = await locked({ lengthDays: 7 });
-    await expect(setNoticed("2026-12-08", p.id, "b1")).rejects.toThrow(/last day|after/i);
-    await expect(setNoticed("2026-12-07", p.id, "b1")).resolves.toBeUndefined();
+    const late: Benefit = { ...B1, id: "late", windowStartDay: 10, windowEndDay: 14 };
+    await db.pacts.put({ ...p, returns: [B1, late] });
+    await expect(setNoticed("2026-12-08", p.id, "b1")).resolves.toBeUndefined(); // day 8, pact length 7
+    await expect(setNoticed("2026-12-12", p.id, "late", "showed up late")).resolves.toBeUndefined(); // day 12
+    expect((await noticedMap(p.id)).late).toEqual({ date: "2026-12-12", note: "showed up late" });
   });
   it("refuses a future date", async () => {
     const p = await locked();
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
       vi.setSystemTime(new Date("2026-12-03T10:00:00Z"));
-      await expect(setNoticed("2026-12-04", p.id, "b1")).rejects.toThrow(/future|not happened/i);
+      await expect(setNoticed("2026-12-04", p.id, "b1")).rejects.toThrow(/not happened/i);
       await expect(setNoticed("2026-12-03", p.id, "b1")).resolves.toBeUndefined();
     } finally {
       vi.useRealTimers();
     }
   });
-  it("refuses a pact that is a draft or not active", async () => {
+  it("refuses a draft or stopped pact; a done pact counts as active", async () => {
     const d = await createDraft({ name: "X", mode: "abstain", ruleText: "", why: "w", lengthDays: 30, startDate: "2026-12-01" });
     await updateDraft(d.id, { returns: [B1] });
-    await expect(setNoticed("2026-12-02", d.id, "b1")).rejects.toThrow(/active/i);
+    await expect(setNoticed("2026-12-02", d.id, "b1")).rejects.toThrow(/active|done/i);
     const p = await locked();
     await db.pacts.put({ ...p, status: "stopped" });
-    await expect(setNoticed("2026-12-02", p.id, "b1")).rejects.toThrow(/active/i);
+    await expect(setNoticed("2026-12-02", p.id, "b1")).rejects.toThrow(/active|done/i);
+    await db.pacts.put({ ...p, status: "done" });
+    await expect(setNoticed("2026-12-02", p.id, "b1")).resolves.toBeUndefined();
   });
 });
 
@@ -167,6 +167,12 @@ describe("4. library validation of star aliases", () => {
     expect(out.library.entries.alcohol?.aliases).toEqual(["olut*", "beer"]);
     expect(out.rejected.map((r) => r.alias).sort()).toEqual(["*viini", "ab*", "olu*", "pun viin*"]);
     expect(out.errors.join(" ")).toContain("olu*");
+  });
+  it("judges the alias as the matcher will see it: olu-* is reported, not silently dropped", () => {
+    const out = buildLibrary({ "x/alcohol.json": entry(["olu-*", "olut-*", "beer"]) });
+    expect(out.rejected.map((r) => r.alias)).toEqual(["olu-*"]);
+    expect(out.errors.join(" ")).toContain("olu-*");
+    expect(out.library.entries.alcohol?.aliases).toEqual(["olut-*", "beer"]);
   });
   it("accepts a clean list with no rejections", () => {
     const out = buildLibrary({ "x/alcohol.json": entry(["olut*", "beer"]) });

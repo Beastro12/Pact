@@ -328,19 +328,19 @@ async function readLogStrict(date: string): Promise<DailyLog | undefined> {
 }
 
 /**
- * Ticks a benefit as noticed in the log of `date` (Helsinki day), with an optional note. Allowed once the benefit's
- * window has opened (day N on `date` is at least windowStartDay). Already noticed: only the note is updated, where it is stored.
+ * Ticks a benefit as noticed in the log of `date` (Helsinki day), with an optional note. Allowed from the day the benefit's
+ * window opens, up to today, even after the pact's last day; refused for future days and for draft or stopped pacts (day N on `date` is at least windowStartDay). Already noticed: only the note is updated, where it is stored.
  */
 export async function setNoticed(date: string, pactId: string, benefitId: string, note?: string, now: Date = new Date()): Promise<void> {
   await db.transaction("rw", db.pacts, db.logs, async () => {
     const pact = await readPact(pactId);
-    if (pact.status !== "active") throw new Error("Only an active pact can have benefits noticed.");
+    // A "done" pact still counts: benefits often show up after a short pact ends, and noticing them then is the point.
+    if (pact.status !== "active" && pact.status !== "done") throw new Error("Only an active or finished pact can have benefits noticed.");
     if (date > helsinkiDate(now)) throw new Error("That day has not happened yet.");
-    if (date < pact.startDate) throw new Error("That day is before the pact starts.");
-    if (daysBetween(pact.startDate, date) + 1 > pact.lengthDays) throw new Error("That day is after the pact's last day.");
     const benefit = pact.returns.find((b) => b.id === benefitId);
     if (!benefit) throw new Error("That benefit is not part of this pact.");
     const day = daysBetween(pact.startDate, date) + 1;
+    // From the day the window opens, on any date up to today, including after the pact's last day.
     if (day < benefit.windowStartDay) throw new Error(`This opens on day ${benefit.windowStartDay}.`);
     const cleanNote = note?.trim() ? note.trim() : undefined;
     const entry = { pactId, benefitId, ...(cleanNote ? { note: cleanNote } : {}) };
