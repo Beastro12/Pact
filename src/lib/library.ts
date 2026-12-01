@@ -21,9 +21,30 @@ export interface Library {
 }
 
 /** Validates the raw JSON of every library file. `files` maps a path to its parsed JSON. */
-export function buildLibrary(files: Record<string, unknown>): { library: Library; errors: string[] } {
+/** A library alias ending in * needs a stem of at least this many letters (Phase 3). Fallback words are exempt. */
+export const MIN_STEM_LETTERS = 4;
+
+export interface RejectedAlias {
+  file: string;
+  alias: string;
+  why: string;
+}
+
+/** Why a library alias is not allowed, or undefined. Star rules: a stem of at least 4 letters, one word, star at the end only. */
+function aliasProblem(alias: string): string | undefined {
+  if (alias.startsWith("*")) return "an alias may not start with *";
+  if (alias.endsWith("*")) {
+    const stem = alias.slice(0, -1);
+    if (/\s/.test(stem)) return "a * alias must be one word (no space before the *)";
+    if ([...stem].length < MIN_STEM_LETTERS) return `a * alias needs a stem of at least ${MIN_STEM_LETTERS} letters`;
+  }
+  return undefined;
+}
+
+export function buildLibrary(files: Record<string, unknown>): { library: Library; errors: string[]; rejected: RejectedAlias[] } {
   const library: Library = { entries: {}, general: undefined };
   const errors: string[] = [];
+  const rejected: RejectedAlias[] = [];
   for (const [path, raw] of Object.entries(files)) {
     const file = path.split("/").pop() ?? path;
     if (file === "_general.json") {
@@ -41,15 +62,25 @@ export function buildLibrary(files: Record<string, unknown>): { library: Library
       errors.push(`${file}: the file name does not match its key "${parsed.data.key}"`);
       continue;
     }
-    library.entries[parsed.data.key] = parsed.data;
+    const aliases = parsed.data.aliases.filter((alias) => {
+      const why = aliasProblem(alias);
+      if (why) {
+        rejected.push({ file, alias, why });
+        errors.push(`${file}: alias "${alias}" skipped: ${why}`);
+      }
+      return why === undefined;
+    });
+    library.entries[parsed.data.key] = { ...parsed.data, aliases };
   }
-  return { library, errors };
+  return { library, errors, rejected };
 }
 
 // `@library` is an alias (vite.config.ts, vitest.config.ts) for src/content/library, or for the directory in
 // PACT_LIBRARY_DIR when a test build sets it. A glob over an empty or missing directory is simply empty.
 const loaded = buildLibrary(import.meta.glob("@library/*.json", { eager: true, import: "default" }));
 for (const e of loaded.errors) console.error("Library file skipped:", e);
+/** Aliases dropped at load because they break the star rules. A test requires this to be empty for the real files. */
+export const rejectedAliases: RejectedAlias[] = loaded.rejected;
 export const library: Library = loaded.library;
 
 // ---- matching -----------------------------------------------------------------------------------
@@ -114,7 +145,6 @@ function usable(p: string): boolean {
 }
 
 /** A library alias ending in * needs a stem of at least 4 letters, with no spaces (Phase 3). Fallback words are exempt. */
-export const MIN_STEM_LETTERS = 4;
 function stemOk(p: string): boolean {
   if (!p.endsWith("*")) return true;
   const stem = p.slice(0, -1);

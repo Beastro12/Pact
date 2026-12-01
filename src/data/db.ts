@@ -4,9 +4,9 @@
  */
 import Dexie, { type EntityTable } from "dexie";
 import { isAlcoholPact } from "../lib/library";
-import { MIN_REASON_LENGTH, planAmendment, AMENDABLE, type AmendChange } from "../lib/amend";
-import { daysBetween } from "../lib/dates";
-import { DailyLog, Pact, SCHEMA_VERSION, migrate } from "../shared/types";
+import { MIN_REASON_LENGTH, planAmendment, AMENDABLE, assertUniqueIds, type AmendChange } from "../lib/amend";
+import { daysBetween, helsinkiDate } from "../lib/dates";
+import { DailyLog, Pact, SCHEMA_VERSION, migrate, type PactDayEntry } from "../shared/types";
 
 export interface MetaRow {
   key: string;
@@ -154,6 +154,7 @@ export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
     const base: Record<string, unknown> = { ...current };
     for (const k of drop) delete base[k];
     const next = Pact.parse({ ...base, ...clean });
+    assertUniqueIds(next.returns);
     await db.pacts.put(next);
     return next;
   });
@@ -205,6 +206,7 @@ export async function lockPact(id: string, opts: LockOptions = {}): Promise<Lock
   const pact = await db.transaction("rw", db.pacts, db.meta, async () => {
     const current = await readPact(id);
     if (current.status !== "draft") throw new LockedError("This pact is already locked.");
+    assertUniqueIds(current.returns);
     const now = new Date().toISOString();
     // Any ack already on the row is ignored: only this call's tick counts, and it is stamped with the lock time.
     const rest: Record<string, unknown> = { ...current };
@@ -329,9 +331,13 @@ async function readLogStrict(date: string): Promise<DailyLog | undefined> {
  * Ticks a benefit as noticed in the log of `date` (Helsinki day), with an optional note. Allowed once the benefit's
  * window has opened (day N on `date` is at least windowStartDay). Already noticed: only the note is updated, where it is stored.
  */
-export async function setNoticed(date: string, pactId: string, benefitId: string, note?: string): Promise<void> {
+export async function setNoticed(date: string, pactId: string, benefitId: string, note?: string, now: Date = new Date()): Promise<void> {
   await db.transaction("rw", db.pacts, db.logs, async () => {
     const pact = await readPact(pactId);
+    if (pact.status !== "active") throw new Error("Only an active pact can have benefits noticed.");
+    if (date > helsinkiDate(now)) throw new Error("That day has not happened yet.");
+    if (date < pact.startDate) throw new Error("That day is before the pact starts.");
+    if (daysBetween(pact.startDate, date) + 1 > pact.lengthDays) throw new Error("That day is after the pact's last day.");
     const benefit = pact.returns.find((b) => b.id === benefitId);
     if (!benefit) throw new Error("That benefit is not part of this pact.");
     const day = daysBetween(pact.startDate, date) + 1;
@@ -363,5 +369,38 @@ export async function clearNoticed(pactId: string, benefitId: string): Promise<v
       if (empty) await db.logs.delete(log.date);
       else await db.logs.put(DailyLog.parse({ ...log, benefitsNoticed: rest }));
     }
+  });
+}
+
+// ---- the daily form ------------------------------------------------------------------------------
+
+export interface DayFormFields {
+  pacts: PactDayEntry[];
+  mood?: number;
+  sleep?: number;
+  energy?: number;
+  journal?: string;
+}
+
+/**
+ * Saves the daily form for `date`. In ONE transaction it re-reads the stored log, keeps its benefitsNoticed and the
+ * entries of pacts not in `replacePactIds`, and writes the form fields. A tick made while the form was open, or at
+ * the same moment, therefore survives; so does anything the form did not show.
+ */
+export async function saveDayForm(date: string, fields: DayFormFields, replacePactIds: string[]): Promise<DailyLog> {
+  return db.transaction("rw", db.logs, async () => {
+    const stored = await readLogStrict(date);
+    const kept = (stored?.pacts ?? []).filter((e) => !replacePactIds.includes(e.pactId));
+    const log = DailyLog.parse({
+      date,
+      pacts: [...kept, ...fields.pacts],
+      ...(fields.mood !== undefined ? { mood: fields.mood } : {}),
+      ...(fields.sleep !== undefined ? { sleep: fields.sleep } : {}),
+      ...(fields.energy !== undefined ? { energy: fields.energy } : {}),
+      ...(fields.journal !== undefined ? { journal: fields.journal } : {}),
+      benefitsNoticed: stored?.benefitsNoticed ?? [],
+    });
+    await db.logs.put(log);
+    return log;
   });
 }

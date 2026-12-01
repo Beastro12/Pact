@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   LockedError,
   amendPact,
@@ -18,9 +18,14 @@ import {
 import type { Benefit, Pact } from "../../src/shared/types";
 
 beforeEach(async () => {
+  // The real clock is before the dates these tests use; setNoticed refuses future days.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
   await db.open();
   await Promise.all([db.pacts.clear(), db.logs.clear(), db.meta.clear()]);
 });
+
+afterEach(() => vi.useRealTimers());
 
 const B1: Benefit = {
   id: "pho-cue",

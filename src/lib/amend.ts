@@ -32,6 +32,15 @@ function editedFields(a: Benefit, b: Benefit): string {
   return parts.join(", ");
 }
 
+/** A pact's returns need unique ids: ticks and amendments find a benefit by id. */
+export function assertUniqueIds(returns: Benefit[]): void {
+  const seen = new Set<string>();
+  for (const b of returns) {
+    if (seen.has(b.id)) throw new Error(`Two benefits have the same id "${b.id}" (duplicate). Each benefit needs its own id.`);
+    seen.add(b.id);
+  }
+}
+
 /** The diff line for a change of the returns list, null when nothing differs. Throws when more than one benefit differs. */
 function returnsDiff(before: Benefit[], after: Benefit[]): string | null {
   const oldById = new Map(before.map((b) => [b.id, b]));
@@ -66,6 +75,7 @@ export function planAmendment(current: Pact, change: AmendChange, now: Date): { 
     lines.push(`ruleText: ${show(current.ruleText)} → ${show(change.ruleText.trim())}`);
   }
   if (change.returns !== undefined) {
+    assertUniqueIds(change.returns);
     const line = returnsDiff(current.returns, change.returns);
     if (line) {
       next.returns = change.returns;
