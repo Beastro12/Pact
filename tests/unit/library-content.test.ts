@@ -5,6 +5,7 @@ import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/typ
 
 const DIR = join(__dirname, "../../src/content/library");
 const load = (f: string): unknown => JSON.parse(readFileSync(join(DIR, f), "utf8"));
+const SOURCES = readFileSync(join(__dirname, "../../docs/sources.md"), "utf8");
 
 const entries = LIBRARY_KEYS.map((k) => ({ key: k, entry: LibraryEntry.parse(load(`${k}.json`)) }));
 
@@ -98,12 +99,33 @@ describe("benefit library", () => {
     });
   }
 
-  it("nicotine has a Stumppi support line; hours are not VER", () => {
+  it("nicotine links the Stumppi quit line at Hengitysliitto; VER hours are quoted in sources.md", () => {
+    // Safety rule 4. stumppi.fi 301-redirects to this Hengitysliitto page (VER, 1 Dec 2026).
     const nic = entries.find((e) => e.key === "nicotine")!.entry;
-    const s = nic.support.find((l) => l.url === "https://stumppi.fi");
+    const s = nic.support.find((l) => l.url === "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/");
     expect(s).toBeDefined();
     expect(s!.phone).toBe("0800 148 484");
-    expect(s!.hoursTag).not.toBe("VER");
+    if (s!.hoursTag === "VER") {
+      // The hours must be quoted from the page, in Finnish, in docs/sources.md.
+      expect(SOURCES).toContain("Stumppi-neuvontapuhelin 0800 148 484 maanantaisin ja tiistaisin kello 10–18 torstaisin kello 13–16");
+      expect(s!.hours).toMatch(/Mon and Tue 10–18, Thu 13–16/);
+    }
+  });
+
+  it("every VER benefit and note has a source URL that appears in docs/sources.md with a quote block", () => {
+    // sources.md is split into "### " sections; the URL's section must hold at least one "> " quote line.
+    const sections = SOURCES.split(/\n(?=### )/);
+    const items: { id: string; url: string }[] = [];
+    for (const { entry } of entries) {
+      for (const x of [...entry.benefits, ...entry.notes]) if (x.tag === "VER") items.push({ id: x.id, url: x.source!.url });
+    }
+    for (const n of LibraryGeneral.parse(load("_general.json")).notes) if (n.tag === "VER") items.push({ id: n.id, url: n.source!.url });
+    expect(items.length).toBeGreaterThan(0);
+    for (const { id, url } of items) {
+      const sec = sections.find((s) => s.startsWith("### ") && s.split("\n").some((l) => l.trim() === `URL: ${url}`));
+      expect(sec, `${id}: no "### " section in docs/sources.md with the line "URL: ${url}"`).toBeDefined();
+      expect(/^> \S/m.test(sec!), `${id}: the section for ${url} has no "> " quote line`).toBe(true);
+    }
   });
 
   it("alcohol text never calls stopping safe", () => {

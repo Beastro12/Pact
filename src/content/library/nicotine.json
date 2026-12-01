@@ -18,70 +18,82 @@
     {
       "id": "nic-peak",
       "dimension": "mood",
-      "text": "Many people find week 1 the hardest. One study reported that nicotine receptor levels in smokers peak around now, then settle.",
+      "text": "Many people find week one the hardest. In a brain-scan study of 19 smokers, nicotine receptor levels one week after quitting were higher than in non-smokers.",
       "windowStartDay": 1,
       "windowEndDay": 7,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "Nicotinic receptor levels after smoking cessation (PMC2796827)",
+        "title": "Cosgrove et al. 2009, β2-nicotinic acetylcholine receptor availability during acute and prolonged abstinence from tobacco smoking (Arch Gen Psychiatry; PMC2796827)",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2796827"
       },
       "howItFeels": "Restless, short-tempered, thinking about it a lot.",
-      "lookFor": "Cravings often feel strongest around now. That is expected, not failure.",
-      "helpIt": "Plan the after-meal and after-work slots. Walk, sugar-free gum, or water in hand.",
-      "whatItAdds": "A plan for craving slots also helps you handle tense moments at work without stepping out."
+      "lookFor": "Cravings are often strongest around now. That is expected, not failure. Rate each day's craving from 0 to 10.",
+      "helpIt": "Plan the after-meal and after-work moments: a walk, sugar-free gum or a glass of water in hand.",
+      "whatItAdds": "A plan for craving moments also helps you handle tense moments at work without stepping out."
     },
     {
       "id": "nic-normal",
       "dimension": "brain",
-      "text": "One study reported receptor levels returning toward normal by about three to four weeks.",
+      "text": "In a brain-scan study of 16 smokers, nicotine receptor levels were back to non-smoker levels about 21 days after quitting.",
       "windowStartDay": 14,
       "windowEndDay": 28,
-      "tag": "UNV",
+      "tag": "VER",
       "source": {
-        "title": "Nicotinic receptor imaging in smokers (J Nucl Med 2007;48(11):1829)",
+        "title": "Mamede et al. 2007, Temporal change in human nicotinic acetylcholine receptor after smoking cessation: 5IA SPECT study (J Nucl Med 48(11):1829)",
         "url": "https://jnm.snmjournals.org/content/48/11/1829.short"
       },
       "howItFeels": "Cravings come less often and pass faster.",
-      "lookFor": "Count cravings per day. The number often trends down.",
-      "helpIt": "Keep the same coping action you used in week one.",
-      "whatItAdds": "A calmer head makes it easier to focus."
+      "lookFor": "Count your cravings each day and compare week 1 with week 3.",
+      "helpIt": "Keep the coping action that worked for you in week one.",
+      "whatItAdds": "Fewer interruptions from cravings make it easier to stay with one task or one conversation."
     },
     {
       "id": "nic-cue",
       "dimension": "self",
-      "text": "Cravings tied to places and situations have been reported to outlast the receptor change.",
-      "windowStartDay": 1,
+      "text": "Cravings set off by cues can last. In a study of 86 smokers paid to stay off cigarettes, craving in response to smoking cues did not fade over 35 days, and on some measures it grew.",
+      "windowStartDay": 7,
       "windowEndDay": 90,
-      "tag": "UNV",
-      "howItFeels": "A sudden pull in a familiar spot: the balcony, the car, the coffee.",
-      "lookFor": "Note where each craving happens. Patterns show up fast.",
-      "helpIt": "Change one cue: new coffee spot, new break routine.",
-      "whatItAdds": "Knowing your cues means fewer surprises at work breaks and social events."
+      "tag": "VER",
+      "source": {
+        "title": "Bedi et al. 2011, Incubation of cue-induced cigarette craving during abstinence in human smokers (Biol Psychiatry; PubMed 20817135)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20817135"
+      },
+      "howItFeels": "A sudden pull in a familiar spot: the balcony, the car, the first coffee.",
+      "lookFor": "Write down where and when each craving hits. Patterns show up within a week.",
+      "helpIt": "Change one cue: a new coffee spot or a new break routine.",
+      "whatItAdds": "Knowing your cues means fewer surprises at work breaks and at parties."
     },
     {
       "id": "nic-sleep",
       "dimension": "sleep_energy",
-      "text": "Sleep may be rough first, then settle.",
-      "windowStartDay": 3,
-      "windowEndDay": 21,
-      "tag": "INF",
-      "howItFeels": "Restless nights early on.",
-      "lookFor": "Rate your sleep each morning.",
-      "helpIt": "No caffeine late in the day.",
-      "whatItAdds": "Better sleep lifts your mood and energy."
+      "text": "Poor sleep is a normal part of quitting. A review found that sleeplessness after stopping tobacco peaks in the first week and lasts two to four weeks.",
+      "windowStartDay": 1,
+      "windowEndDay": 28,
+      "tag": "VER",
+      "source": {
+        "title": "Hughes 2007, Effects of abstinence from tobacco: valid symptoms and time course (Nicotine Tob Res; PubMed 17365764)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17365764"
+      },
+      "howItFeels": "Restless nights and lighter sleep early on.",
+      "lookFor": "Rate your sleep from 1 to 5 each morning and compare week 1 with week 4.",
+      "helpIt": "Have your last coffee before lunch while your sleep settles.",
+      "whatItAdds": "As sleep settles, mood and energy usually follow."
     },
     {
       "id": "nic-breath",
       "dimension": "body",
-      "text": "Breathing, smell and taste may feel better over the first weeks.",
-      "windowStartDay": 7,
-      "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Small things: food tastes stronger, stairs feel easier.",
-      "lookFor": "Take the same stairs on day 1 and day 30.",
-      "helpIt": "Walk a little every day.",
-      "whatItAdds": "Easier breathing makes exercise more likely."
+      "text": "If you smoked: the WHO says circulation and lung function improve 2 to 12 weeks after quitting, and coughing and shortness of breath ease within 1 to 9 months.",
+      "windowStartDay": 14,
+      "windowEndDay": 84,
+      "tag": "VER",
+      "source": {
+        "title": "World Health Organization, Tobacco: health benefits of smoking cessation (Q&A, 2020)",
+        "url": "https://www.who.int/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation"
+      },
+      "howItFeels": "Small things: stairs feel easier, less coughing in the morning.",
+      "lookFor": "Climb the same stairs on day 1 and day 30 and note how out of breath you are at the top.",
+      "helpIt": "Take a short walk every day.",
+      "whatItAdds": "Easier breathing makes exercise more inviting."
     },
     {
       "id": "nic-money",
@@ -90,58 +102,66 @@
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare last month's nicotine spend in your bank app with this month's.",
-      "helpIt": "Move the daily amount to savings each week.",
-      "whatItAdds": "Savings can fund something you have been putting off.",
+      "howItFeels": "You will notice it in your bank app, not in your body.",
+      "lookFor": "Open your bank app and compare this month's nicotine spending with last month's.",
+      "helpIt": "At the end of each week, move what you would have spent into savings.",
+      "whatItAdds": "Saved money can pay for something you have been putting off.",
       "amountFormula": "dailySpend×day"
     },
     {
       "id": "nic-time",
       "dimension": "time",
-      "text": "You may get your break time back for other things.",
+      "text": "The minutes that went to nicotine breaks can become your own again.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Breaks feel different without the ritual.",
-      "lookFor": "Count how many breaks you used to take in a day.",
-      "helpIt": "Replace one break with a short walk.",
-      "whatItAdds": "Time back can become movement or rest."
+      "howItFeels": "Breaks feel odd without the ritual.",
+      "lookFor": "Count how many nicotine breaks you used to take in a day, and what you did with them this week.",
+      "helpIt": "Swap one break for a five-minute walk.",
+      "whatItAdds": "Small pockets of time add up to movement or rest."
     },
     {
       "id": "nic-mood",
       "dimension": "mood",
-      "text": "Irritability may ease after the first weeks.",
-      "windowStartDay": 10,
-      "windowEndDay": 30,
-      "tag": "INF",
-      "howItFeels": "Less snappy, more even.",
-      "lookFor": "Watch your mood score over 7 days.",
-      "helpIt": "When tense, slow your breathing for one minute.",
-      "whatItAdds": "An even mood is easier on the people around you."
+      "text": "In a review of 26 studies, anxiety, depression and stress fell more in people who quit smoking than in people who kept smoking, measured seven weeks to nine years after the start.",
+      "windowStartDay": 42,
+      "windowEndDay": 365,
+      "tag": "VER",
+      "source": {
+        "title": "Taylor et al. 2014, Change in mental health after smoking cessation: systematic review and meta-analysis (BMJ; PMC3923980)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3923980"
+      },
+      "howItFeels": "The early weeks can be irritable. Later you may feel calmer than when you smoked.",
+      "lookFor": "Compare your 7-day mood average in week 1 with week 7.",
+      "helpIt": "When you feel tense, breathe out slowly for one minute.",
+      "whatItAdds": "A calmer mood is easier on the people around you."
     },
     {
       "id": "nic-social",
       "dimension": "social",
-      "text": "You may be able to stay at the table without needing to step out.",
+      "text": "You can stay at the table instead of stepping out.",
       "windowStartDay": 7,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Odd at first when others step out.",
-      "lookFor": "Notice conversations you stayed for.",
+      "howItFeels": "Odd at first when others step out for a smoke.",
+      "lookFor": "Notice the conversations you stayed for this week.",
       "helpIt": "Tell one friend what you are doing.",
-      "whatItAdds": "Staying present helps friendships."
+      "whatItAdds": "Staying in the conversation helps friendships."
     },
     {
       "id": "nic-work",
       "dimension": "work",
-      "text": "Your focus may hold longer without breaks driven by cravings.",
-      "windowStartDay": 18,
-      "windowEndDay": 45,
-      "tag": "INF",
-      "howItFeels": "Work blocks run longer.",
-      "lookFor": "Time how long you can work without getting up.",
-      "helpIt": "Use a timer for 45-minute blocks.",
+      "text": "Trouble concentrating after quitting is common and passes. A review found it peaks in the first week and lasts two to four weeks.",
+      "windowStartDay": 14,
+      "windowEndDay": 35,
+      "tag": "VER",
+      "source": {
+        "title": "Hughes 2007, Effects of abstinence from tobacco: valid symptoms and time course (Nicotine Tob Res; PubMed 17365764)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/17365764"
+      },
+      "howItFeels": "Early on, your mind wanders. Later, work blocks run longer.",
+      "lookFor": "Time how long you can work before getting up, in week 1 and in week 4.",
+      "helpIt": "Work in 45-minute blocks with a timer.",
       "whatItAdds": "Longer focus can mean fewer late hours."
     },
     {
@@ -151,25 +171,38 @@
       "windowStartDay": 25,
       "windowEndDay": 60,
       "tag": "INF",
-      "howItFeels": "Proud some moments, doubtful others.",
-      "lookFor": "List one hard moment you got through without it.",
+      "howItFeels": "Proud in some moments, doubtful in others.",
+      "lookFor": "Write down one hard moment you got through without it.",
       "helpIt": "Tell one person about that moment.",
-      "whatItAdds": "Knowing you handled stress this way helps at work when pressure rises."
+      "whatItAdds": "Knowing you can handle stress this way helps when pressure rises at work."
     },
     {
       "id": "nic-joy",
       "dimension": "joy",
-      "text": "Taste and smell may bring more pleasure from food and everyday things.",
-      "windowStartDay": 20,
-      "windowEndDay": 60,
-      "tag": "INF",
-      "howItFeels": "Meals may taste better.",
+      "text": "Food may taste of more. In a study of 24 smokers who quit, taste began to recover within two weeks and was back to non-smoker levels in parts of the tongue by about nine weeks.",
+      "windowStartDay": 14,
+      "windowEndDay": 63,
+      "tag": "VER",
+      "source": {
+        "title": "Chéruel et al. 2017, Effect of cigarette smoke on gustatory sensitivity and recovery after smoking cessation (Tob Induc Dis; PMC5329949)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5329949"
+      },
+      "howItFeels": "Meals may taste stronger, sometimes surprisingly so.",
       "lookFor": "Name one thing you enjoyed eating this week.",
-      "helpIt": "Cook one thing you like.",
+      "helpIt": "Cook or order one dish you love and eat it slowly.",
       "whatItAdds": "Shared meals become more enjoyable."
     }
   ],
   "notes": [
+    {
+      "id": "nic-note-timing",
+      "text": "Studies differ on timing. In a second brain-scan study of 19 smokers, receptor levels were raised at one week and matched non-smokers somewhere between four and twelve weeks.",
+      "tag": "VER",
+      "source": {
+        "title": "Cosgrove et al. 2009, Arch Gen Psychiatry (PMC2796827)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2796827"
+      }
+    },
     {
       "id": "nic-note-dopa",
       "text": "Nicotine is a drug with receptor effects. Behaviours such as the routine and cues also matter.",
@@ -183,11 +216,11 @@
   ],
   "support": [
     {
-      "name": "Stumppi (stop-smoking support)",
-      "url": "https://stumppi.fi",
+      "name": "Stumppi quit line (Hengitysliitto), free",
+      "url": "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/",
       "phone": "0800 148 484",
-      "hours": "Not confirmed. Check stumppi.fi for current opening hours.",
-      "hoursTag": "UNV"
+      "hours": "Mon and Tue 10–18, Thu 13–16 (checked 1 Dec 2026)",
+      "hoursTag": "VER"
     }
   ]
 }
