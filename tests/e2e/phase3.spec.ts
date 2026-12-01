@@ -463,7 +463,65 @@ test("P3-9. a note typed right after ticking is not wiped when the stored tick a
   await expect(item.getByRole("status")).toContainText("Saved");
   await expect(item.getByLabel("Note (optional)")).toHaveValue("typed early");
   await item.getByRole("button", { name: "Save note" }).click();
+  await expect(item).not.toContainText("Note not saved yet");
   await expect(item.getByRole("status")).toContainText("Saved");
   await page.reload();
   await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed early");
+});
+
+test("P3-10a. a typed note is saved when you leave the screen, without tapping Save note", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("typed, never saved by button");
+  await openTimeline(page); // leaves Today at once
+  await expect(tlCard(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed, never saved by button");
+  // and back on Today
+  await nav(page, "Today");
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed, never saved by button");
+});
+
+test("P3-10b. the same on a backfill day", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await page.clock.setFixedTime(at("2026-12-02"));
+  await wakeUp(page);
+  await expect(page.getByText("Day 2 of 30").first()).toBeVisible();
+  await page.evaluate(() => {
+    window.location.hash = "#/day/2026-12-01";
+  });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Editing Tue 1 Dec");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("yesterday's note");
+  await page.getByRole("button", { name: "Back to History" }).first().click();
+  await expect(page.getByRole("heading", { name: "History", level: 1 })).toBeVisible();
+  await expect(page.getByTestId("history-day").filter({ hasText: "Tue 1 Dec" })).toContainText("yesterday's note");
+});
+
+test("P3-10c. typing and reloading at once keeps the note (pagehide saves it)", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("typed then reloaded");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed then reloaded");
+});
+
+test("P3-10d. a note is saved by itself after a short pause, and the hint clears", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("idle save");
+  await expect(item).toContainText("Note not saved yet");
+  await expect(item).not.toContainText("Note not saved yet"); // autosaved after the pause, with no button tap
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("idle save");
 });

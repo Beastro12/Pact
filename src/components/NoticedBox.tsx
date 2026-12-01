@@ -16,6 +16,28 @@ interface Props {
   onChanged: () => void | Promise<void>;
 }
 
+/** Idle time after the last keystroke before a typed note is saved by itself. */
+const NOTE_IDLE_MS = 800;
+
+// A hard reload can cut an IndexedDB write short, so every keystroke is also kept synchronously in localStorage
+// (a per-viewer convenience: an unsent draft). It is applied on the next load and removed once the note is stored.
+const draftKey = (pactId: string, benefitId: string, date: string) => `pact:note-draft:${pactId}:${benefitId}:${date}`;
+function readDraft(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeDraft(key: string, text: string | null): void {
+  try {
+    if (text === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, text);
+  } catch {
+    // storage blocked: the debounce, blur, unmount and page-hide saves still apply
+  }
+}
+
 /** "Noticed" checkbox plus an optional one-line note. Ticking is allowed once the benefit's window has opened. */
 export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "active", onChanged }: Props) {
   const [note, setNote] = useState(info?.note ?? "");
@@ -29,9 +51,11 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
   const editedRef = useRef(false);
   /** What the field shows right now, readable inside async work. */
   const noteRef = useRef(info?.note ?? "");
+  const key = draftKey(pactId, benefit.id, date);
   const markEdited = (on: boolean) => {
     editedRef.current = on;
     setEdited(on);
+    if (!on) writeDraft(key, null);
   };
 
   // What is stored wins when it changes from elsewhere (the other screen, a reload), unless the owner is mid-edit.
@@ -41,6 +65,23 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
       setNote(noteRef.current);
     }
   }, [info?.note, info === undefined]);
+
+  // A draft left by a reload or a closed app: put it back and let autosave store it.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current || info === undefined) return; // only a ticked, stored benefit has a note field
+    restored.current = true;
+    const draft = readDraft(key);
+    if (draft === null || draft === (info.note ?? "") || editedRef.current) {
+      if (draft !== null && draft === (info.note ?? "")) writeDraft(key, null);
+      return;
+    }
+    noteRef.current = draft;
+    setNote(draft);
+    markEdited(true);
+    writeDraft(key, draft);
+    timer.current = setTimeout(autosave, 0);
+  }, [info === undefined]);
 
   const pactOpen = pactStatus === "active" || pactStatus === "done";
   const opened = day >= benefit.windowStartDay;
@@ -61,6 +102,45 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
       setBusy(false);
     }
   };
+
+  // Autosave (the owner's words: a typed note must never be lost by leaving the screen). Values are read from
+  // refs, so work started from a timer, an unmount or a page event always uses the latest text.
+  const live = useRef({ pactId, benefitId: benefit.id, date, ticked: false });
+  live.current = { pactId, benefitId: benefit.id, date, ticked };
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  /** Saves the typed note if the box is ticked and the text is not stored yet. Shows "Saved". */
+  const autosave = () => {
+    clearTimeout(timer.current);
+    const l = live.current;
+    if (!editedRef.current || !l.ticked) return;
+    const text = noteRef.current;
+    void run(() => setNoticed(l.date, l.pactId, l.benefitId, text), text);
+  };
+
+  /** Same write with no screen state, for unmount and page-hide, when the component may be gone. */
+  const flush = () => {
+    clearTimeout(timer.current);
+    const l = live.current;
+    if (!editedRef.current || !l.ticked) return;
+    setNoticed(l.date, l.pactId, l.benefitId, noteRef.current).catch(() => {});
+  };
+
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushRef.current();
+    };
+    const onPageHide = () => flushRef.current();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+      flushRef.current(); // leaving the screen
+    };
+  }, []);
 
   const toggle = (on: boolean) => {
     setPending(on);
@@ -94,10 +174,14 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
               value={note}
               onInput={(ev) => {
                 noteRef.current = ev.currentTarget.value;
+                writeDraft(key, ev.currentTarget.value);
                 setNote(ev.currentTarget.value);
                 markEdited(true);
                 setStatus(null);
+                clearTimeout(timer.current);
+                timer.current = setTimeout(autosave, NOTE_IDLE_MS);
               }}
+              onBlur={autosave}
             />
             <button type="button" disabled={busy} onClick={() => void run(() => setNoticed(date, pactId, benefit.id, note), note)}>
               Save note
@@ -105,7 +189,7 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
           </div>
         </div>
       )}
-      {edited && <p class="hint">Note not saved yet. Tap Save note.</p>}
+      {edited && <p class="hint">Note not saved yet. It saves by itself, or tap Save note.</p>}
       {status && (
         <p role="status" class={status.kind === "ok" ? "status ok" : "error"}>
           {status.text}
