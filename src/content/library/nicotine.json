@@ -18,7 +18,7 @@
     {
       "id": "nic-peak",
       "dimension": "mood",
-      "text": "Many people find week one the hardest. In a brain-scan study of 19 smokers, nicotine receptor levels one week after quitting were higher than in non-smokers.",
+      "text": "In a brain-scan study of 19 smokers, nicotine receptor levels one week after quitting were higher than in non-smokers.",
       "windowStartDay": 1,
       "windowEndDay": 7,
       "tag": "VER",
@@ -26,9 +26,9 @@
         "title": "Cosgrove et al. 2009, β2-nicotinic acetylcholine receptor availability during acute and prolonged abstinence from tobacco smoking (Arch Gen Psychiatry; PMC2796827)",
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2796827"
       },
-      "howItFeels": "Restless, short-tempered, thinking about it a lot.",
-      "lookFor": "Cravings are often strongest around now. That is expected, not failure. Rate each day's craving from 0 to 10.",
-      "helpIt": "Plan the after-meal and after-work moments: a walk, sugar-free gum or a glass of water in hand.",
+      "howItFeels": "Restless, short-tempered, thinking about it a lot. That is expected, not failure.",
+      "lookFor": "Rate each day's craving from 0 to 10 and compare day 1 with day 7.",
+      "helpIt": "Keep sugar-free gum in your pocket for the after-meal moments.",
       "whatItAdds": "A plan for craving moments also helps you handle tense moments at work without stepping out."
     },
     {
@@ -42,7 +42,7 @@
         "title": "Mamede et al. 2007, Temporal change in human nicotinic acetylcholine receptor after smoking cessation: 5IA SPECT study (J Nucl Med 48(11):1829)",
         "url": "https://jnm.snmjournals.org/content/48/11/1829.short"
       },
-      "howItFeels": "Cravings come less often and pass faster.",
+      "howItFeels": "Background cravings come less often and pass faster.",
       "lookFor": "Count your cravings each day and compare week 1 with week 3.",
       "helpIt": "Keep the coping action that worked for you in week one.",
       "whatItAdds": "Fewer interruptions from cravings make it easier to stay with one task or one conversation."
