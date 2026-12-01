@@ -79,3 +79,14 @@
 - Phase 1: build lead running from docs/briefs/phase-1.md in a worktree.
 - Owed by owner: kept/lost after swipe-close and phone restart (spike, home-screen icon).
 - Next step: build lead report → reviewer → merge gate (remove worktree first) → deploy → owner Phase 1 checklist + confirm D-013 lock-in reading.
+
+## 1 Dec 2026 — Phase 1 build + review round 1
+- Build lead: 2a56b46 (gate green: unit 52, E2E 15), then 53670fd freezes name + startDate after lock (failing test first).
+- Reviewer on 2a56b46: approve-with-fixes. Must-fix: Today's date computed once → resumed app after midnight would overwrite yesterday's log (INF, no test caught it). Should-fix: runtime key whitelist + lock status/lockedAt/id; per-file URL allowlist + wss/protocol-relative scan; tested bytes ≠ uploaded bytes; /Pact/ prefix E2E for the spike denylist; watched fixture on all app E2E; draft resume E2E.
+- Process finding: merging to main deploys the app over the spike at /Pact/. Owner must finish the spike restart check before that merge, then delete the "Pact spike" icon and add Pact fresh.
+- Fixes sent to build lead.
+
+### RESUME POINT
+- Phase 1: build lead applying review round 1 in worktree agent-abc19232efe4ecbcc (branch worktree-agent-abc19232efe4ecbcc).
+- Waiting on owner: spike restart check BEFORE the Phase 1 merge to main.
+- Next step: fixes → reviewer re-check of 2a56b46..HEAD → remove worktree → merge gate → push main (deploys) → owner Phase 1 checklist + D-013 confirmation.
