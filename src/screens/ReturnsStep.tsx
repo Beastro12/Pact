@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { BenefitHead } from "../components/BenefitCard";
-import { DIMENSION_LABEL, parseCustomBenefit, type CustomBenefitForm } from "../lib/benefits";
+import { BenefitForm } from "../components/BenefitForm";
+import { DIMENSION_LABEL } from "../lib/benefits";
 import { MIN_COVERED_DIMENSIONS, dimensionCoverage, library, matchLibrary } from "../lib/library";
-import { CLAIM_TAGS, DIMENSIONS, type Benefit, type LibraryKey, type Pact } from "../shared/types";
+import { DIMENSIONS, type Benefit, type LibraryKey, type Pact } from "../shared/types";
 
 export interface ReturnsValue {
   returns: Benefit[];
@@ -20,21 +21,6 @@ interface Props {
   visited: boolean;
   onChange: (v: ReturnsValue) => void;
 }
-
-const EMPTY_FORM: CustomBenefitForm = {
-  dimension: "mood",
-  text: "",
-  start: "1",
-  end: "7",
-  tag: "P",
-  sourceTitle: "",
-  sourceUrl: "",
-  howItFeels: "",
-  lookFor: "",
-  helpIt: "",
-  whatItAdds: "",
-  money: false,
-};
 
 type Choice = LibraryKey | "none" | undefined;
 
@@ -67,9 +53,7 @@ export function ReturnsStep({ pact, name, visited, onChange }: Props) {
     return new Set(firstEntry.benefits.filter((b) => !kept.has(b.id)).map((b) => b.id));
   });
   const [spend, setSpend] = useState(pact.dailySpendEur !== undefined ? String(pact.dailySpendEur) : "");
-  const [form, setForm] = useState<CustomBenefitForm>(EMPTY_FORM);
   const [formOpen, setFormOpen] = useState(false);
-  const [formErrors, setFormErrors] = useState<string[]>([]);
 
   const candidates: Benefit[] = [...(entry?.benefits ?? []), ...custom];
   const selected = candidates.filter((b) => !excluded.has(b.id));
@@ -104,19 +88,6 @@ export function ReturnsStep({ pact, name, visited, onChange }: Props) {
     else next.add(id);
     setExcluded(next);
   };
-
-  const addOwn = () => {
-    const r = parseCustomBenefit(form);
-    if (!r.ok) {
-      setFormErrors(r.errors);
-      return;
-    }
-    setFormErrors([]);
-    setCustom([...custom, r.benefit]);
-    setForm(EMPTY_FORM);
-    setFormOpen(false);
-  };
-  const set = <K extends keyof CustomBenefitForm>(k: K, v: CustomBenefitForm[K]) => setForm({ ...form, [k]: v });
 
   const coverage = dimensionCoverage(selected);
 
@@ -183,100 +154,15 @@ export function ReturnsStep({ pact, name, visited, onChange }: Props) {
       )}
 
       {formOpen && (
-        <div class="card">
-          <h3>Add your own return</h3>
-          <div class="field">
-            <label class="field-label" for="rb-text">
-              What you expect
-            </label>
-            <input id="rb-text" type="text" maxLength={300} value={form.text} onInput={(e) => set("text", e.currentTarget.value)} />
-          </div>
-          <div class="field">
-            <label class="field-label" for="rb-dim">
-              Area of life
-            </label>
-            <select id="rb-dim" value={form.dimension} onChange={(e) => set("dimension", e.currentTarget.value as CustomBenefitForm["dimension"])}>
-              {DIMENSIONS.map((d) => (
-                <option key={d} value={d}>
-                  {DIMENSION_LABEL[d]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div class="two">
-            <div class="field">
-              <label class="field-label" for="rb-start">
-                Starts on day
-              </label>
-              <input id="rb-start" type="number" inputMode="numeric" min={1} max={365} value={form.start} onInput={(e) => set("start", e.currentTarget.value)} />
-            </div>
-            <div class="field">
-              <label class="field-label" for="rb-end">
-                Ends on day
-              </label>
-              <input id="rb-end" type="number" inputMode="numeric" min={1} max={365} value={form.end} onInput={(e) => set("end", e.currentTarget.value)} />
-            </div>
-          </div>
-          <div class="field">
-            <label class="field-label" for="rb-tag">
-              Claim tag
-            </label>
-            <select id="rb-tag" value={form.tag} onChange={(e) => set("tag", e.currentTarget.value as CustomBenefitForm["tag"])}>
-              {CLAIM_TAGS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-            <p class="hint">VER: checked against a source. INF: you concluded it. UNV: not confirmed. P: you said it.</p>
-          </div>
-          <div class="field">
-            <label class="field-label" for="rb-st">
-              Source title
-            </label>
-            <input id="rb-st" type="text" maxLength={300} value={form.sourceTitle} onInput={(e) => set("sourceTitle", e.currentTarget.value)} />
-          </div>
-          <div class="field">
-            <label class="field-label" for="rb-su">
-              Source link (https://)
-            </label>
-            <input id="rb-su" type="text" inputMode="url" autoCapitalize="none" value={form.sourceUrl} onInput={(e) => set("sourceUrl", e.currentTarget.value)} />
-          </div>
-          {(
-            [
-              ["howItFeels", "How it feels", "rb-f"],
-              ["lookFor", "What to look for", "rb-l"],
-              ["helpIt", "How to help it show up", "rb-h"],
-              ["whatItAdds", "What it adds", "rb-a"],
-            ] as const
-          ).map(([k, label, id]) => (
-            <div class="field" key={k}>
-              <label class="field-label" for={id}>
-                {label}
-              </label>
-              <textarea id={id} rows={2} maxLength={600} value={form[k]} onInput={(e) => set(k, e.currentTarget.value)} />
-            </div>
-          ))}
-          <label class="check">
-            <input type="checkbox" checked={form.money} onChange={(e) => set("money", e.currentTarget.checked)} />
-            <span>This is about money kept (daily spend times days)</span>
-          </label>
-          {formErrors.length > 0 && (
-            <div role="alert" class="error">
-              {formErrors.map((m) => (
-                <p key={m}>{m}</p>
-              ))}
-            </div>
-          )}
-          <div class="row">
-            <button type="button" onClick={() => setFormOpen(false)}>
-              Cancel
-            </button>
-            <button type="button" class="primary" onClick={addOwn}>
-              Add this return
-            </button>
-          </div>
-        </div>
+        <BenefitForm
+          title="Add your own return"
+          submitLabel="Add this return"
+          onCancel={() => setFormOpen(false)}
+          onSubmit={(b) => {
+            setCustom([...custom, b]);
+            setFormOpen(false);
+          }}
+        />
       )}
 
       {hasMoney && (

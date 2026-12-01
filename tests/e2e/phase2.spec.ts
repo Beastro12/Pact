@@ -258,7 +258,8 @@ test("P2-9. the timeline shows library notes and the not-medical-advice line; ti
   for (const n of phoneEntry().notes.slice(0, 1)) await expect(page.getByText(n.text, { exact: true })).toBeVisible();
   await expect(page.getByText("Day 1 of 30").first()).toBeVisible();
   await expect(page.getByTestId("today-marker")).toBeVisible();
-  await expect(cards(page).first().getByRole("checkbox")).toBeDisabled();
+  // Phase 3: ticking is real. Day 1 of the first card's window has opened, so the box is enabled.
+  await expect(cards(page).first().getByRole("checkbox", { name: "Noticed" })).toBeEnabled();
 });
 
 test("P2-10. money benefits show the owner's own daily spend times days, or ask for it", async ({ watched: page }) => {

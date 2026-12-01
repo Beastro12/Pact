@@ -18,6 +18,9 @@ export function Pacts() {
       <h1>Pacts</h1>
       <button type="button" class="primary" onClick={() => navigate("/new")}>
         New pact
+      </button>{" "}
+      <button type="button" onClick={() => navigate("/history")}>
+        History
       </button>
       {pacts === null && <p class="muted">Loading</p>}
       {pacts?.length === 0 && <p class="muted">No pacts yet.</p>}

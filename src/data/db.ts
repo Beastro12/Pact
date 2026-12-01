@@ -4,8 +4,9 @@
  */
 import Dexie, { type EntityTable } from "dexie";
 import { isAlcoholPact } from "../lib/library";
-import { daysBetween, helsinkiDate } from "../lib/dates";
-import { DailyLog, Pact, SCHEMA_VERSION, migrate, type Benefit } from "../shared/types";
+import { MIN_REASON_LENGTH, planAmendment, AMENDABLE, type AmendChange } from "../lib/amend";
+import { daysBetween } from "../lib/dates";
+import { DailyLog, Pact, SCHEMA_VERSION, migrate } from "../shared/types";
 
 export interface MetaRow {
   key: string;
@@ -271,55 +272,7 @@ export async function listLogs(): Promise<DailyLog[]> {
 
 // ---- amendments (D-015) -----------------------------------------------------------------------
 
-/** What an amendment may change. `returns` is the full new list; it may differ from the old one by exactly one benefit. */
-export interface AmendChange {
-  ruleText?: string;
-  returns?: Benefit[];
-  lengthDays?: number;
-  dailySpendEur?: number | null;
-}
-
-const AMENDABLE = new Set<string>(["ruleText", "returns", "lengthDays", "dailySpendEur"]);
-export const MIN_REASON_LENGTH = 3;
-
-const show = (v: unknown): string => (typeof v === "string" ? `"${v}"` : JSON.stringify(v));
-const euro = (v: number | undefined): string => (v === undefined ? "not set" : `€${v}`);
-
-/** Plain-text description of how two versions of one benefit differ, field by field. */
-function editedFields(a: Benefit, b: Benefit): string {
-  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  const parts: string[] = [];
-  for (const k of keys) {
-    const x = (a as Record<string, unknown>)[k];
-    const y = (b as Record<string, unknown>)[k];
-    if (!same(x, y)) parts.push(`${k} ${x === undefined ? "not set" : show(x)} → ${y === undefined ? "not set" : show(y)}`);
-  }
-  return parts.join(", ");
-}
-
-/** Returns the diff line for a change of the returns list, or throws when more than one benefit differs. */
-function returnsDiff(before: Benefit[], after: Benefit[]): string | null {
-  const oldById = new Map(before.map((b) => [b.id, b]));
-  const newById = new Map(after.map((b) => [b.id, b]));
-  const added = after.filter((b) => !oldById.has(b.id));
-  const removed = before.filter((b) => !newById.has(b.id));
-  const edited = after.filter((b) => {
-    const old = oldById.get(b.id);
-    return old !== undefined && !same(old, b);
-  });
-  const count = added.length + removed.length + edited.length;
-  if (count === 0) {
-    // Same members, same content: a pure reorder is not an amendment either.
-    return null;
-  }
-  if (count > 1) throw new Error("Change one benefit at a time: add, remove or edit one benefit per amendment.");
-  const [a] = added;
-  if (a) return `returns: added "${a.text}" (${a.id})`;
-  const [r] = removed;
-  if (r) return `returns: removed "${r.text}" (${r.id})`;
-  const [e] = edited;
-  return `returns: edited "${oldById.get(e!.id)!.text}" (${e!.id}): ${editedFields(oldById.get(e!.id)!, e!)}`;
-}
+export { MIN_REASON_LENGTH, type AmendChange } from "../lib/amend";
 
 /**
  * The only way to change a locked pact. Allowed: ruleText, returns (one benefit), lengthDays (7 to 90, never below
@@ -335,38 +288,8 @@ export async function amendPact(id: string, change: AmendChange, reason: string,
   return db.transaction("rw", db.pacts, async () => {
     const current = await readPact(id);
     if (current.status !== "active") throw new Error("Only an active pact can be amended.");
-    const lines: string[] = [];
-    const next: Record<string, unknown> = { ...current };
-
-    if (change.ruleText !== undefined && change.ruleText.trim() !== current.ruleText) {
-      next.ruleText = change.ruleText;
-      lines.push(`ruleText: ${show(current.ruleText)} → ${show(change.ruleText.trim())}`);
-    }
-    if (change.returns !== undefined) {
-      const line = returnsDiff(current.returns, change.returns);
-      if (line) {
-        next.returns = change.returns;
-        lines.push(line);
-      }
-    }
-    if (change.lengthDays !== undefined && change.lengthDays !== current.lengthDays) {
-      const day = daysBetween(current.startDate, helsinkiDate(now)) + 1;
-      if (change.lengthDays < day) throw new Error(`The length cannot be shorter than today's day ${day}.`);
-      next.lengthDays = change.lengthDays;
-      lines.push(`lengthDays: ${current.lengthDays} → ${change.lengthDays}`);
-    }
-    if (change.dailySpendEur !== undefined) {
-      const incoming = change.dailySpendEur === null ? undefined : change.dailySpendEur;
-      if (incoming !== current.dailySpendEur) {
-        if (incoming === undefined) delete next.dailySpendEur;
-        else next.dailySpendEur = incoming;
-        lines.push(`dailySpendEur: ${euro(current.dailySpendEur)} → ${euro(incoming)}`);
-      }
-    }
-    if (lines.length === 0) throw new Error("Nothing changed, so there is nothing to amend.");
-
-    next.amendments = [...current.amendments, { at: now.toISOString(), reason: why, diff: lines.join("\n") }];
-    const out = Pact.parse(next);
+    const { next, diff } = planAmendment(current, change, now);
+    const out = Pact.parse({ ...next, amendments: [...current.amendments, { at: now.toISOString(), reason: why, diff }] });
     await db.pacts.put(out);
     return out;
   });

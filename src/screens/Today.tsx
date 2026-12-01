@@ -1,9 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 import { Badge } from "../components/Badge";
 import { Segmented } from "../components/Segmented";
-import { getLogResult, listPacts, saveLog } from "../data/db";
+import { NoticedBox } from "../components/NoticedBox";
+import { getLogResult, listPacts, noticedMap, saveLog, type NoticedInfo } from "../data/db";
 import { dueItems } from "../lib/benefits";
-import { dayLabel, dayStatus } from "../lib/dates";
+import { daysBetween, dayLabel, dayStatus } from "../lib/dates";
+import { dayAccess, dayTitle } from "../lib/history";
 import { useToday } from "../lib/useToday";
 import { navigate } from "../router";
 import type { DailyLog, Pact } from "../shared/types";
@@ -16,8 +18,12 @@ interface Entry {
 
 type SaveState = "loading" | "saved" | "dirty" | "error";
 
-export function Today() {
-  const { today, refresh } = useToday();
+/** The daily form. `date` (from #/day/<date>) edits one of the last 7 days instead of today (backfill, D-015). */
+export function Today({ date: editing }: { date?: string } = {}) {
+  const { today: realToday, refresh } = useToday();
+  const today = editing ?? realToday; // the day this form is for
+  const access = editing ? dayAccess(editing, realToday) : "today";
+  const backfill = editing !== undefined && access !== "today";
   const [pacts, setPacts] = useState<Pact[] | null>(null);
   const [existing, setExisting] = useState<DailyLog | undefined>(undefined);
   const [entries, setEntries] = useState<Record<string, Entry>>({});
@@ -32,8 +38,15 @@ export function Today() {
   /** The date the form fields were loaded for. Save requires it to equal the current date. */
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
+  const [noticed, setNoticedState] = useState<Record<string, Record<string, NoticedInfo>>>({});
+
+  const reloadNoticed = async (list: Pact[]) => {
+    const entries = await Promise.all(list.map(async (p) => [p.id, await noticedMap(p.id)] as const));
+    setNoticedState(Object.fromEntries(entries));
+  };
 
   useEffect(() => {
+    if (access === "readonly" || access === "future") return;
     let cancelled = false;
     setPacts(null); // a new date means a new form
     setLoadedDate(null);
@@ -51,7 +64,16 @@ export function Today() {
       const log = result.log;
       setLoadedDate(today);
       setUnreadable(result.unreadable);
-      setPacts(all.filter((p) => p.status === "active"));
+      const active = all.filter(
+        (p) => p.status === "active" && (editing === undefined || dayStatus(p.startDate, p.lengthDays, today).kind !== "before"),
+      );
+      setPacts(active);
+      try {
+        const entries = await Promise.all(active.map(async (p) => [p.id, await noticedMap(p.id)] as const));
+        if (!cancelled) setNoticedState(Object.fromEntries(entries));
+      } catch {
+        // ticks are read from storage; a failure here only leaves them unchecked until the next load
+      }
       setExisting(log);
       const map: Record<string, Entry> = {};
       for (const e of log?.pacts ?? []) map[e.pactId] = { craving: e.craving, slip: e.slip, slipNote: e.slipNote ?? "" };
@@ -65,7 +87,24 @@ export function Today() {
     return () => {
       cancelled = true;
     };
-  }, [today]);
+  }, [today, access]);
+
+  if (access === "readonly" || access === "future") {
+    return (
+      <section>
+        <h1>{dayTitle(today)}</h1>
+        <p class="muted">{today}</p>
+        <p role="note" data-testid="readonly-day">
+          {access === "future"
+            ? "This day has not happened yet."
+            : "This day is more than 7 days ago, so it is read only. Older days stay as they were."}
+        </p>
+        <button type="button" onClick={() => navigate("/history")}>
+          Back to History
+        </button>
+      </section>
+    );
+  }
 
   if (loadError) {
     return (
@@ -115,13 +154,16 @@ export function Today() {
     // The form must have been loaded for the date it is about to be saved under. `today` can already be new
     // for one render while the fields still hold the previous day's values.
     const now = refresh();
-    if (now !== today || loadedDate !== now) {
+    const moved = editing === undefined ? now !== today : ["readonly", "future"].includes(dayAccess(today, now));
+    if (moved || loadedDate !== today) {
       setNotice("The date changed while this screen was open. Today's form is new; check it and save again.");
       return;
     }
     setNotice("");
     try {
-      const kept = (existing?.pacts ?? []).filter((e) => !loggable.some((p) => p.id === e.pactId));
+      // Ticks are written straight to the log by NoticedBox: take the stored copy, not the one loaded with the form.
+      const stored = (await getLogResult(today)).log ?? existing;
+      const kept = (stored?.pacts ?? []).filter((e) => !loggable.some((p) => p.id === e.pactId));
       const log: DailyLog = {
         date: today,
         pacts: [
@@ -140,7 +182,7 @@ export function Today() {
         ...(sleep !== undefined ? { sleep } : {}),
         ...(energy !== undefined ? { energy } : {}),
         ...(journal.trim() ? { journal } : {}),
-        benefitsNoticed: existing?.benefitsNoticed ?? [],
+        benefitsNoticed: stored?.benefitsNoticed ?? [],
       };
       const saved = await saveLog(log);
       setExisting(saved);
@@ -154,8 +196,16 @@ export function Today() {
 
   return (
     <section>
-      <h1>Today</h1>
+      <h1>{backfill ? `Editing ${dayTitle(today)}` : "Today"}</h1>
       <p class="muted">{today}</p>
+      {backfill && (
+        <p class="hint" data-testid="backfill-note">
+          You are filling in a day that has passed. Save changes only this day.{" "}
+          <button type="button" class="link" onClick={() => navigate("/history")}>
+            Back to History
+          </button>
+        </p>
+      )}
       {notice && (
         <p role="alert" class="error">
           {notice}
@@ -237,6 +287,14 @@ export function Today() {
                   <span class="muted">What to look for: </span>
                   {benefit.lookFor}
                 </p>
+                <NoticedBox
+                  pactId={pact.id}
+                  benefit={benefit}
+                  day={daysBetween(pact.startDate, today) + 1}
+                  date={today}
+                  info={noticed[pact.id]?.[benefit.id]}
+                  onChanged={() => reloadNoticed(pacts)}
+                />
                 <a href={`#/pact/${encodeURIComponent(pact.id)}/${encodeURIComponent(benefit.id)}`}>See on timeline</a>
               </li>
             ))}
