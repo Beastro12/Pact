@@ -23,7 +23,7 @@
       },
       "howItFeels": "The first days can feel edgy and flat.",
       "lookFor": "Rate how clear your head feels from 1 to 5 on day 1 and on day 4.",
-      "helpIt": "Keep a simple routine: regular meals, water, a walk.",
+      "helpIt": "Take a walk at the same time each day.",
       "whatItAdds": "A plain routine of meals and walks carries over into steadier days."
     },
     {
@@ -77,7 +77,7 @@
     {
       "id": "can-memory",
       "dimension": "brain",
-      "text": "In a trial with 88 young people (16 to 25) who used cannabis regularly, four weeks off improved verbal learning, mostly in the first week. Attention did not change.",
+      "text": "In a trial with 88 young people (16 to 25) who used cannabis regularly, four weeks off improved verbal learning, mostly in the first week. Attention improved just as much in those who kept using, so the gain was in memory, not attention.",
       "windowStartDay": 7,
       "windowEndDay": 30,
       "tag": "VER",
@@ -137,7 +137,7 @@
       "howItFeels": "Conversations can feel more direct.",
       "lookFor": "Notice evenings with friends or family that you remember well the next day.",
       "helpIt": "Suggest one plan with friends that does not involve smoking.",
-      "whatItAdds": "Being present strengthens relationships."
+      "whatItAdds": "Time with people who know you makes stressful weeks easier to carry."
     },
     {
       "id": "can-self",
@@ -166,7 +166,7 @@
     {
       "id": "can-cue",
       "dimension": "self",
-      "text": "A new evening routine takes time to become automatic. In a study of people building new daily habits, it took 18 to 254 days, and missing one day did not materially set it back.",
+      "text": "A new evening routine takes time. In a study of 96 people building a new daily habit, the estimated time to become automatic ranged from 18 to 254 days. Missing one day did not materially set it back.",
       "windowStartDay": 7,
       "windowEndDay": 60,
       "tag": "VER",
