@@ -29,14 +29,14 @@ Page text quoted: none, because no page opened.
 | 9 | https://pubmed.ncbi.nlm.nih.gov/35512731 | 2026-12-01, failed | could not open: getaddrinfo ENOTFOUND pubmed.ncbi.nlm.nih.gov | soc-week | downgraded to UNV |
 | 10 | https://www.nber.org/papers/w33697 | 2026-12-01, failed | could not open: getaddrinfo ENOTFOUND www.nber.org | soc-six | downgraded to UNV |
 | 11 | health.harvard.edu, dopamine fasting (2020) | not tried, no exact URL | n/a | gen-dopamine-fasting | downgraded to UNV |
-| 12 | Psychology Today, "Detoxing from dopamine" (2025) | not tried, no exact URL | n/a | gen-30day | tag `P` (owner's working window); the Lembke attribution is unconfirmed |
+| 12 | Psychology Today, "Detoxing from dopamine" (2025) | not tried, no exact URL | n/a | gen-30day (P), gen-lembke | `gen-30day` is `P` (owner's working window); `gen-lembke` is UNV, worded "has been reported to suggest" |
 | 13 | https://stumppi.fi (phone 0800 148 484, hours) | 2026-12-01, failed | could not open: getaddrinfo ENOTFOUND stumppi.fi | support line in nicotine.json | hours stay `UNV`; phone and URL are from the brief, not confirmed today |
 
 ## Not sourced (INF)
 
 Sleep, mornings, mood, money, time, social, work, joy, self and body items are `INF`. No source was opened for any of them. The phone and social-media studies (rows 8 to 10) may support time-use and social claims. That is for a re-check when the hosts are reachable.
 
-Gaming has no receptor-level source. `gam-none` says so and is `INF`.
+Gaming has no receptor-level source. Note `gam-note-expect` says so and is `INF`.
 
 ## To do when hosts are allowed
 

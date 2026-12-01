@@ -7,23 +7,21 @@
     "beer",
     "wine",
     "booze",
-    "liquor",
-    "spirits",
-    "drinks"
+    "liquor"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {
       "id": "alc-sleep",
       "dimension": "sleep_energy",
-      "text": "Your sleep may feel more settled in the first days.",
+      "text": "Your sleep may feel more settled after the first days.",
       "windowStartDay": 3,
       "windowEndDay": 14,
       "tag": "INF",
-      "howItFeels": "Some nights are odd at first. After a few days, waking up can feel cleaner.",
+      "howItFeels": "Sleep can be broken for a few nights. If you also feel shaky or sweaty, talk to a doctor.",
       "lookFor": "Note how rested you feel at wake-up, 1 to 5, each morning.",
       "helpIt": "Keep a fixed bedtime for the first week.",
-      "whatItAdds": "Better sleep makes every other part of the day easier."
+      "whatItAdds": "Better sleep makes decisions and patience easier the next day."
     },
     {
       "id": "alc-morning",
@@ -32,7 +30,7 @@
       "windowStartDay": 3,
       "windowEndDay": 14,
       "tag": "INF",
-      "howItFeels": "The first mornings can feel flat. Then the fog tends to lift.",
+      "howItFeels": "The first mornings can feel flat. Then the fog may lift.",
       "lookFor": "Compare how you feel at 9:00 on a pact day with a day you used to drink.",
       "helpIt": "Put water and breakfast out the night before.",
       "whatItAdds": "A clear morning gives you time you used to lose."
@@ -40,7 +38,7 @@
     {
       "id": "alc-brain-gm",
       "dimension": "brain",
-      "text": "In one study of dependent drinkers, brain gray-matter volume began to recover in the first weeks of abstinence. Not tested in light drinkers.",
+      "text": "One study reported that, in people in treatment for alcohol dependence, brain gray-matter volume began to recover in the first weeks of abstinence. Not tested in light drinkers.",
       "windowStartDay": 1,
       "windowEndDay": 14,
       "tag": "UNV",
@@ -56,23 +54,23 @@
     {
       "id": "alc-brain-long",
       "dimension": "brain",
-      "text": "In one study, brain recovery in abstinent drinkers continued for months and was fastest early. Studied in people treated for dependence.",
+      "text": "One study reported that brain recovery in abstinent drinkers continued for months and was fastest early. It studied people treated for dependence.",
       "windowStartDay": 14,
       "windowEndDay": 220,
       "tag": "UNV",
       "howItFeels": "Changes are slow and quiet. Some days feel no different.",
       "lookFor": "Re-read your own day notes at day 30 and compare with day 3.",
       "helpIt": "Keep logging. The trend matters more than any one day.",
-      "whatItAdds": "Slow gains reward people who keep going."
+      "whatItAdds": "Clearer thinking over months shows up in work decisions and in remembering conversations."
     },
     {
       "id": "alc-mood",
       "dimension": "mood",
-      "text": "You may feel steadier. Moods can swing less when drinking is not part of the week.",
+      "text": "You may feel steadier over time. Moods can swing less when drinking is not part of the week.",
       "windowStartDay": 7,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Early days can bring edginess or low mood. Later it often evens out.",
+      "howItFeels": "Some people feel edgy or low at first. If you feel shaky, sweaty, confused or your heart races, stop here and get medical help today.",
       "lookFor": "Use the mood score in the daily log and look at the 7-day average.",
       "helpIt": "When mood dips, go outside for ten minutes before deciding anything.",
       "whatItAdds": "Even mood makes you easier to be around."
@@ -85,7 +83,7 @@
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare your spend on the pact start date with day 30.",
+      "lookFor": "Compare last month's alcohol spend in your bank app with this month's.",
       "helpIt": "Move the daily amount into savings at the end of each week.",
       "whatItAdds": "Money saved can pay for something you have been putting off.",
       "amountFormula": "dailySpend×day"
@@ -93,86 +91,86 @@
     {
       "id": "alc-time",
       "dimension": "time",
-      "text": "You get evenings and the next morning back.",
+      "text": "You may get evenings and the next morning back.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings feel longer. That can feel empty at first.",
+      "howItFeels": "Evenings can feel longer. That can feel empty at first.",
       "lookFor": "Write down what you did with one evening each week.",
       "helpIt": "Plan one thing for your usual drinking hour.",
-      "whatItAdds": "Time back is where new habits grow."
+      "whatItAdds": "Time back is where new habits can grow."
     },
     {
       "id": "alc-social",
       "dimension": "social",
-      "text": "You are present in conversations and can drive or walk home clear-headed.",
+      "text": "You may be more present in conversations and can get home clear-headed.",
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Social events may feel awkward at first, then easier.",
       "lookFor": "Notice whether you remember the whole evening.",
-      "helpIt": "Decide your drink order before you arrive.",
-      "whatItAdds": "People notice when you are really there."
+      "helpIt": "Decide your alcohol-free drink before you arrive.",
+      "whatItAdds": "People often notice when you are really there."
     },
     {
       "id": "alc-work",
       "dimension": "work",
       "text": "You may get more done on the day after a social evening.",
-      "windowStartDay": 5,
-      "windowEndDay": 30,
+      "windowStartDay": 18,
+      "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Work days feel less like recovery days.",
       "lookFor": "Count tasks finished on Monday and Friday mornings.",
       "helpIt": "Start with the hardest task while you are fresh.",
-      "whatItAdds": "Reliable work builds trust."
+      "whatItAdds": "Reliable work can build trust with colleagues."
     },
     {
       "id": "alc-self",
       "dimension": "self",
-      "text": "Each day kept is a promise kept to yourself.",
-      "windowStartDay": 1,
-      "windowEndDay": 30,
+      "text": "Three weeks of kept days add up to trust in your own word.",
+      "windowStartDay": 21,
+      "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "A quiet pride, mixed with doubt on hard days.",
       "lookFor": "Count your kept days in the app.",
       "helpIt": "Mark the day done before bed, every night.",
-      "whatItAdds": "Self-trust carries over to your other pacts."
+      "whatItAdds": "Trusting your own word makes it easier to start changes elsewhere, such as exercise or saving."
     },
     {
       "id": "alc-joy",
       "dimension": "joy",
       "text": "Ordinary things can start to feel good on their own: food, music, a walk.",
-      "windowStartDay": 10,
+      "windowStartDay": 20,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Things may feel dull first, then sharper.",
       "lookFor": "Name one small thing each day that was nice.",
       "helpIt": "Do one thing you enjoy sober this week.",
-      "whatItAdds": "Joy that does not depend on a drink is easier to repeat."
+      "whatItAdds": "Pleasure that does not depend on a drink is easier to share with friends and family."
     },
     {
       "id": "alc-body",
       "dimension": "body",
-      "text": "You may notice skin, weight or stomach feeling calmer.",
+      "text": "Skin, weight or stomach may feel calmer.",
       "windowStartDay": 7,
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Small changes, not dramatic ones.",
       "lookFor": "Look at your face in the mirror on day 1 and day 30.",
       "helpIt": "Drink water through the day.",
-      "whatItAdds": "Feeling better in your body makes exercise easier to start."
+      "whatItAdds": "Feeling better in your body can make exercise easier to start."
     },
     {
       "id": "alc-habit",
       "dimension": "self",
-      "text": "Cravings tied to places and times fade as the routine changes.",
+      "text": "Cravings tied to places and times often fade as the routine changes.",
       "windowStartDay": 7,
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "A pull at the usual hour, even when you do not want a drink.",
       "lookFor": "Rate the craving each day and watch the line.",
       "helpIt": "Change what you do at that hour.",
-      "whatItAdds": "A changed routine lasts longer than willpower alone."
+      "whatItAdds": "A changed evening routine frees time for sleep and people."
     }
   ],
   "notes": [
@@ -183,7 +181,7 @@
     },
     {
       "id": "alc-note-pop",
-      "text": "Brain-recovery findings come from studies of people treated for alcohol dependence. They may not apply to light or moderate drinkers.",
+      "text": "The brain-recovery findings reported here come from studies of people treated for alcohol dependence. They may not apply to light or moderate drinkers.",
       "tag": "UNV"
     },
     {

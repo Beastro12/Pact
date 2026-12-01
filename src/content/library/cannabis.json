@@ -4,18 +4,14 @@
   "aliases": [
     "cannabis",
     "weed",
-    "marijuana",
-    "pot",
-    "hash",
-    "joint",
-    "joints"
+    "marijuana"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {
       "id": "can-early",
       "dimension": "brain",
-      "text": "In one study, part of the difference in brain CB1 receptors closed within days of stopping.",
+      "text": "One study reported that part of the difference in brain CB1 receptors closed within days of stopping.",
       "windowStartDay": 2,
       "windowEndDay": 7,
       "tag": "UNV",
@@ -24,14 +20,14 @@
         "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4742341"
       },
       "howItFeels": "Early days can feel edgy and flat.",
-      "lookFor": "You may notice small changes in how your head feels by day 2 to 3.",
+      "lookFor": "Rate how clear your head feels, 1–5, on day 1 and day 4.",
       "helpIt": "Keep a simple routine: meals, water, a walk.",
-      "whatItAdds": "Early progress helps you keep going."
+      "whatItAdds": "A routine of meals and walks carries over into steadier days."
     },
     {
       "id": "can-cb1",
       "dimension": "brain",
-      "text": "In daily users, CB1 receptors were reported to return to normal after about four weeks of abstinence.",
+      "text": "One study reported that in daily users CB1 receptors returned to normal after about four weeks of abstinence.",
       "windowStartDay": 14,
       "windowEndDay": 28,
       "tag": "UNV",
@@ -54,7 +50,7 @@
       "howItFeels": "Restless nights, vivid dreams.",
       "lookFor": "Rate your sleep each morning.",
       "helpIt": "Fixed bedtime, screens off an hour before.",
-      "whatItAdds": "Better sleep makes everything else easier."
+      "whatItAdds": "Better sleep makes the next day easier."
     },
     {
       "id": "can-mood",
@@ -88,7 +84,7 @@
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare your spend at the start with day 30.",
+      "lookFor": "Compare last month's cannabis spend in your bank app with this month's.",
       "helpIt": "Move the daily amount to savings weekly.",
       "whatItAdds": "Savings can fund something you wanted.",
       "amountFormula": "dailySpend×day"
@@ -96,74 +92,74 @@
     {
       "id": "can-time",
       "dimension": "time",
-      "text": "You get evenings back.",
+      "text": "You may get evenings back.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Evenings feel longer.",
+      "howItFeels": "Evenings can feel longer.",
       "lookFor": "Write down what you did with one evening.",
       "helpIt": "Plan one thing for your usual hour.",
-      "whatItAdds": "Time back is where new habits grow."
+      "whatItAdds": "Time back is where new habits can grow."
     },
     {
       "id": "can-work",
       "dimension": "work",
       "text": "You may get more done on weekday mornings.",
-      "windowStartDay": 7,
+      "windowStartDay": 18,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Mornings feel less slow.",
       "lookFor": "Count tasks finished before noon.",
       "helpIt": "Start with the hardest task.",
-      "whatItAdds": "Reliable work builds trust."
+      "whatItAdds": "Reliable work can build trust."
     },
     {
       "id": "can-social",
       "dimension": "social",
-      "text": "You are more present with people you care about.",
+      "text": "You may be more present with people you care about.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "INF",
-      "howItFeels": "Conversations feel more direct.",
+      "howItFeels": "Conversations can feel more direct.",
       "lookFor": "Notice evenings with friends or family you remember well.",
-      "helpIt": "Suggest one sober plan.",
-      "whatItAdds": "Presence strengthens relationships."
+      "helpIt": "Suggest one plan that does not involve it.",
+      "whatItAdds": "Presence can strengthen relationships."
     },
     {
       "id": "can-self",
       "dimension": "self",
-      "text": "Each day is a promise kept to yourself.",
-      "windowStartDay": 1,
-      "windowEndDay": 30,
+      "text": "You have handled evenings without it, many times now.",
+      "windowStartDay": 24,
+      "windowEndDay": 60,
       "tag": "INF",
-      "howItFeels": "Pride mixed with doubt on hard days.",
-      "lookFor": "Count kept days.",
-      "helpIt": "Mark each day done before bed.",
-      "whatItAdds": "Self-trust spreads to other pacts."
+      "howItFeels": "Steadier, with the odd wobble.",
+      "lookFor": "Count the evenings you got through.",
+      "helpIt": "Write down what you did on the hardest one.",
+      "whatItAdds": "A record of what worked is a plan for the next hard evening, and for other habits."
     },
     {
       "id": "can-joy",
       "dimension": "joy",
       "text": "Hobbies and ordinary things may feel more interesting.",
-      "windowStartDay": 14,
+      "windowStartDay": 20,
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "Small things become more enjoyable.",
       "lookFor": "Name one thing you enjoyed this week.",
       "helpIt": "Try an old hobby for 20 minutes.",
-      "whatItAdds": "Joy not tied to the habit lasts."
+      "whatItAdds": "An evening hobby fills the hour that used to belong to the habit."
     },
     {
       "id": "can-cue",
       "dimension": "self",
-      "text": "Cravings tied to times and places fade as the routine changes.",
+      "text": "Cravings tied to times and places often ease as the routine changes.",
       "windowStartDay": 7,
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "A pull at the usual hour.",
       "lookFor": "Rate craving daily and watch the trend.",
       "helpIt": "Change what you do at that hour.",
-      "whatItAdds": "A changed routine outlasts willpower."
+      "whatItAdds": "A new evening routine can protect your sleep."
     }
   ],
   "notes": [

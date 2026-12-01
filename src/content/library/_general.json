@@ -3,13 +3,18 @@
   "notes": [
     {
       "id": "gen-dopamine-fasting",
-      "text": "\"Dopamine fasting\" in the literal sense is not real. Staying away from a habit works on receptors for drugs and on cues for behaviours.",
+      "text": "Experts have questioned whether 'dopamine fasting' works the way its name suggests. Staying away from a habit likely works on receptors for drugs and on cues for behaviours.",
       "tag": "UNV"
     },
     {
       "id": "gen-30day",
-      "text": "Thirty days is a working window you chose, not a proven threshold. Anna Lembke (Stanford) suggests a 30-day abstinence trial.",
+      "text": "Thirty days is the working window you chose, not a proven threshold.",
       "tag": "P"
+    },
+    {
+      "id": "gen-lembke",
+      "text": "Psychiatrist Anna Lembke (Stanford) has been reported to suggest a 30-day abstinence trial.",
+      "tag": "UNV"
     },
     {
       "id": "gen-med",

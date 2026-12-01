@@ -6,28 +6,26 @@
     "games",
     "video games",
     "playstation",
-    "xbox",
-    "steam",
-    "console"
+    "xbox"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {
-      "id": "gam-none",
+      "id": "gam-urge",
       "dimension": "self",
-      "text": "No receptor-level data was found for gaming. Expect gains through time and sleep, not brain chemistry claims.",
+      "text": "The urge to open the game comes in waves, and each wave passes.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
-      "howItFeels": "Idle time may feel odd, with a pull to open the game.",
-      "lookFor": "Notice when the pull comes, and what you do instead.",
-      "helpIt": "Remove the launcher from your home screen or desktop.",
-      "whatItAdds": "Honest expectations keep you from quitting on day 5."
+      "howItFeels": "A pull to open it, strong at your usual time.",
+      "lookFor": "Note how long each urge lasts.",
+      "helpIt": "Start a ten-minute task when the urge hits.",
+      "whatItAdds": "Learning that urges pass helps with other habits too."
     },
     {
       "id": "gam-time",
       "dimension": "time",
-      "text": "You get hours back each day.",
+      "text": "You may get time back each day.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
@@ -58,7 +56,7 @@
       "howItFeels": "Less sluggish afternoons.",
       "lookFor": "Rate energy at 15:00 each day.",
       "helpIt": "Take a short walk at midday.",
-      "whatItAdds": "Energy helps all the rest."
+      "whatItAdds": "Afternoon energy leaves something for exercise or family after work."
     },
     {
       "id": "gam-mood",
@@ -87,26 +85,26 @@
     {
       "id": "gam-social",
       "dimension": "social",
-      "text": "You have more time for people, in person.",
+      "text": "You may have more time for people, in person.",
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Conversations around you get your attention.",
       "lookFor": "Count evenings with someone.",
       "helpIt": "Invite someone for coffee.",
-      "whatItAdds": "Relationships grow with time."
+      "whatItAdds": "Relationships can grow with time."
     },
     {
       "id": "gam-work",
       "dimension": "work",
       "text": "You may get more done on projects.",
-      "windowStartDay": 7,
+      "windowStartDay": 18,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "More done before the evening.",
       "lookFor": "List tasks finished each day.",
       "helpIt": "Do the biggest task first.",
-      "whatItAdds": "Output builds confidence."
+      "whatItAdds": "Output builds confidence at work."
     },
     {
       "id": "gam-money",
@@ -116,7 +114,7 @@
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare spend on games and in-game items at the start with day 30.",
+      "lookFor": "Compare last month's spend on games and in-game items in your bank app with this month's.",
       "helpIt": "Move the daily amount to savings weekly.",
       "whatItAdds": "Savings can fund something else.",
       "amountFormula": "dailySpend×day"
@@ -136,29 +134,34 @@
     {
       "id": "gam-self",
       "dimension": "self",
-      "text": "Each day is a promise kept to yourself.",
-      "windowStartDay": 1,
-      "windowEndDay": 30,
+      "text": "You keep choosing something else when the urge hits.",
+      "windowStartDay": 24,
+      "windowEndDay": 60,
       "tag": "INF",
-      "howItFeels": "Pride mixed with doubt on hard days.",
-      "lookFor": "Count kept days.",
-      "helpIt": "Mark each day done before bed.",
-      "whatItAdds": "Self-trust spreads to other pacts."
+      "howItFeels": "Pride, with some boredom.",
+      "lookFor": "Count how many times you picked something else this week.",
+      "helpIt": "Keep a short list of replacements in your phone notes.",
+      "whatItAdds": "Choosing on purpose shows up in how you spend money and evenings."
     },
     {
       "id": "gam-joy",
       "dimension": "joy",
       "text": "Other hobbies may start to feel interesting.",
-      "windowStartDay": 14,
+      "windowStartDay": 20,
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "Curiosity about things you dropped.",
       "lookFor": "Name one new thing you tried.",
       "helpIt": "Try one old hobby for 20 minutes.",
-      "whatItAdds": "Variety in joy is more stable."
+      "whatItAdds": "A second hobby gives you something to share with people who don't game."
     }
   ],
   "notes": [
+    {
+      "id": "gam-note-expect",
+      "text": "No receptor-level data was found for gaming. Expect gains through time and sleep, not brain chemistry.",
+      "tag": "INF"
+    },
     {
       "id": "gam-note-med",
       "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",

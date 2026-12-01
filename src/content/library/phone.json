@@ -7,7 +7,6 @@
     "doomscrolling",
     "scrolling",
     "smartphone",
-    "mobile",
     "mobile internet"
   ],
   "sourcesCheckedOn": "2026-12-01",
@@ -15,7 +14,7 @@
     {
       "id": "pho-study",
       "dimension": "mood",
-      "text": "In one study, blocking mobile internet for two weeks improved well-being, mental health and sustained attention. Most people improved on at least one measure.",
+      "text": "One study reported that blocking mobile internet for two weeks improved well-being, mental health and sustained attention. Most people improved on at least one measure.",
       "windowStartDay": 1,
       "windowEndDay": 14,
       "tag": "UNV",
@@ -23,7 +22,7 @@
         "title": "Blocking mobile internet for two weeks (PNAS Nexus 2025)",
         "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
       },
-      "howItFeels": "Strange at first, like missing a limb.",
+      "howItFeels": "Strange at first. You reach for it and it's not useful.",
       "lookFor": "Compare your mood on day 1 and day 14.",
       "helpIt": "Turn off mobile data or use a block app.",
       "whatItAdds": "Early gains show it is worth it."
@@ -43,7 +42,7 @@
     {
       "id": "pho-time",
       "dimension": "time",
-      "text": "You get time back, often hours a day.",
+      "text": "You may get time back.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
@@ -92,8 +91,8 @@
       "id": "pho-work",
       "dimension": "work",
       "text": "You may get more done with fewer interruptions.",
-      "windowStartDay": 5,
-      "windowEndDay": 30,
+      "windowStartDay": 18,
+      "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Longer stretches of focus.",
       "lookFor": "Count tasks done each day.",
@@ -103,19 +102,19 @@
     {
       "id": "pho-body",
       "dimension": "body",
-      "text": "Less neck strain and more movement.",
+      "text": "Neck strain may ease and you may move more.",
       "windowStartDay": 3,
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "Looser neck and shoulders.",
-      "lookFor": "Notice neck and shoulder tension.",
+      "lookFor": "Rate neck and shoulder tension 1–5 on day 1 and day 14.",
       "helpIt": "Look up and stretch hourly.",
-      "whatItAdds": "Comfort helps all day."
+      "whatItAdds": "A loose neck makes long work days and sleep more comfortable."
     },
     {
       "id": "pho-money",
       "dimension": "money",
-      "text": "Fewer impulse purchases and in-app spending.",
+      "text": "You may make fewer impulse purchases and in-app buys.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
@@ -129,37 +128,37 @@
       "id": "pho-joy",
       "dimension": "joy",
       "text": "Boredom can turn into curiosity.",
-      "windowStartDay": 10,
+      "windowStartDay": 20,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Boring at first, then interesting.",
       "lookFor": "Name one thing you noticed.",
       "helpIt": "Carry a book.",
-      "whatItAdds": "Curiosity returns."
+      "whatItAdds": "Things you notice become things to talk about with people."
     },
     {
       "id": "pho-self",
       "dimension": "self",
-      "text": "Each day is a promise kept to yourself.",
-      "windowStartDay": 1,
-      "windowEndDay": 30,
+      "text": "Putting the phone down on purpose has become something you can do.",
+      "windowStartDay": 24,
+      "windowEndDay": 60,
       "tag": "INF",
-      "howItFeels": "Pride mixed with doubt on hard days.",
-      "lookFor": "Count kept days.",
-      "helpIt": "Mark each day done before bed.",
-      "whatItAdds": "Self-trust spreads to other pacts."
+      "howItFeels": "Easier than week one, with off days.",
+      "lookFor": "Count phone-free meals or walks this week.",
+      "helpIt": "Pick one daily moment that is always phone-free.",
+      "whatItAdds": "Phone-free moments make time for people and sleep."
     },
     {
       "id": "pho-cue",
       "dimension": "self",
-      "text": "Reaching for the phone fades as the routine changes.",
+      "text": "Reaching for the phone often eases as the routine changes.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Hand moves before you decide.",
       "lookFor": "Count how often you reach for it.",
       "helpIt": "Move the apps off the home screen.",
-      "whatItAdds": "A changed routine lasts."
+      "whatItAdds": "Fewer automatic checks means fewer broken conversations and tasks."
     }
   ],
   "notes": [

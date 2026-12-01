@@ -3,21 +3,18 @@
   "name": "Social media",
   "aliases": [
     "social media",
-    "social",
     "instagram",
     "tiktok",
     "facebook",
     "twitter",
-    "snapchat",
-    "reddit",
-    "youtube"
+    "snapchat"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {
       "id": "soc-week",
       "dimension": "mood",
-      "text": "In one study, a one-week break from social media improved well-being, depression and anxiety scores.",
+      "text": "One study reported that a one-week break from social media improved well-being, depression and anxiety scores.",
       "windowStartDay": 1,
       "windowEndDay": 7,
       "tag": "UNV",
@@ -33,7 +30,7 @@
     {
       "id": "soc-six",
       "dimension": "mood",
-      "text": "In one study, six weeks off Facebook and Instagram gave a small but real mood improvement.",
+      "text": "In one study, six weeks off Facebook and Instagram was reported to improve mood slightly.",
       "windowStartDay": 7,
       "windowEndDay": 42,
       "tag": "UNV",
@@ -49,7 +46,7 @@
     {
       "id": "soc-time",
       "dimension": "time",
-      "text": "You get time back, often an hour or more a day.",
+      "text": "You may get time back.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
@@ -97,21 +94,21 @@
     {
       "id": "soc-self",
       "dimension": "self",
-      "text": "Less comparison with other people's highlights.",
-      "windowStartDay": 7,
+      "text": "You may compare yourself less with other people's highlights.",
+      "windowStartDay": 18,
       "windowEndDay": 42,
       "tag": "INF",
       "howItFeels": "Fewer moments of feeling behind.",
-      "lookFor": "Notice comparison thoughts.",
+      "lookFor": "Tally each 'I'm behind' thought on day 2 and on day 20.",
       "helpIt": "Unfollow accounts that make you feel worse.",
-      "whatItAdds": "Steadier self-view."
+      "whatItAdds": "When you compare less, it gets easier to say yes to plans and to try things badly at first."
     },
     {
       "id": "soc-work",
       "dimension": "work",
       "text": "You may get more done with fewer interruptions.",
-      "windowStartDay": 5,
-      "windowEndDay": 30,
+      "windowStartDay": 22,
+      "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Fewer breaks to check.",
       "lookFor": "Count tasks done each day.",
@@ -122,13 +119,13 @@
       "id": "soc-joy",
       "dimension": "joy",
       "text": "Hobbies and real-world things may feel more interesting.",
-      "windowStartDay": 14,
+      "windowStartDay": 20,
       "windowEndDay": 60,
       "tag": "INF",
       "howItFeels": "More curiosity about things around you.",
       "lookFor": "Name one thing you enjoyed.",
       "helpIt": "Try one activity offline.",
-      "whatItAdds": "Joy that does not need an audience."
+      "whatItAdds": "Pleasure that does not need an audience is easier to share."
     },
     {
       "id": "soc-body",
@@ -145,7 +142,7 @@
     {
       "id": "soc-money",
       "dimension": "money",
-      "text": "Fewer impulse purchases from ads and influencers.",
+      "text": "You may make fewer impulse purchases from ads and influencers.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
@@ -158,14 +155,14 @@
     {
       "id": "soc-cue",
       "dimension": "self",
-      "text": "Checking habits fade as the routine changes.",
+      "text": "Checking habits often ease as the routine changes.",
       "windowStartDay": 7,
       "windowEndDay": 45,
       "tag": "INF",
       "howItFeels": "Reaching for the phone without a thought.",
       "lookFor": "Count how often you reach for it.",
       "helpIt": "Move the icons off the first screen.",
-      "whatItAdds": "A changed routine lasts."
+      "whatItAdds": "Fewer automatic checks means fewer broken conversations and tasks."
     }
   ],
   "notes": [

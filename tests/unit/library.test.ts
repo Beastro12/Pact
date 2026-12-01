@@ -9,7 +9,7 @@ const load = (f: string): unknown => JSON.parse(readFileSync(join(DIR, f), "utf8
 const entries = LIBRARY_KEYS.map((k) => ({ key: k, entry: LibraryEntry.parse(load(`${k}.json`)) }));
 
 describe("benefit library", () => {
-  it("has exactly one file per habit plus _general (and the code lead's _fixture dir)", () => {
+  it("has exactly one JSON file per habit plus _general.json at the top level", () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
     expect(files).toEqual([...LIBRARY_KEYS.map((k) => `${k}.json`), "_general.json"].sort());
   });
@@ -36,6 +36,25 @@ describe("benefit library", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
+  it("raw aliases are already lowercase (before the Zod transform)", () => {
+    for (const k of LIBRARY_KEYS) {
+      const raw = load(`${k}.json`) as { aliases: string[] };
+      for (const a of raw.aliases) expect(a).toBe(a.trim().toLowerCase());
+    }
+  });
+
+  it("no alias of one entry appears as a whole word inside another entry's alias", () => {
+    for (const x of entries) {
+      for (const y of entries) {
+        if (x.key === y.key) continue;
+        for (const a of x.entry.aliases) {
+          const re = new RegExp(`(^|\\s)${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`);
+          for (const other of y.entry.aliases) expect(re.test(other), `${a} (${x.key}) in ${other} (${y.key})`).toBe(false);
+        }
+      }
+    }
+  });
+
   for (const { key, entry } of entries) {
     describe(key, () => {
       it("has 10 to 16 benefits", () => {
@@ -60,8 +79,12 @@ describe("benefit library", () => {
           expect(b.amountFormula).toBe("dailySpend×day");
           const all = [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds].join(" ");
           expect(all).not.toMatch(/€|\beur\b|euros?\b|\d\s*(e|eur)\b/i);
-          expect(all).not.toMatch(/\d+[.,]?\d*\s*€|€\s*\d/);
+          expect(b.text).not.toMatch(/\d/);
         }
+      });
+
+      it("at least 2 benefits start on day 15 or later", () => {
+        expect(entry.benefits.filter((b) => b.windowStartDay >= 15).length).toBeGreaterThanOrEqual(2);
       });
 
       it("windows end by day 365", () => {
@@ -87,11 +110,14 @@ describe("benefit library", () => {
   it("alcohol text never calls stopping safe", () => {
     const alc = entries.find((e) => e.key === "alcohol")!.entry;
     const blob = JSON.stringify(alc.benefits).toLowerCase();
-    expect(blob).not.toMatch(/safe to (stop|quit)|stopping is safe/);
+    expect(blob).not.toMatch(/safe to (stop|quit)|stopping is safe|cold turkey|on your own|no need to see/);
     expect(alc.notes.some((n) => /doctor/i.test(n.text))).toBe(true);
   });
 
-  it("every file carries the not-medical-advice note", () => {
-    for (const { entry } of entries) expect(entry.notes.some((n) => /Not medical advice/.test(n.text))).toBe(true);
+  it("every file carries the full rule-2 sentence", () => {
+    const RULE2 =
+      "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.";
+    for (const { entry } of entries) expect(entry.notes.some((n) => n.text === RULE2)).toBe(true);
+    expect(LibraryGeneral.parse(load("_general.json")).notes.some((n) => n.text === RULE2)).toBe(true);
   });
 });
