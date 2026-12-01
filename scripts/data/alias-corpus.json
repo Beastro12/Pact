@@ -1,0 +1,1142 @@
+{
+ "_about": "Owner-style pact names. expect = habits from Voikko lemmas (scripts/check-aliases.py derives and checks them); lang en = English, labelled from the English word list. note = a known limit.",
+ "names": [
+  {
+   "name": "Ei alkoholia",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Alkoholiton tammikuu",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Alkoholitauko",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Olutta",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei olutta arkena",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Oluet pois",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Vähemmän oluita",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei kaljaa",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Kaljoitta",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Kaljat pois",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Kaljalakko",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei viinaa",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Viinaton kuukausi",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei viiniä",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Punaviiniä vain viikonloppuna",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Viinit pois",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Valkoviini pois",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Kuohuviinitön vuosi",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Lonkerotauko",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei siideriä",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei viskiä",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Drinkkitauko",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Raittiusviikko",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Raitis tammikuu",
+   "expect": [
+    "alcohol"
+   ],
+   "note": "Same lemma as 'Raitis ilma'."
+  },
+  {
+   "name": "Raittiina joulukuu",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Tipaton tammikuu",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Kuiva tammikuu",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei krapulaa",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Kossu pois",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Bisset jäähylle",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei skumppaa",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei kännejä",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Ei tupakkaa",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Tupakaton elämä",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Tupakkalakko",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Tupakoimatta",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Lopetan tupakoinnin",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Tupakanpoltto loppuu",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Tupakkatauko",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei nuuskaa",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Nuuskaton kuukausi",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Nuuskat pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Röökit pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei röökiä",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Savukkeet pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei savukkeita",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Sätkät pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Nikotiinipussit pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Nikotiiniton marraskuu",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Sähkötupakka pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei sähkötupakkaa",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei sikareita",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Savuton kuukausi",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei snussia",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Vapetus pois",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Veippaus seis",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Ei kannabista",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Kannabistauko",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Kannabiksen käyttö tauolle",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Kannabisvapaa kuukausi",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei hasista",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Hasiksen polttaminen pois",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei marihuanaa",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Marihuana pois",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Marihuanaton kuukausi",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei pössyä",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Pössyt pois",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Pössyttely loppuu",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Pössytauko",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei gandzaa",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei ganjaa",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Jointit pois",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei jointteja",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Jointti seis",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei weediä",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Hasis seis",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Ei pelaamista",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelitauko",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelit pois arkena",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Vähemmän pelejä",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Videopelit pois",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Ei videopelejä",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelikonsoli kaappiin",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Konsolit pois",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Tietokonepelit tauolle",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Nettipelit pois",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Mobiilipelit pois",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pleikka pois",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pleikkari tauolle",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Ei pleikkaa",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelaamatta viikko",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelailu vähemmälle",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Ei pelailua",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelaaminen max tunti",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Ei Fortnitea",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Xbox pois",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Nintendo kaappiin",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelikielto arkisin",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Pelitön viikko",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Peliaika alas",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Puhelin pois sängystä",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Ei puhelinta",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Puhelimeton ilta",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Puhelimet pois ruokapöydästä",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Ei kännykkää sängyssä",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Kännykkä pois yöksi",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Kännykätön aamu",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Känny pois",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Ei kännyä ruokapöytään",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Älypuhelin pois",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Älypuhelimen käyttö alas",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Ruutuaika alas",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Ruutuajan rajoitus",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Vähemmän ruutuaikaa",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Ei scrollausta",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Doomscrollaus pois",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Skrollaus seis",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Puhelinpaasto",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Kännykkäpaasto",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Puhelimen kanssa vähemmän",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "Somepaasto",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei somea",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Somettomuus",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Somevapaa kuukausi",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Some-tauko",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Vähemmän somea",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Somettaminen pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei someilua",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Instagram pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei Instagramia",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Instat pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Facebook pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei Facebookia",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Tiktok pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei tiktokia",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Youtube vain viikonloppuna",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Twitter pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Snapchat pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Reddit pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Sosiaalinen media pois",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei sosiaalista mediaa",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Sosiaalisen median käyttö alas",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Somesta irti",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Ei olutta eikä tupakkaa",
+   "expect": [
+    "alcohol",
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Kaljat ja röökit pois",
+   "expect": [
+    "alcohol",
+    "nicotine"
+   ]
+  },
+  {
+   "name": "Puhelin ja some pois",
+   "expect": [
+    "phone",
+    "social"
+   ]
+  },
+  {
+   "name": "Pelit ja kännykkä pois",
+   "expect": [
+    "gaming",
+    "phone"
+   ]
+  },
+  {
+   "name": "Tupakeittiö remonttiin",
+   "expect": []
+  },
+  {
+   "name": "Viinimarjamehu",
+   "expect": []
+  },
+  {
+   "name": "Viinietikka salaattiin",
+   "expect": []
+  },
+  {
+   "name": "Pelikaani",
+   "expect": []
+  },
+  {
+   "name": "Pelimanni soittaa",
+   "expect": []
+  },
+  {
+   "name": "Raitisilma",
+   "expect": []
+  },
+  {
+   "name": "Savukala",
+   "expect": []
+  },
+  {
+   "name": "Savukinkku",
+   "expect": []
+  },
+  {
+   "name": "Juoksulenkki",
+   "expect": []
+  },
+  {
+   "name": "Kävely joka päivä",
+   "expect": []
+  },
+  {
+   "name": "Lukeminen illalla",
+   "expect": []
+  },
+  {
+   "name": "Kuntosali kolmesti viikossa",
+   "expect": []
+  },
+  {
+   "name": "Sokeri pois",
+   "expect": []
+  },
+  {
+   "name": "Karkki pois",
+   "expect": []
+  },
+  {
+   "name": "Kahvi vain aamulla",
+   "expect": []
+  },
+  {
+   "name": "Energiajuomat pois",
+   "expect": []
+  },
+  {
+   "name": "Herkut pois",
+   "expect": []
+  },
+  {
+   "name": "Ruutupaperi",
+   "expect": []
+  },
+  {
+   "name": "Konsolidointi",
+   "expect": []
+  },
+  {
+   "name": "Kalju",
+   "expect": []
+  },
+  {
+   "name": "Kalastusreissu",
+   "expect": []
+  },
+  {
+   "name": "Olohuone siistiksi",
+   "expect": []
+  },
+  {
+   "name": "Tupa siivottu",
+   "expect": []
+  },
+  {
+   "name": "Somero",
+   "expect": []
+  },
+  {
+   "name": "Pelti",
+   "expect": []
+  },
+  {
+   "name": "Pelko pois",
+   "expect": []
+  },
+  {
+   "name": "Uutiset kerran päivässä",
+   "expect": []
+  },
+  {
+   "name": "Netflix pois",
+   "expect": []
+  },
+  {
+   "name": "Shoppailu pois",
+   "expect": []
+  },
+  {
+   "name": "Kahvila",
+   "expect": []
+  },
+  {
+   "name": "Krapuja",
+   "expect": []
+  },
+  {
+   "name": "Hasselpähkinät",
+   "expect": []
+  },
+  {
+   "name": "Siivous",
+   "expect": []
+  },
+  {
+   "name": "Meditaatio aamulla",
+   "expect": []
+  },
+  {
+   "name": "No alcohol",
+   "lang": "en",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Dry January",
+   "lang": "en",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "No beer on weekdays",
+   "lang": "en",
+   "expect": [
+    "alcohol"
+   ]
+  },
+  {
+   "name": "Quit smoking",
+   "lang": "en",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "No vaping",
+   "lang": "en",
+   "expect": [
+    "nicotine"
+   ]
+  },
+  {
+   "name": "No weed",
+   "lang": "en",
+   "expect": [
+    "cannabis"
+   ]
+  },
+  {
+   "name": "Less video games",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "No gaming",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ]
+  },
+  {
+   "name": "Less screen time",
+   "lang": "en",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "No phone in bed",
+   "lang": "en",
+   "expect": [
+    "phone"
+   ]
+  },
+  {
+   "name": "No social media",
+   "lang": "en",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Instagram detox",
+   "lang": "en",
+   "expect": [
+    "social"
+   ]
+  },
+  {
+   "name": "Pot plants on the balcony",
+   "lang": "en",
+   "expect": []
+  },
+  {
+   "name": "Weed the garden",
+   "lang": "en",
+   "expect": [
+    "cannabis"
+   ],
+   "note": "Known semantic false positive: weed is also gardening."
+  },
+  {
+   "name": "Drink more water",
+   "lang": "en",
+   "expect": []
+  },
+  {
+   "name": "Run every morning",
+   "lang": "en",
+   "expect": []
+  },
+  {
+   "name": "Raitis ilma",
+   "expect": [
+    "alcohol"
+   ],
+   "note": "Known semantic false positive: raitis is both 'sober' and 'fresh (air)'; Voikko gives one lemma for both, so no word-level matcher can tell them apart (Kotus lists raitisilma, raitisilmaventtiili)."
+  }
+ ]
+}

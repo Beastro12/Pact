@@ -1,0 +1,60 @@
+{
+  "alcohol": {
+    "lemmas": [
+      "alkoholi", "alkoholisti", "alkoholismi", "alkoholisoitua", "olut", "kalja", "viina", "viini", "lonkero", "siideri", "viski", "drinkki", "vodka", "samppanja",
+      "konjakki", "rommi", "likööri", "raitis", "tipaton", "krapula", "krapulainen", "känni", "ryypätä", "ryyppy", "juopotella"
+    ],
+    "compounds": [],
+    "phrases": [["kuiva", "tammikuu"]],
+    "unknownStems": ["kossu", "bisse", "skump"],
+    "english": ["alcohol", "alcoholic", "drinking", "beer", "beers", "wine", "wines", "booze", "liquor", "spirits", "sober", "dry january", "hangover*"],
+    "notAbout": {
+      "viini+marja": "INF: viinimarja is a currant; head noun marja 'berry'. Kotus lists viinimarja, viinimarjamehu, viinimarjapensas.",
+      "viini+etikka": "INF: viinietikka is vinegar; head noun etikka 'vinegar'.",
+      "viini+rypäle": "INF: viinirypäle is a grape; head noun rypäle 'cluster, grape'."
+    }
+  },
+  "cannabis": {
+    "lemmas": ["kannabis", "hasis", "marihuana"],
+    "compounds": [],
+    "phrases": [],
+    "unknownStems": ["pössy", "gandza", "ganja", "jointt", "jointi", "weed", "marijuana"],
+    "english": ["cannabis", "weed", "marijuana", "hash", "joint", "joints", "smoking weed"],
+    "notAbout": {}
+  },
+  "gaming": {
+    "lemmas": ["peli", "pelata", "pelailu", "konsoli", "nintendo"],
+    "compounds": [],
+    "phrases": [],
+    "unknownStems": ["pleikka", "playstation", "xbox", "fortnite"],
+    "english": ["gaming", "games", "video games", "playstation*", "xbox*", "console", "gamer"],
+    "notAbout": {}
+  },
+  "nicotine": {
+    "lemmas": [
+      "tupakka", "tupakoida", "tupakointi", "nuuska", "nuuskata", "rööki", "savuke", "sätkä", "nikotiini", "sikari",
+      "savuton", "tupakaton"
+    ],
+    "compounds": [],
+    "phrases": [],
+    "unknownStems": ["snus", "vape", "veip", "röök"],
+    "english": ["nicotine", "smoking", "cigarettes", "cigarette", "snus", "vape", "vaping", "tobacco", "pouches", "nicotine pouches", "quit smoking"],
+    "notAbout": {}
+  },
+  "phone": {
+    "lemmas": ["puhelin", "kännykkä", "känny"],
+    "compounds": [["ruutu", "aika"]],
+    "phrases": [],
+    "unknownStems": ["scroll", "skroll", "doomscroll"],
+    "english": ["phone", "screen time", "doomscrolling", "scrolling", "smartphone", "mobile", "mobile internet"],
+    "notAbout": {}
+  },
+  "social": {
+    "lemmas": ["some", "somettaa", "instagram", "facebook", "youtube", "twitter"],
+    "compounds": [],
+    "phrases": [["sosiaalinen", "media"]],
+    "unknownStems": ["tiktok", "snapchat", "reddit", "someil", "insta"],
+    "english": ["social media", "instagram*", "tiktok*", "facebook*", "twitter*", "snapchat*", "youtube*", "reddit*"],
+    "notAbout": {}
+  }
+}
