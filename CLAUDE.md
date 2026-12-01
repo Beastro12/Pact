@@ -19,7 +19,7 @@ Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.
 6. Claim tags on every factual claim in docs, reports and in-app benefit content: `VER` checked against a source, `INF` concluded, `UNV` not confirmed, `P` owner said it.
 7. At ~80% of a usage window: start nothing new, finish, merge, write a RESUME POINT.
 8. Subagent work goes in a written brief: rules, tasks in priority order with "done when", tests, report format with claim tags.
-9. Park blockers with a note and move on. Ask the owner only about his decisions: irreversible changes, plan changes, his phone or accounts.
+9. **No second-tier substitutes (P, 1 Dec 2026).** If a blocker stops work from being done properly (network, access, tools), remove the blocker: ask for the access now if the owner is reachable. If not, mark the task BLOCKED (not done, not merged as done). Never ship a lesser substitute (e.g. downgrading claims instead of checking sources, judging Finnish from memory instead of using a dictionary). Otherwise park blockers with a note and move on. Ask the owner only about his decisions: irreversible changes, plan changes, his phone or accounts.
 10. Owner reports: decision first, ~15 lines, short sentences, QA block (CHECKED / ASSUMED / DIVERGED). Owner steps: one command per step, where to type it, what he should see. Never mix shell commands and chat text in one block.
 11. Small releasable steps. Walking skeleton first.
 
@@ -27,7 +27,7 @@ Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.
 1. No data leaves the device except owner-triggered Export/Backup. CSP `connect-src 'self'` + E2E test failing on any outside-origin request. Only exception: Phase 5 push sender (subscription + reminder time only).
 2. "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related." on the contract screen and in every export.
 3. Alcohol guard before locking, must be acknowledged. Unit tested.
-4. Nicotine entry links Stumppi (stumppi.fi, 0800 148 484). Hours `UNV` until rechecked.
+4. Nicotine entry links the Finnish quit-smoking service (was Stumppi at stumppi.fi; since 2026 stumppi.fi redirects to hengitysliitto.fi, VER 1 Dec). The current name, URL, number and hours must be verified at the source and quoted in docs/sources.md.
 5. Imports untrusted: Zod-validated, rendered as text never HTML, >200 KB rejected, malicious-payload test.
 6. Benefit with no tag fails validation. `VER` with no source fails validation.
 
