@@ -1,0 +1,193 @@
+{
+  "key": "nicotine",
+  "name": "Nicotine",
+  "aliases": [
+    "nicotine",
+    "smoking",
+    "cigarettes",
+    "cigarette",
+    "snus",
+    "vape",
+    "vaping",
+    "tobacco",
+    "pouches",
+    "nicotine pouches"
+  ],
+  "sourcesCheckedOn": "2026-12-01",
+  "benefits": [
+    {
+      "id": "nic-peak",
+      "dimension": "mood",
+      "text": "Many people find week 1 the hardest. One study reported that nicotine receptor levels in smokers peak around now, then settle.",
+      "windowStartDay": 1,
+      "windowEndDay": 7,
+      "tag": "UNV",
+      "source": {
+        "title": "Nicotinic receptor levels after smoking cessation (PMC2796827)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2796827"
+      },
+      "howItFeels": "Restless, short-tempered, thinking about it a lot.",
+      "lookFor": "Cravings often feel strongest around now. That is expected, not failure.",
+      "helpIt": "Plan the after-meal and after-work slots. Walk, sugar-free gum, or water in hand.",
+      "whatItAdds": "A plan for craving slots also helps you handle tense moments at work without stepping out."
+    },
+    {
+      "id": "nic-normal",
+      "dimension": "brain",
+      "text": "One study reported receptor levels returning toward normal by about three to four weeks.",
+      "windowStartDay": 14,
+      "windowEndDay": 28,
+      "tag": "UNV",
+      "source": {
+        "title": "Nicotinic receptor imaging in smokers (J Nucl Med 2007;48(11):1829)",
+        "url": "https://jnm.snmjournals.org/content/48/11/1829.short"
+      },
+      "howItFeels": "Cravings come less often and pass faster.",
+      "lookFor": "Count cravings per day. The number often trends down.",
+      "helpIt": "Keep the same coping action you used in week one.",
+      "whatItAdds": "A calmer head makes it easier to focus."
+    },
+    {
+      "id": "nic-cue",
+      "dimension": "self",
+      "text": "Cravings tied to places and situations have been reported to outlast the receptor change.",
+      "windowStartDay": 1,
+      "windowEndDay": 90,
+      "tag": "UNV",
+      "howItFeels": "A sudden pull in a familiar spot: the balcony, the car, the coffee.",
+      "lookFor": "Note where each craving happens. Patterns show up fast.",
+      "helpIt": "Change one cue: new coffee spot, new break routine.",
+      "whatItAdds": "Knowing your cues means fewer surprises at work breaks and social events."
+    },
+    {
+      "id": "nic-sleep",
+      "dimension": "sleep_energy",
+      "text": "Sleep may be rough first, then settle.",
+      "windowStartDay": 3,
+      "windowEndDay": 21,
+      "tag": "INF",
+      "howItFeels": "Restless nights early on.",
+      "lookFor": "Rate your sleep each morning.",
+      "helpIt": "No caffeine late in the day.",
+      "whatItAdds": "Better sleep lifts your mood and energy."
+    },
+    {
+      "id": "nic-breath",
+      "dimension": "body",
+      "text": "Breathing, smell and taste may feel better over the first weeks.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Small things: food tastes stronger, stairs feel easier.",
+      "lookFor": "Take the same stairs on day 1 and day 30.",
+      "helpIt": "Walk a little every day.",
+      "whatItAdds": "Easier breathing makes exercise more likely."
+    },
+    {
+      "id": "nic-money",
+      "dimension": "money",
+      "text": "Money stays in your account.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "You will see it in your bank app, not in your body.",
+      "lookFor": "Compare last month's nicotine spend in your bank app with this month's.",
+      "helpIt": "Move the daily amount to savings each week.",
+      "whatItAdds": "Savings can fund something you have been putting off.",
+      "amountFormula": "dailySpend×day"
+    },
+    {
+      "id": "nic-time",
+      "dimension": "time",
+      "text": "You may get your break time back for other things.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Breaks feel different without the ritual.",
+      "lookFor": "Count how many breaks you used to take in a day.",
+      "helpIt": "Replace one break with a short walk.",
+      "whatItAdds": "Time back can become movement or rest."
+    },
+    {
+      "id": "nic-mood",
+      "dimension": "mood",
+      "text": "Irritability may ease after the first weeks.",
+      "windowStartDay": 10,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Less snappy, more even.",
+      "lookFor": "Watch your mood score over 7 days.",
+      "helpIt": "When tense, slow your breathing for one minute.",
+      "whatItAdds": "An even mood is easier on the people around you."
+    },
+    {
+      "id": "nic-social",
+      "dimension": "social",
+      "text": "You may be able to stay at the table without needing to step out.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Odd at first when others step out.",
+      "lookFor": "Notice conversations you stayed for.",
+      "helpIt": "Tell one friend what you are doing.",
+      "whatItAdds": "Staying present helps friendships."
+    },
+    {
+      "id": "nic-work",
+      "dimension": "work",
+      "text": "Your focus may hold longer without breaks driven by cravings.",
+      "windowStartDay": 18,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Work blocks run longer.",
+      "lookFor": "Time how long you can work without getting up.",
+      "helpIt": "Use a timer for 45-minute blocks.",
+      "whatItAdds": "Longer focus can mean fewer late hours."
+    },
+    {
+      "id": "nic-self",
+      "dimension": "self",
+      "text": "By now you have handled many hard moments without nicotine.",
+      "windowStartDay": 25,
+      "windowEndDay": 60,
+      "tag": "INF",
+      "howItFeels": "Proud some moments, doubtful others.",
+      "lookFor": "List one hard moment you got through without it.",
+      "helpIt": "Tell one person about that moment.",
+      "whatItAdds": "Knowing you handled stress this way helps at work when pressure rises."
+    },
+    {
+      "id": "nic-joy",
+      "dimension": "joy",
+      "text": "Taste and smell may bring more pleasure from food and everyday things.",
+      "windowStartDay": 20,
+      "windowEndDay": 60,
+      "tag": "INF",
+      "howItFeels": "Meals may taste better.",
+      "lookFor": "Name one thing you enjoyed eating this week.",
+      "helpIt": "Cook one thing you like.",
+      "whatItAdds": "Shared meals become more enjoyable."
+    }
+  ],
+  "notes": [
+    {
+      "id": "nic-note-dopa",
+      "text": "Nicotine is a drug with receptor effects. Behaviours such as the routine and cues also matter.",
+      "tag": "INF"
+    },
+    {
+      "id": "nic-note-med",
+      "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
+      "tag": "INF"
+    }
+  ],
+  "support": [
+    {
+      "name": "Stumppi (stop-smoking support)",
+      "url": "https://stumppi.fi",
+      "phone": "0800 148 484",
+      "hours": "Not confirmed. Check stumppi.fi for current opening hours.",
+      "hoursTag": "UNV"
+    }
+  ]
+}

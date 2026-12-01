@@ -113,3 +113,21 @@
 - Phase 2: code lead + content lead running in separate worktrees (check `git worktree list`).
 - Phase 1 owner checklist: not sent yet as a blocking item; will be batched with the Phase 2 gate checklist for the morning.
 - Next step: each lead's report → a different reviewer per diff → merge content first, then code → gate (remove worktrees first) → push main → morning summary.
+
+## 1 Dec 2026 night — Phase 2 content lead done
+- 00b9ee3: six habit files + _general.json, 12–13 benefits each, 9–10 dimensions each, library test 44/44. VER count 0: every source host is blocked by the network (ENOTFOUND, VER). All former VER rows downgraded to UNV per the build prompt; no VER from memory.
+- Parked for owner: allow research hosts (STATE.md morning decision 1). Content reviewer running.
+
+### RESUME POINT
+- Content: 00b9ee3 under review. Code lead still running.
+- Next step: content review → fixes if needed → merge content → wait for code lead → code review → merge → push → morning summary.
+
+## 1–2 Dec 2026 night — Phase 2 content merged
+- Content lead: 00b9ee3 → ba80992 (F1–F12) → 2fa47e4 (round 2: alcohol warning from day 1, aliases restored) → dfafb31 (alc-mood "Call 112"). Reviewer: approve-with-fixes ×2, then approve. Orchestrator checked the one-line dfafb31 diff.
+- Library: 6 habits × 12–13 benefits, 9–10 dimensions each, ≥3 windows starting day ≥15 per habit. 0 VER (all source hosts blocked; former VER → UNV). Library test 53/53.
+- Merge gate (clean worktree outside the repo, because the code lead's worktree sits inside it): exit 0. Unit 104, check-no-urls OK, WebKit E2E 21/21. VER.
+- Gating from /home/user/pact-gate is the pattern while a lead works inside .claude/worktrees.
+
+### RESUME POINT
+- Content merged to main. Code lead still running (worktree agent-a249ba6b0c54340b5, based on b2cddfb; it must merge main to pick up the real library files).
+- Next step: code lead report → reviewer → merge gate in /home/user/pact-gate → push → morning summary + batched phone checklist.

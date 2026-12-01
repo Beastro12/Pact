@@ -1,0 +1,25 @@
+{
+  "sourcesCheckedOn": "2026-12-01",
+  "notes": [
+    {
+      "id": "gen-dopamine-fasting",
+      "text": "Experts have questioned whether 'dopamine fasting' works the way its name suggests. Staying away from a habit likely works on receptors for drugs and on cues for behaviours.",
+      "tag": "UNV"
+    },
+    {
+      "id": "gen-30day",
+      "text": "Thirty days is the working window you chose, not a proven threshold.",
+      "tag": "P"
+    },
+    {
+      "id": "gen-lembke",
+      "text": "Psychiatrist Anna Lembke (Stanford) has been reported to suggest a 30-day abstinence trial.",
+      "tag": "UNV"
+    },
+    {
+      "id": "gen-med",
+      "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
+      "tag": "INF"
+    }
+  ]
+}

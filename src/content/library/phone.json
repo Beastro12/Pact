@@ -1,0 +1,173 @@
+{
+  "key": "phone",
+  "name": "Phone and screen time",
+  "aliases": [
+    "phone",
+    "screen time",
+    "doomscrolling",
+    "scrolling",
+    "smartphone",
+    "mobile",
+    "mobile internet"
+  ],
+  "sourcesCheckedOn": "2026-12-01",
+  "benefits": [
+    {
+      "id": "pho-study",
+      "dimension": "mood",
+      "text": "One study reported that blocking mobile internet for two weeks improved well-being, mental health and sustained attention. Most people improved on at least one measure.",
+      "windowStartDay": 1,
+      "windowEndDay": 14,
+      "tag": "UNV",
+      "source": {
+        "title": "Blocking mobile internet for two weeks (PNAS Nexus 2025)",
+        "url": "https://academic.oup.com/pnasnexus/article/4/2/pgaf017/8016017"
+      },
+      "howItFeels": "Strange at first. You reach for it and it's not useful.",
+      "lookFor": "Compare your mood on day 1 and day 14.",
+      "helpIt": "Turn off mobile data or use a block app.",
+      "whatItAdds": "Early gains show it is worth it."
+    },
+    {
+      "id": "pho-attn",
+      "dimension": "brain",
+      "text": "Your attention may hold longer.",
+      "windowStartDay": 7,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Reading or working feels less scattered.",
+      "lookFor": "Time how long you can focus on one task.",
+      "helpIt": "Use a 25-minute focus timer.",
+      "whatItAdds": "Better focus helps at work."
+    },
+    {
+      "id": "pho-time",
+      "dimension": "time",
+      "text": "You may get time back.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Gaps appear where you used to scroll.",
+      "lookFor": "Compare your screen-time report.",
+      "helpIt": "Fill the first gap with a set action.",
+      "whatItAdds": "Time back goes to people or rest."
+    },
+    {
+      "id": "pho-sleep",
+      "dimension": "sleep_energy",
+      "text": "You may fall asleep sooner without late scrolling.",
+      "windowStartDay": 3,
+      "windowEndDay": 21,
+      "tag": "INF",
+      "howItFeels": "Bed feels calmer.",
+      "lookFor": "Note when you fall asleep.",
+      "helpIt": "Charge the phone outside the bedroom.",
+      "whatItAdds": "Better sleep lifts everything."
+    },
+    {
+      "id": "pho-mood",
+      "dimension": "mood",
+      "text": "Your mood may be steadier.",
+      "windowStartDay": 5,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Less restless.",
+      "lookFor": "Watch your 7-day mood.",
+      "helpIt": "Take a walk without the phone.",
+      "whatItAdds": "Calmer mood helps your relationships."
+    },
+    {
+      "id": "pho-social",
+      "dimension": "social",
+      "text": "You may be more present with people.",
+      "windowStartDay": 3,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Conversations feel fuller.",
+      "lookFor": "Notice how often you glance at the phone.",
+      "helpIt": "Leave the phone in another room at dinner.",
+      "whatItAdds": "Presence strengthens relationships."
+    },
+    {
+      "id": "pho-work",
+      "dimension": "work",
+      "text": "You may get more done with fewer interruptions.",
+      "windowStartDay": 18,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Longer stretches of focus.",
+      "lookFor": "Count tasks done each day.",
+      "helpIt": "Keep the phone out of reach while working.",
+      "whatItAdds": "Output builds confidence."
+    },
+    {
+      "id": "pho-body",
+      "dimension": "body",
+      "text": "Neck strain may ease and you may move more.",
+      "windowStartDay": 3,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "Looser neck and shoulders.",
+      "lookFor": "Rate neck and shoulder tension 1–5 on day 1 and day 14.",
+      "helpIt": "Look up and stretch hourly.",
+      "whatItAdds": "A loose neck makes long work days and sleep more comfortable."
+    },
+    {
+      "id": "pho-money",
+      "dimension": "money",
+      "text": "You may make fewer impulse purchases and in-app buys.",
+      "windowStartDay": 1,
+      "windowEndDay": 30,
+      "tag": "INF",
+      "howItFeels": "You will see it in your bank app, not in your body.",
+      "lookFor": "Compare last month's in-app spend in your bank app with this month's.",
+      "helpIt": "Move the daily amount to savings weekly.",
+      "whatItAdds": "Savings can fund something else.",
+      "amountFormula": "dailySpend×day"
+    },
+    {
+      "id": "pho-joy",
+      "dimension": "joy",
+      "text": "Boredom can turn into curiosity.",
+      "windowStartDay": 20,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Boring at first, then interesting.",
+      "lookFor": "Name one thing you noticed.",
+      "helpIt": "Carry a book.",
+      "whatItAdds": "Things you notice become things to talk about with people."
+    },
+    {
+      "id": "pho-self",
+      "dimension": "self",
+      "text": "Putting the phone down on purpose has become something you can do.",
+      "windowStartDay": 24,
+      "windowEndDay": 60,
+      "tag": "INF",
+      "howItFeels": "Easier than week one, with off days.",
+      "lookFor": "Count phone-free meals or walks this week.",
+      "helpIt": "Pick one daily moment that is always phone-free.",
+      "whatItAdds": "Phone-free moments make time for people and sleep."
+    },
+    {
+      "id": "pho-cue",
+      "dimension": "self",
+      "text": "Reaching for the phone often eases as the routine changes.",
+      "windowStartDay": 7,
+      "windowEndDay": 45,
+      "tag": "INF",
+      "howItFeels": "Hand moves before you decide.",
+      "lookFor": "Count how often you reach for it.",
+      "helpIt": "Move the apps off the home screen.",
+      "whatItAdds": "Fewer automatic checks means fewer broken conversations and tasks."
+    }
+  ],
+  "notes": [
+    {
+      "id": "pho-note-med",
+      "text": "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.",
+      "tag": "INF"
+    }
+  ],
+  "support": []
+}
