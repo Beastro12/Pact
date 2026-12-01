@@ -7,7 +7,9 @@
     "tiktok",
     "facebook",
     "twitter",
-    "snapchat"
+    "snapchat",
+    "youtube",
+    "reddit"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
@@ -25,7 +27,7 @@
       "howItFeels": "Restless hands, a pull to check.",
       "lookFor": "Rate your mood each day for the first week.",
       "helpIt": "Log out of the apps on your phone.",
-      "whatItAdds": "An early change in mood can keep you going."
+      "whatItAdds": "A calmer first week can make it easier to answer messages and plan to see people in person."
     },
     {
       "id": "soc-six",
@@ -147,7 +149,7 @@
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare spend on impulse buys at the start with day 30.",
+      "lookFor": "Compare last month's impulse spend in your bank app with this month's.",
       "helpIt": "Move the daily amount to savings weekly.",
       "whatItAdds": "Savings can fund something you chose.",
       "amountFormula": "dailySpend×day"

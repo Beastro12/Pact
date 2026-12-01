@@ -78,8 +78,7 @@ describe("benefit library", () => {
         for (const b of money) {
           expect(b.amountFormula).toBe("dailySpend×day");
           const all = [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds].join(" ");
-          expect(all).not.toMatch(/€|\beur\b|euros?\b|\d\s*(e|eur)\b/i);
-          expect(b.text).not.toMatch(/\d/);
+          expect(all).not.toMatch(/\d|€|euro|\beur\b/i);
         }
       });
 
@@ -112,6 +111,17 @@ describe("benefit library", () => {
     const blob = JSON.stringify(alc.benefits).toLowerCase();
     expect(blob).not.toMatch(/safe to (stop|quit)|stopping is safe|cold turkey|on your own|no need to see/);
     expect(alc.notes.some((n) => /doctor/i.test(n.text))).toBe(true);
+  });
+
+  it("alcohol shows a day-1 medical warning with 112", () => {
+    const alc = entries.find((e) => e.key === "alcohol")!.entry;
+    const day1 = alc.benefits
+      .filter((b) => b.windowStartDay === 1)
+      .flatMap((b) => [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds]);
+    const pool = [...alc.notes.map((n) => n.text), ...day1].filter((t) => /shaky|sweaty/.test(t) && /112/.test(t));
+    expect(pool.length).toBeGreaterThan(0);
+    expect(alc.notes.some((n) => /shaky|sweaty/.test(n.text) && /112/.test(n.text))).toBe(true);
+    expect(alc.benefits.some((b) => b.windowStartDay === 1 && /shaky|sweaty/.test(b.howItFeels) && /112/.test(b.howItFeels))).toBe(true);
   });
 
   it("every file carries the full rule-2 sentence", () => {

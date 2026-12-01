@@ -6,14 +6,15 @@
     "games",
     "video games",
     "playstation",
-    "xbox"
+    "xbox",
+    "console"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {
       "id": "gam-urge",
       "dimension": "self",
-      "text": "The urge to open the game comes in waves, and each wave passes.",
+      "text": "The urge to open the game comes in waves, and each wave usually passes.",
       "windowStartDay": 1,
       "windowEndDay": 30,
       "tag": "INF",
@@ -61,7 +62,7 @@
     {
       "id": "gam-mood",
       "dimension": "mood",
-      "text": "Irritability may ease. Frustration from games stops carrying into your day.",
+      "text": "Irritability may ease. Frustration from games may stop carrying into your day.",
       "windowStartDay": 5,
       "windowEndDay": 30,
       "tag": "INF",

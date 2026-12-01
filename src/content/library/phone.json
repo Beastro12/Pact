@@ -7,6 +7,7 @@
     "doomscrolling",
     "scrolling",
     "smartphone",
+    "mobile",
     "mobile internet"
   ],
   "sourcesCheckedOn": "2026-12-01",
@@ -119,7 +120,7 @@
       "windowEndDay": 30,
       "tag": "INF",
       "howItFeels": "You will see it in your bank app, not in your body.",
-      "lookFor": "Compare spend at the start with day 30.",
+      "lookFor": "Compare last month's in-app spend in your bank app with this month's.",
       "helpIt": "Move the daily amount to savings weekly.",
       "whatItAdds": "Savings can fund something else.",
       "amountFormula": "dailySpend×day"
