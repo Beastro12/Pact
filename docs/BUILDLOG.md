@@ -51,3 +51,8 @@
 
 ## 1 Dec 2026 — moved to Beastro12/Pact
 - Owner created public repo Beastro12/Pact (P). History moved with subtree split (10 commits). Workflows moved to root; deploy runs the full gate before upload (fixes reviewer nit 9).
+- First runs on Beastro12/Pact (0a3f450): "Pact gate" success, "Pact spike (Pages)" success incl. deploy job. VER (runs 46600843899, 46600843934). Could not fetch the live URL from the sandbox (proxy). Owner confirms on phone.
+
+### RESUME POINT
+- Phase 0: deployed. Waiting on owner's iPhone spike checklist results (pasted "Copy results" + answers to the restart test).
+- Next step: record results as VER in STATE.md ((a) install, (b) storage survives close + restart, (c) persist() value, (d) push permission). Decide Phase 5 go/park. Write Phase 1 brief. Bump GitHub Actions majors (Node 20 deprecation) in Phase 1.
