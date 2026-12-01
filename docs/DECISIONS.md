@@ -54,3 +54,9 @@ Format: options · choice · reason · reversibility · tag.
 
 ## D-010 Spike base path './'
 - The repo is Beastro12/Mise (capital M), so the Pages URL casing is UNV. Relative base avoids hard-coding it. Reviewer finding 6.
+
+## D-011 Pact moves to its own repo — OWNER DECIDED (P, 1 Dec 2026). Reverses D-001.
+- Mise AGENTS.md: "Don't start a different project here, not even in a subfolder." (VER). Missed at first because the session started on a branch without that rule.
+- Owner created public Beastro12/Pact. Moved with `git subtree split --prefix=pact` (history kept). Workflows moved to the repo root and paths adjusted.
+- D-004 now applies to the Pact repo: Pages, source GitHub Actions, deploys from `main` after the full gate.
+- The Mise branch `claude/pact-habit-tracker-6xqjoj` is obsolete; Mise main never had Pact. Mise's Pages setting can be turned off by the owner.

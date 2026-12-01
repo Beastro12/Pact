@@ -4,8 +4,8 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 0 — Setup and iOS spike.** Status: code merged on branch (gate green). Waiting for spike deploy and owner's iPhone checklist.
-Branch: `claude/pact-habit-tracker-6xqjoj` (repo beastro12/mise, folder `pact/`).
+**Phase 0 — Setup and iOS spike.** Status: code done, gate green, moved to its own repo. Waiting for spike deploy and owner's iPhone checklist.
+Repo: Beastro12/Pact (public), branch `main`. Spike URL (expected, INF): https://beastro12.github.io/Pact/
 
 ## Owner's answers — do not ask again (P, given 30 Nov 2026)
 
@@ -24,13 +24,13 @@ Branch: `claude/pact-habit-tracker-6xqjoj` (repo beastro12/mise, folder `pact/`)
 | Build team | Lean: orchestrator, one build lead, separate reviewer per merge |
 
 ## Open questions for the owner (only his decisions)
-1. ~~Location~~: `pact/` folder accepted (owner said run the plan as written, 30 Nov 2026, P).
-2. ~~Hosting~~: owner enabled GitHub Pages, source GitHub Actions (30 Nov 2026, P). Could not verify via API (proxy blocks the pages endpoint). Possible snag (INF): the `github-pages` environment usually only allows deploys from `main`; our branch may be refused.
+1. ~~Location~~: own public repo Beastro12/Pact (owner, 1 Dec 2026, P). D-011.
+2. ~~Hosting~~: GitHub Pages on Beastro12/Pact, source GitHub Actions, deploys from main (owner, 1 Dec 2026, P).
 3. **Lock-in reading** (from build prompt, `INF`): after locking, returns and rule text change only via a dated amendment with a reason. Confirm at the Phase 1 gate.
 
 ## Resume procedure
 1. Read this file, then the last `RESUME POINT` in `docs/BUILDLOG.md`.
-2. `git status`, `git worktree list`, `ls pact/` — check what is really on disk.
+2. `git status`, `git worktree list`, `ls` — check what is really on disk.
 3. Do not re-spawn an agent for work that is already on disk. Review or merge it instead.
 4. Continue from the RESUME POINT's "next step".
 

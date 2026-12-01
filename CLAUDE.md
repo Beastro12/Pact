@@ -1,7 +1,6 @@
-# Pact — rules for every agent working in `pact/`
+# Pact — rules for every agent working in this repo
 
-Pact is a phone-first PWA for 30-day habit pacts. It lives in `pact/` inside the Mise repo (see docs/DECISIONS.md D-001).
-It is a separate Vite app. **The Mise root `AGENTS.md` Next.js warning does not apply here.** Nothing in `pact/` imports from Mise `src/`, and Mise never imports from `pact/`.
+Pact is a phone-first PWA for 30-day habit pacts. Repo: Beastro12/Pact (public). It was moved here from Beastro12/Mise with history on 1 Dec 2026 (D-011); Mise is Aitta-only. Nothing here may depend on Mise.
 
 Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.md` → check what is actually on disk.
 
@@ -14,7 +13,7 @@ Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.
 ## Rules (condensed)
 1. State lives in files: STATE.md, docs/BUILDLOG.md (RESUME POINT after every gate), docs/DECISIONS.md.
 2. One owner per path. `src/shared/types/` and the data schema change only through the orchestrator.
-3. Worktree per lead. Merge `--no-ff --no-commit`, run `npm run gate` inside `pact/`, commit only on exit 0. Main always builds.
+3. Worktree per lead. Before running the gate, make sure no agent worktree sits inside the repo folder (lint would scan it). Merge `--no-ff --no-commit`, run `npm run gate`, commit only on exit 0. Main always builds.
 4. Diagnose before fixing. Failing test first, record the failure, then fix.
 5. E2E runs in Playwright **WebKit** on every merge. Owner's real-iPhone checklist at every phase gate. Not done until he ran it on his phone.
 6. Claim tags on every factual claim in docs, reports and in-app benefit content: `VER` checked against a source, `INF` concluded, `UNV` not confirmed, `P` owner said it.
@@ -37,7 +36,7 @@ Vite + TypeScript strict + Preact, vite-plugin-pwa, Dexie (IndexedDB), Zod, Vite
 
 ## Layout (target; created in Phase 0–1)
 ```
-pact/
+./
   CLAUDE.md  STATE.md
   docs/BUILDLOG.md  docs/DECISIONS.md  docs/briefs/  docs/OWNER_GUIDE.md (Phase 6)
   spike/                 Phase 0 throwaway iOS spike (deleted after Phase 1)
@@ -46,5 +45,6 @@ pact/
   src/                   app
   tests/unit  tests/e2e
   sponsor/PROJECT_INSTRUCTIONS.md (Phase 4)
-  scripts/gate.sh        typecheck, lint, unit, build, E2E
+  scripts/gate.sh        typecheck, lint, unit, build, URL check, E2E
+  .github/workflows/     pact.yml (gate on push/PR), pact-pages.yml (gate + deploy spike from main)
 ```

@@ -48,3 +48,6 @@
 ### RESUME POINT
 - Phase 0 code done and green, but in the wrong repo. Waiting on owner: a separate repo for Pact.
 - Next step: add the new repo, move `pact/` with history (`git subtree split --prefix=pact`), move the two workflows into it, re-run gate + deploy there. Then this branch can be dropped; Mise main never had Pact.
+
+## 1 Dec 2026 — moved to Beastro12/Pact
+- Owner created public repo Beastro12/Pact (P). History moved with subtree split (10 commits). Workflows moved to root; deploy runs the full gate before upload (fixes reviewer nit 9).
