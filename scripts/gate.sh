@@ -20,16 +20,10 @@ npm run test:unit
 step "build (app)"
 npm run build
 
-step "build (spike)"
-npm run build:spike
-
-step "assemble Pages site (app at root, spike under spike/)"
-npm run build:site
-
-step "static check: no network URLs in dist, dist-spike and site (incl. service workers)"
+step "static check: no network URLs in dist (incl. the service worker)"
 npm run check:urls
 
-# E2E only serves what is built above (no rebuild), so the bytes tested are the bytes uploaded.
+# E2E only serves what is built above (no rebuild), so the bytes tested are the bytes uploaded (dist/).
 step "e2e (webkit)"
 npm run test:e2e
 

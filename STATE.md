@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 1 — Walking skeleton.** Status: brief written, build lead starting. Phase 0 spike fully passed on owner's iPhone.
+**Phase 2 — Library and timeline.** Status: merged and deployed (2 Dec 2026, night). Phase 1+2 owner phone checklist pending (below). Next: Phase 3.
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
@@ -21,6 +21,18 @@ Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deploy
 
 ## Morning decisions for the owner (parked overnight)
 1. **Allow research hosts so sources can be checked.** The content lead couldn't open any source (DNS blocked by the environment's network policy, VER). Needed hosts: pmc.ncbi.nlm.nih.gov, pubmed.ncbi.nlm.nih.gov, jnm.snmjournals.org, academic.oup.com, www.nber.org, stumppi.fi (+ exact URLs to find for Mayo Clinic, Harvard Health, Psychology Today, recoveryanswers.org). Until then every study claim in the library is UNV (honest downgrade, not an error). Approval is a prompt on his side, so it waits for him.
+
+## Owner phone checklist — Phases 1+2 (batched; do when convenient, does not block Phase 3)
+1. Delete the old "Pact spike" icon (press and hold → Remove App → Delete from Home Screen).
+2. Safari → https://beastro12.github.io/Pact/ → Share → Add to Home Screen → Add. Open Pact from the new icon.
+3. Pacts → New pact → name "Phone" → abstain → why → Returns (prefilled, tags shown) → remove one → length 30 → review shows the contract sentence + not-medical-advice line → Lock in.
+4. Today: Day 1 of 30, craving slider, slip toggle + note, mood/sleep/energy, journal by dictation (tap mic on keyboard) → Save. Close the app, reopen: values still there.
+5. Tap "Timeline": benefit cards, filter chips, scroll to day 30.
+6. New pact named "Olutta" → pick the habit in "Which of these fits?" → review shows the alcohol warning, Lock stays grey until "I've read this" is ticked. (Lock it or leave the draft.)
+7. New pact named "Nuuska" → review shows the Stumppi line; tap it, Safari opens stumppi.fi.
+8. Turn on airplane mode, open Pact: it still works.
+9. Confirm or change: contract sentence wording, and that name/start date/rule/returns/daily spend freeze at lock (D-013).
+Reply with anything that looked wrong; "all fine" is enough otherwise.
 
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."

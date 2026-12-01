@@ -6,24 +6,22 @@
 // Flags: http(s):// and ws(s):// URLs, and protocol-relative //host.tld URLs. It fails closed: a false
 // positive means adding a reasoned, file-scoped allowlist entry, never loosening the pattern.
 //
-// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist, dist-spike and site)
-import { readdirSync, readFileSync, statSync } from "node:fs";
+// Usage: node scripts/check-no-urls.mjs [dir ...]   (default: dist)
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Each entry: the exact string, the files it may appear in ("<scan dir name>/<path inside it>"), and why.
-// `site` is the assembled Pages artifact: a copy of dist at its root and of dist-spike under spike/.
-const APP_JS = String.raw`(dist|site)/assets/index-[\w-]+\.js`;
-const SPIKE_JS = String.raw`(dist-spike|site/spike)/assets/index-[\w-]+\.js`;
-const WORKBOX = String.raw`(dist|site)/workbox-[\w-]+\.js`;
+const APP_JS = String.raw`dist/assets/index-[\w-]+\.js`;
+const WORKBOX = String.raw`dist/workbox-[\w-]+\.js`;
 const re = (...parts) => new RegExp(`^(?:${parts.join("|")})$`);
 
 const ALLOWED = [
-  // Dexie 4.4.7 error-message strings: text in thrown Errors, never fetched. VER (read in both bundles).
-  { url: "http://bit.ly/2kdckMn", files: re(APP_JS, SPIKE_JS) },
-  { url: "https://tinyurl.com/y2uuvskb", files: re(APP_JS, SPIKE_JS) },
+  // Dexie 4.4.7 error-message strings: text in thrown Errors, never fetched. VER.
+  { url: "http://bit.ly/2kdckMn", files: re(APP_JS) },
+  { url: "https://tinyurl.com/y2uuvskb", files: re(APP_JS) },
   // Preact: XML namespace identifiers passed to createElementNS. Identifiers, not requests.
   { url: "http://www.w3.org/2000/svg", files: re(APP_JS) },
   { url: "http://www.w3.org/1998/Math/MathML", files: re(APP_JS) },
@@ -34,9 +32,33 @@ const ALLOWED = [
   { url: "https://json-schema.org/draft/2020-12/schema", files: re(APP_JS) },
   { url: "http://json-schema.org/draft-07/schema#", files: re(APP_JS) },
   { url: "http://json-schema.org/draft-04/schema#", files: re(APP_JS) },
+  // Stumppi, the stop-smoking support line shown when the nicotine library file has no support line (src/lib/library.ts).
+  // A link the owner may tap (safety rule 4), never fetched.
+  { url: "https://stumppi.fi", files: re(APP_JS) },
   // Workbox: text inside a console.warn message in the service-worker helper bundle.
   { url: "https://bit.ly/wb-precache", files: re(WORKBOX) },
 ];
+
+// Benefit-library source links and support lines (src/content/library/*.json, or PACT_LIBRARY_DIR) are data the
+// owner may tap, shown as <a href>; the app never fetches them. Each https URL that appears as a string value in
+// those files is allowed in the app bundle, and only that exact string. Anything else still fails.
+const libraryDir = resolve(root, process.env.PACT_LIBRARY_DIR ?? "src/content/library");
+function libraryUrls() {
+  const found = new Set();
+  const visit = (v) => {
+    if (typeof v === "string") {
+      if (/^https:\/\/[^\s"'`)<>\\]+$/i.test(v)) found.add(v);
+    } else if (Array.isArray(v)) v.forEach(visit);
+    else if (v && typeof v === "object") Object.values(v).forEach(visit);
+  };
+  if (existsSync(libraryDir)) {
+    for (const f of readdirSync(libraryDir)) {
+      if (f.endsWith(".json") && statSync(join(libraryDir, f)).isFile()) visit(JSON.parse(readFileSync(join(libraryDir, f), "utf8")));
+    }
+  }
+  return found;
+}
+for (const url of libraryUrls()) ALLOWED.push({ url, files: re(APP_JS) });
 
 const SCAN_EXT = new Set([".js", ".mjs", ".html", ".webmanifest", ".json", ".css"]);
 // Absolute URLs with a network scheme (case-insensitive).
@@ -47,8 +69,10 @@ const PROTO_REL_RE = /(?<=["'`(=,])\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?=[/\s"'`)<>?
 
 // Bare scheme literals, the building blocks of a URL assembled at run time: a string that is exactly
 // "https://", "http://", "wss://", "ws://" or "//" in any quote style, or a template literal that starts
-// with a scheme and an interpolation (`https://${host}`). Never allowlisted: report where it is instead.
-const BARE_RE = /(["'`])(?:(?:https?|wss?):)?\/\/\1|`(?:https?|wss?):\/\/\$\{/gi;
+// with a scheme and an interpolation (`https://${host}`), or with a protocol-relative interpolation
+// (`//${host}`), or one that appends to something already built (`${scheme}//${host}`, i.e. "}//${").
+// Never allowlisted: report where it is instead.
+const BARE_RE = /(["'`])(?:(?:https?|wss?):)?\/\/\1|`(?:(?:https?|wss?):)?\/\/\$\{|\}\/\/\$\{/gi;
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -60,7 +84,7 @@ function* walk(dir) {
 
 const dirs = process.argv.slice(2).length
   ? process.argv.slice(2).map((d) => resolve(d))
-  : [join(root, "dist"), join(root, "dist-spike"), join(root, "site")];
+  : [join(root, "dist")];
 const offences = new Set();
 let filesScanned = 0;
 
@@ -79,6 +103,30 @@ for (const dir of dirs) {
   }
 }
 
+// Our own source (not dependencies, not tests): no network API calls at all. The dist bundle mixes in dependency
+// code that legitimately contains such names, so this scans src/ instead. Override the directory for a plant test
+// with PACT_SRC_DIR.
+// A bare `fetch` (not only a call: `const f = fetch`), `new Image` and `.src =` (an image load is a request) are
+// flagged too. There is no allowlist: current src has no legitimate hit. If one appears, add a reasoned,
+// file-scoped exception here rather than loosening the pattern.
+const NET_API_RE = /\bfetch\b|\bsendBeacon\b|\bXMLHttpRequest\b|\bWebSocket\s*\(|\bEventSource\s*\(|\bnew\s+Image\b|\.src\s*=(?!=)/g;
+const srcDir = resolve(process.env.PACT_SRC_DIR ?? join(root, "src"));
+let srcScanned = 0;
+if (existsSync(srcDir)) {
+  const srcWalk = function* (dir) {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) yield* srcWalk(p);
+      else if (/\.(?:ts|tsx|js|jsx|mjs)$/.test(name)) yield p;
+    }
+  };
+  for (const file of srcWalk(srcDir)) {
+    srcScanned++;
+    const text = readFileSync(file, "utf8");
+    for (const hit of text.match(NET_API_RE) ?? []) offences.add(`src/${relative(srcDir, file).split("\\").join("/")}: network API ${hit.trim()}`);
+  }
+}
+
 if (filesScanned === 0) {
   console.error("check-no-urls: no files scanned (did you build first?)");
   process.exit(2);
@@ -88,4 +136,4 @@ if (offences.size > 0) {
   for (const o of offences) console.error("  " + o);
   process.exit(1);
 }
-console.log(`check-no-urls: OK (${filesScanned} files scanned in ${dirs.length} dirs, ${ALLOWED.length} scoped allowlist entries)`);
+console.log(`check-no-urls: OK (${filesScanned} dist files scanned in ${dirs.length} dirs, ${srcScanned} src files checked for network APIs, ${ALLOWED.length} scoped allowlist entries)`);

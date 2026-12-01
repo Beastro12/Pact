@@ -30,7 +30,12 @@ export function Pacts() {
               Resume
             </button>
           ) : (
-            <p class="day">{dayLabel(dayStatus(p.startDate, p.lengthDays, today))}</p>
+            <>
+              <p class="day">{dayLabel(dayStatus(p.startDate, p.lengthDays, today))}</p>
+              <button type="button" onClick={() => navigate(`/pact/${encodeURIComponent(p.id)}`)}>
+                Timeline
+              </button>
+            </>
           )}
         </div>
       ))}

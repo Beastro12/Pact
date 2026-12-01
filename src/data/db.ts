@@ -3,14 +3,15 @@
  * too and skips (and reports) invalid records instead of crashing. The lock-in rule lives here.
  */
 import Dexie, { type EntityTable } from "dexie";
-import { DailyLog, Pact, SCHEMA_VERSION } from "../shared/types";
+import { isAlcoholPact } from "../lib/library";
+import { DailyLog, Pact, SCHEMA_VERSION, migrate } from "../shared/types";
 
 export interface MetaRow {
   key: string;
   value: unknown;
 }
 
-class PactDB extends Dexie {
+export class PactDB extends Dexie {
   pacts!: EntityTable<Pact, "id">;
   logs!: EntityTable<DailyLog, "date">;
   meta!: EntityTable<MetaRow, "key">;
@@ -18,6 +19,20 @@ class PactDB extends Dexie {
   constructor(name = "pact") {
     super(name);
     this.version(1).stores({ pacts: "id", logs: "date", meta: "key" });
+    // v2: same stores. The upgrade runs the shared migrations over the raw records (D-014: identity for 1 to 2),
+    // then stamps meta.schemaVersion. Data stamped with a newer schema makes migrate() throw, which aborts the
+    // upgrade and leaves the stored data untouched.
+    this.version(2)
+      .stores({ pacts: "id", logs: "date", meta: "key" })
+      .upgrade(async (tx) => {
+        const stamp = (await tx.table("meta").get("schemaVersion")) as MetaRow | undefined;
+        const from = typeof stamp?.value === "number" ? stamp.value : 1;
+        const [pacts, logs] = await Promise.all([tx.table("pacts").toArray(), tx.table("logs").toArray()]);
+        const migrated = migrate({ pacts, logs }, from);
+        await tx.table("pacts").bulkPut(migrated.pacts);
+        await tx.table("logs").bulkPut(migrated.logs);
+        await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
+      });
     this.on("populate", (tx) => {
       void tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
     });
@@ -82,20 +97,34 @@ function newId(): string {
 }
 
 export async function createDraft(input: DraftInput): Promise<Pact> {
-  const pact = Pact.parse({ ...input, id: newId(), returns: [], amendments: [], status: "draft" });
+  // Picked field by field: whatever else a caller passes (safetyAcks, returns, status, ...) never reaches the row.
+  const pact = Pact.parse({
+    name: input.name,
+    mode: input.mode,
+    ruleText: input.ruleText,
+    why: input.why,
+    lengthDays: input.lengthDays,
+    startDate: input.startDate,
+    id: newId(),
+    returns: [],
+    amendments: [],
+    status: "draft",
+  });
   await db.pacts.put(pact);
   return pact;
 }
 
 /** Fields that cannot change once a pact is locked (amendments arrive in Phase 3). */
 // name is in the contract sentence and startDate drives day N, so both freeze too. `why` stays editable.
-const FROZEN_AFTER_LOCK = ["name", "startDate", "ruleText", "returns", "mode", "lengthDays"] as const;
+const FROZEN_AFTER_LOCK = ["name", "startDate", "ruleText", "returns", "mode", "lengthDays", "dailySpendEur", "libraryKey"] as const;
 
 const EDITABLE_KEYS = new Set<string>([...FROZEN_AFTER_LOCK, "why"]);
 /** Never set through updateDraft. On a locked pact, naming one of these is a lock violation. */
 const PROTECTED_KEYS = new Set<string>(["id", "status", "lockedAt", "amendments"]);
 
-export type PactPatch = Partial<Pick<Pact, "why" | (typeof FROZEN_AFTER_LOCK)[number]>>;
+type Patchable = Pick<Pact, "why" | (typeof FROZEN_AFTER_LOCK)[number]>;
+/** `null` clears an optional field (dailySpendEur, libraryKey). */
+export type PactPatch = { [K in keyof Patchable]?: K extends "dailySpendEur" | "libraryKey" ? Patchable[K] | null : Patchable[K] };
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -104,6 +133,7 @@ export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
     const current = await readPact(id);
     const locked = current.status !== "draft";
     const clean: Record<string, unknown> = {};
+    const drop: string[] = [];
     // Whitelist at runtime: types do not stop a caller that casts.
     for (const [k, v] of Object.entries(patch)) {
       if (PROTECTED_KEYS.has(k) && locked) {
@@ -111,12 +141,17 @@ export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
       }
       if (!EDITABLE_KEYS.has(k)) throw new Error(`"${k}" is not an editable field.`);
       if (v === undefined) continue;
-      if (locked && (FROZEN_AFTER_LOCK as readonly string[]).includes(k) && !same(v, current[k as keyof Pact])) {
+      const cleared = v === null && (k === "dailySpendEur" || k === "libraryKey");
+      const incoming = cleared ? undefined : v;
+      if (locked && (FROZEN_AFTER_LOCK as readonly string[]).includes(k) && !same(incoming, current[k as keyof Pact])) {
         throw new LockedError(`This pact is locked. "${k}" can only change by a dated amendment.`);
       }
-      clean[k] = v;
+      if (cleared) drop.push(k);
+      else clean[k] = v;
     }
-    const next = Pact.parse({ ...current, ...clean });
+    const base: Record<string, unknown> = { ...current };
+    for (const k of drop) delete base[k];
+    const next = Pact.parse({ ...base, ...clean });
     await db.pacts.put(next);
     return next;
   });
@@ -149,13 +184,37 @@ export interface LockResult {
   persisted: boolean | null;
 }
 
-export async function lockPact(id: string): Promise<LockResult> {
+/** Raised when a safety guard has not been acknowledged (safety rule 3). */
+export class GuardError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GuardError";
+  }
+}
+
+export interface LockOptions {
+  /** The owner ticked "I've read this" on the alcohol guard. Required to lock a pact that is about alcohol. */
+  alcoholGuardAcknowledged?: boolean;
+}
+
+export async function lockPact(id: string, opts: LockOptions = {}): Promise<LockResult> {
   // One transaction for read-check-write, so two taps cannot both lock. persist() is asked afterwards:
   // awaiting a non-Dexie promise inside a transaction would let it commit early.
   const pact = await db.transaction("rw", db.pacts, db.meta, async () => {
     const current = await readPact(id);
     if (current.status !== "draft") throw new LockedError("This pact is already locked.");
-    const locked = Pact.parse({ ...current, status: "active", lockedAt: new Date().toISOString() });
+    const now = new Date().toISOString();
+    // Any ack already on the row is ignored: only this call's tick counts, and it is stamped with the lock time.
+    const rest: Record<string, unknown> = { ...current };
+    delete rest.safetyAcks;
+    let safetyAcks: Pact["safetyAcks"];
+    if (isAlcoholPact(current)) {
+      if (opts.alcoholGuardAcknowledged !== true) {
+        throw new GuardError("Read the alcohol warning and tick the box before you lock this pact.");
+      }
+      safetyAcks = { alcoholGuardAt: now };
+    }
+    const locked = Pact.parse({ ...rest, ...(safetyAcks ? { safetyAcks } : {}), status: "active", lockedAt: now });
     await db.pacts.put(locked);
     await db.meta.delete(`wizardStep:${id}`);
     return locked;

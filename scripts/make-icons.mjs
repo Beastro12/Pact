@@ -1,4 +1,4 @@
-// Generates the spike's placeholder PNG icons with no dependencies.
+// Generates the app's placeholder PNG icons with no dependencies.
 // Run: node scripts/make-icons.mjs   (output is committed; this is only for regeneration)
 import { deflateSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const outDirs = [join(here, "..", "spike", "public"), join(here, "..", "public")]; // spike and app
+const outDirs = [join(here, "..", "public")]
 for (const d of outDirs) mkdirSync(d, { recursive: true });
 
 const BG = [0x1f, 0x4d, 0x3a];

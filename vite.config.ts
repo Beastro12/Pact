@@ -1,7 +1,14 @@
 import preact from "@preact/preset-vite";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+
+// The benefit library directory. Tests of a worktree without the real files point this at the test fixtures:
+//   PACT_LIBRARY_DIR=src/content/library/_fixture npm run build
+const root = fileURLToPath(new URL(".", import.meta.url));
+const libraryDir = resolve(root, process.env.PACT_LIBRARY_DIR ?? "src/content/library");
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
 
@@ -24,6 +31,7 @@ function cspMeta(): Plugin {
 
 export default defineConfig({
   base: "./",
+  resolve: { alias: { "@library": libraryDir } },
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
@@ -37,8 +45,6 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
         navigateFallback: "index.html",
-        // The Phase 0 spike lives at /spike/ on the same site until the Phase 1 gate. Never answer it with the app shell.
-        navigateFallbackDenylist: [/\/spike(\/|\?|$)/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
+import { Badge } from "../components/Badge";
 import { Segmented } from "../components/Segmented";
 import { getLogResult, listPacts, saveLog } from "../data/db";
+import { dueItems } from "../lib/benefits";
 import { dayLabel, dayStatus } from "../lib/dates";
 import { useToday } from "../lib/useToday";
 import { navigate } from "../router";
@@ -29,13 +31,22 @@ export function Today() {
   const [unreadable, setUnreadable] = useState(false);
   /** The date the form fields were loaded for. Save requires it to equal the current date. */
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setPacts(null); // a new date means a new form
     setLoadedDate(null);
+    setLoadError(false);
     void (async () => {
-      const [all, result] = await Promise.all([listPacts(), getLogResult(today)]);
+      let all: Pact[];
+      let result: Awaited<ReturnType<typeof getLogResult>>;
+      try {
+        [all, result] = await Promise.all([listPacts(), getLogResult(today)]);
+      } catch {
+        if (!cancelled) setLoadError(true);
+        return;
+      }
       if (cancelled) return;
       const log = result.log;
       setLoadedDate(today);
@@ -56,6 +67,16 @@ export function Today() {
     };
   }, [today]);
 
+  if (loadError) {
+    return (
+      <section>
+        <h1>Today</h1>
+        <p role="alert" class="error">
+          Could not load your pacts. Close the app and open it again. If it keeps happening, your phone may be blocking storage.
+        </p>
+      </section>
+    );
+  }
   if (pacts === null) return <p class="muted">Loading</p>;
 
   if (pacts.length === 0) {
@@ -81,6 +102,10 @@ export function Today() {
     set(v);
     setState("dirty");
   };
+
+  const due = pacts.flatMap((p) =>
+    dueItems(p.returns, dayStatus(p.startDate, p.lengthDays, today)).map((item) => ({ pact: p, ...item })),
+  );
 
   const loggable = pacts.filter((p) => dayStatus(p.startDate, p.lengthDays, today).kind !== "before");
 
@@ -149,6 +174,9 @@ export function Today() {
           <div class="card" key={p.id}>
             <h2>{p.name}</h2>
             <p class="day">{dayLabel(s)}</p>
+            <button type="button" class="link" onClick={() => navigate(`/pact/${encodeURIComponent(p.id)}`)}>
+              Timeline
+            </button>
             {s.kind !== "before" && (
               <>
                 <div class="field">
@@ -191,6 +219,30 @@ export function Today() {
           </div>
         );
       })}
+
+      {due.length > 0 && (
+        <div class="card">
+          <h2>Benefits due around now</h2>
+          <ul class="plain" data-testid="due-list">
+            {due.map(({ pact, benefit, startsIn }) => (
+              <li key={`${pact.id}:${benefit.id}`} data-testid="due-item" class="due">
+                <p class="muted">
+                  {pact.name}
+                  {startsIn !== undefined && ` — starts in ${startsIn} ${startsIn === 1 ? "day" : "days"}`}
+                </p>
+                <p class="benefit-text">
+                  {benefit.text} <Badge tag={benefit.tag} />
+                </p>
+                <p>
+                  <span class="muted">What to look for: </span>
+                  {benefit.lookFor}
+                </p>
+                <a href={`#/pact/${encodeURIComponent(pact.id)}/${encodeURIComponent(benefit.id)}`}>See on timeline</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div class="card">
         <Segmented label="Mood" value={mood} onChange={touch(setMood)} />

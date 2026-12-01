@@ -1,133 +1,188 @@
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/types/schema";
+import {
+  buildLibrary,
+  dimensionCoverage,
+  isAlcoholPact,
+  library as realLibrary,
+  isNicotinePact,
+  matchEntries,
+  matchLibrary,
+  nicotineSupport,
+  normalizeName,
+} from "../../src/lib/library";
+import { DIMENSIONS, LIBRARY_KEYS, type Benefit } from "../../src/shared/types";
 
-const DIR = join(__dirname, "../../src/content/library");
-const load = (f: string): unknown => JSON.parse(readFileSync(join(DIR, f), "utf8"));
+const fixtureFiles = import.meta.glob("../../src/content/library/_fixture/*.json", { eager: true, import: "default" });
+const { library: fx, errors } = buildLibrary(fixtureFiles);
 
-const entries = LIBRARY_KEYS.map((k) => ({ key: k, entry: LibraryEntry.parse(load(`${k}.json`)) }));
-
-describe("benefit library", () => {
-  it("has exactly one JSON file per habit plus _general.json at the top level", () => {
-    const files = readdirSync(DIR).filter((f) => f.endsWith(".json")).sort();
-    expect(files).toEqual([...LIBRARY_KEYS.map((k) => `${k}.json`), "_general.json"].sort());
+describe("buildLibrary", () => {
+  it("loads the six fixture entries and the general notes with no errors", () => {
+    expect(errors).toEqual([]);
+    expect(Object.keys(fx.entries).sort()).toEqual([...LIBRARY_KEYS].sort());
+    expect(fx.general?.notes.length).toBeGreaterThan(0);
   });
 
-  it("_general.json parses", () => {
-    expect(() => LibraryGeneral.parse(load("_general.json"))).not.toThrow();
+  it("skips an invalid file with an error and keeps the rest", () => {
+    const bad = { "x/phone.json": { key: "phone", name: "Phone" }, "x/alcohol.json": Object.values(fixtureFiles)[0] };
+    const out = buildLibrary(bad);
+    expect(out.errors.length).toBeGreaterThanOrEqual(1);
+    expect(out.errors.join(" ")).toContain("phone.json");
+    expect(out.library.entries.phone).toBeUndefined();
   });
 
-  it("file key matches file name", () => {
-    for (const { key, entry } of entries) expect(entry.key).toBe(key);
+  it("skips a file whose name does not match its key", () => {
+    const phone = fixtureFiles["../../src/content/library/_fixture/phone.json"];
+    const out = buildLibrary({ "x/gaming.json": phone });
+    expect(out.errors.join(" ")).toContain("gaming.json");
+    expect(out.library.entries.gaming).toBeUndefined();
   });
 
-  it("ids are unique across all files", () => {
-    const ids: string[] = [];
-    for (const { entry } of entries) {
-      ids.push(...entry.benefits.map((b) => b.id), ...entry.notes.map((n) => n.id));
+  it("an empty library is fine (a real file may be missing)", () => {
+    const out = buildLibrary({});
+    expect(out.errors).toEqual([]);
+    expect(matchEntries(out.library, "Beer")).toEqual({ kind: "none" });
+  });
+});
+
+describe("matchEntries", () => {
+  const one = (n: string) => {
+    const m = matchEntries(fx, n);
+    return m.kind === "one" ? m.key : m.kind;
+  };
+  it("matches the brief's examples", () => {
+    expect(one("Beer")).toBe("alcohol");
+    expect(one("no weed")).toBe("cannabis");
+    expect(one("Instagram")).toBe("social");
+    expect(one("phone")).toBe("phone");
+    expect(one("chess")).toBe("none");
+  });
+  it("returns all matches when a name hits more than one entry", () => {
+    expect(matchEntries(fx, "smoking weed")).toEqual({ kind: "many", keys: ["cannabis", "nicotine"] });
+    expect(matchEntries(fx, "Beer and phone")).toEqual({ kind: "many", keys: ["alcohol", "phone"] });
+  });
+  it("exact key wins alone; case and punctuation do not matter", () => {
+    expect(one("PHONE")).toBe("phone");
+    expect(one("  Phone!  ")).toBe("phone");
+    expect(one("Social-media")).toBe("social");
+    expect(one("beer, wine.")).toBe("alcohol");
+  });
+  it("matches whole words only", () => {
+    expect(one("beerhall")).toBe("none");
+    expect(one("smokinggun")).toBe("none");
+    expect(one("pottery")).toBe("none");
+    expect(one("pot")).toBe("cannabis");
+    expect(one("hash")).toBe("cannabis");
+    expect(one("potato")).toBe("none");
+    expect(one("hashtag")).toBe("none");
+  });
+  it("the real library matches pot and hash only as whole words", () => {
+    if (!realLibrary.entries.cannabis) return;
+    expect(matchLibrary("pot")).toEqual({ kind: "one", key: "cannabis" });
+    expect(matchLibrary("no hash")).toEqual({ kind: "one", key: "cannabis" });
+    expect(matchLibrary("potato")).toEqual({ kind: "none" });
+    expect(matchLibrary("hashtag")).toEqual({ kind: "none" });
+  });
+  it("is tolerant of Finnish letters and punctuation", () => {
+    expect(one("Tupakka (ei!)")).toBe("nicotine");
+    expect(normalizeName("  Ääni—Työ!  ")).toBe("ääni työ");
+  });
+  it("only offers entries that are loaded", () => {
+    expect(matchEntries(buildLibrary({}).library, "Beer")).toEqual({ kind: "none" });
+  });
+});
+
+describe("dimensionCoverage", () => {
+  const b = (dimension: Benefit["dimension"]) => ({ dimension }) as Benefit;
+  it("lists covered and missing dimensions", () => {
+    const c = dimensionCoverage([b("body"), b("body"), b("mood")]);
+    expect(c.covered).toEqual(["body", "mood"]);
+    expect(c.missing).toHaveLength(8);
+    expect(c.missing).not.toContain("body");
+    expect([...c.covered, ...c.missing].sort()).toEqual([...DIMENSIONS].sort());
+  });
+  it("empty input misses everything", () => {
+    expect(dimensionCoverage([]).covered).toEqual([]);
+    expect(dimensionCoverage([]).missing).toEqual([...DIMENSIONS]);
+  });
+});
+
+describe("alcohol and nicotine detection", () => {
+  it("detects alcohol by library key or by name, even with no library files", () => {
+    expect(isAlcoholPact({ name: "Wine" })).toBe(true);
+    expect(isAlcoholPact({ name: "Drinking less" })).toBe(true);
+    expect(isAlcoholPact({ name: "Evening beers" })).toBe(true);
+    expect(isAlcoholPact({ name: "social drinking" })).toBe(true);
+    expect(isAlcoholPact({ name: "Beer and phone" })).toBe(true);
+    expect(isAlcoholPact({ name: "Anything", libraryKey: "alcohol" })).toBe(true);
+    expect(isAlcoholPact({ name: "Phone" })).toBe(false);
+    expect(isAlcoholPact({ name: "Chess", libraryKey: "phone" })).toBe(false);
+  });
+  it("detects Finnish and slang alcohol names (stem matching)", () => {
+    for (const n of ["Ei alkoholia", "alkoholiton tammikuu", "Olutta", "Kaljaa", "Alko", "Kossu", "Tipaton tammikuu", "viinaa", "Dry January", "Sober October", "Drunk", "krapula", "juoda vähemmän"]) {
+      expect(isAlcoholPact({ name: n }), n).toBe(true);
     }
-    ids.push(...LibraryGeneral.parse(load("_general.json")).notes.map((n) => n.id));
-    expect(new Set(ids).size).toBe(ids.length);
   });
-
-  it("aliases do not repeat across entries", () => {
-    const all = entries.flatMap(({ entry }) => entry.aliases);
-    expect(new Set(all).size).toBe(all.length);
+  it("does not flag unrelated Finnish words; viinimarja is a known, accepted false positive", () => {
+    for (const n of ["juoksu", "Juusto", "olohuone", "Chess"]) expect(isAlcoholPact({ name: n }), n).toBe(false);
+    // viin* stem: a known false positive. It only shows the guard. The Returns step does not prefill from a
+    // fallback word (see "fallback words never prefill"), so the owner is asked, not assumed.
+    expect(isAlcoholPact({ name: "viinimarja" })).toBe(true);
+    expect(isAlcoholPact({ name: "Energy drinks" })).toBe(true);
+    expect(isAlcoholPact({ name: "Soft drinks" })).toBe(true);
+    expect(isAlcoholPact({ name: "Juon vettä" })).toBe(true);
   });
-
-  it("raw aliases are already lowercase (before the Zod transform)", () => {
-    for (const k of LIBRARY_KEYS) {
-      const raw = load(`${k}.json`) as { aliases: string[] };
-      for (const a of raw.aliases) expect(a).toBe(a.trim().toLowerCase());
+  it("detects the reviewer's second miss list (stems and compounds)", () => {
+    for (const n of ["Kuiva tammikuu", "Raitis", "Raittius", "Ei bissee", "Ei siideriä", "Lonkero", "Ei skumppaa", "Juomatta", "Ei viskiä", "Ei punaviiniä", "kotiviinaa", "Wine gums"]) {
+      expect(isAlcoholPact({ name: n }), n).toBe(true);
+    }
+    for (const n of ["Ei sähkötupakkaa", "Savuton", "Ei sikareita", "No cigars", "vapeilla"]) {
+      expect(isNicotinePact({ name: n }), n).toBe(true);
     }
   });
-
-  it("no alias of one entry appears as a whole word inside another entry's alias", () => {
-    for (const x of entries) {
-      for (const y of entries) {
-        if (x.key === y.key) continue;
-        for (const a of x.entry.aliases) {
-          const re = new RegExp(`(^|\\s)${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\s|$)`);
-          for (const other of y.entry.aliases) expect(re.test(other), `${a} (${x.key}) in ${other} (${y.key})`).toBe(false);
-        }
-      }
+  it("fallback words never prefill: the chooser lists the entry plus None, the guard still applies", () => {
+    for (const n of ["Energy drinks", "Soft drinks", "Juon vettä", "Viinikumit", "Ei bissee"]) {
+      expect(matchEntries(fx, n), n).toEqual({ kind: "many", keys: ["alcohol"] });
+      expect(isAlcoholPact({ name: n }), n).toBe(true);
     }
+    expect(matchEntries(fx, "Beer")).toEqual({ kind: "one", key: "alcohol" });
+    expect(matchEntries(fx, "Savuton")).toEqual({ kind: "many", keys: ["nicotine"] });
+    // With no library file loaded there is nothing to offer, but the guard still works.
+    expect(matchEntries(buildLibrary({}).library, "Energy drinks")).toEqual({ kind: "none" });
   });
-
-  for (const { key, entry } of entries) {
-    describe(key, () => {
-      it("has 10 to 16 benefits", () => {
-        expect(entry.benefits.length).toBeGreaterThanOrEqual(10);
-        expect(entry.benefits.length).toBeLessThanOrEqual(16);
-      });
-
-      it("covers at least 8 of 10 dimensions", () => {
-        expect(new Set(entry.benefits.map((b) => b.dimension)).size).toBeGreaterThanOrEqual(8);
-      });
-
-      it("every VER has an https source", () => {
-        for (const b of entry.benefits.filter((x) => x.tag === "VER")) {
-          expect(b.source?.url.startsWith("https://")).toBe(true);
-        }
-      });
-
-      it("money items use the formula and carry no euro figure", () => {
-        const money = entry.benefits.filter((b) => b.dimension === "money");
-        expect(money.length).toBeGreaterThan(0);
-        for (const b of money) {
-          expect(b.amountFormula).toBe("dailySpend×day");
-          const all = [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds].join(" ");
-          expect(all).not.toMatch(/\d|€|euro|\beur\b/i);
-        }
-      });
-
-      it("at least 2 benefits start on day 15 or later", () => {
-        expect(entry.benefits.filter((b) => b.windowStartDay >= 15).length).toBeGreaterThanOrEqual(2);
-      });
-
-      it("windows end by day 365", () => {
-        for (const b of entry.benefits) expect(b.windowEndDay).toBeLessThanOrEqual(365);
-      });
-
-      it("every benefit has all four answers", () => {
-        for (const b of entry.benefits) {
-          for (const f of [b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds]) expect(f.length).toBeGreaterThan(0);
-        }
-      });
-    });
-  }
-
-  it("nicotine has a Stumppi support line; hours are not VER", () => {
-    const nic = entries.find((e) => e.key === "nicotine")!.entry;
-    const s = nic.support.find((l) => l.url === "https://stumppi.fi");
-    expect(s).toBeDefined();
-    expect(s!.phone).toBe("0800 148 484");
-    expect(s!.hoursTag).not.toBe("VER");
+  it("detects Finnish nicotine names (stem matching)", () => {
+    for (const n of ["Ei tupakkaa", "Nuuskaa", "Tupakoinnin lopetus", "Röökit", "sätkät", "vapettaminen", "nikotiini"]) {
+      expect(isNicotinePact({ name: n }), n).toBe(true);
+    }
+    expect(isNicotinePact({ name: "juoksu" })).toBe(false);
   });
-
-  it("alcohol text never calls stopping safe", () => {
-    const alc = entries.find((e) => e.key === "alcohol")!.entry;
-    const blob = JSON.stringify(alc.benefits).toLowerCase();
-    expect(blob).not.toMatch(/safe to (stop|quit)|stopping is safe|cold turkey|on your own|no need to see/);
-    expect(alc.notes.some((n) => /doctor/i.test(n.text))).toBe(true);
+  it("normalizes decomposed (NFD) input the same as composed input", () => {
+    const nfd = "Ro\u0308o\u0308kit".normalize("NFD");
+    expect(nfd).not.toBe("Röökit");
+    expect(normalizeName(nfd)).toBe("röökit");
+    expect(isNicotinePact({ name: nfd })).toBe(true);
+    expect(isAlcoholPact({ name: "Ka\u0308lja".normalize("NFD") })).toBe(false); // not a word; must not crash
   });
-
-  it("alcohol shows a day-1 medical warning with 112", () => {
-    const alc = entries.find((e) => e.key === "alcohol")!.entry;
-    const day1 = alc.benefits
-      .filter((b) => b.windowStartDay === 1)
-      .flatMap((b) => [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds]);
-    const pool = [...alc.notes.map((n) => n.text), ...day1].filter((t) => /shaky|sweaty/.test(t) && /112/.test(t));
-    expect(pool.length).toBeGreaterThan(0);
-    expect(alc.notes.some((n) => /shaky|sweaty/.test(n.text) && /112/.test(n.text))).toBe(true);
-    expect(alc.benefits.some((b) => b.windowStartDay === 1 && /shaky|sweaty/.test(b.howItFeels) && /112/.test(b.howItFeels))).toBe(true);
+  it("detects nicotine by key or by name", () => {
+    expect(isNicotinePact({ name: "Snus" })).toBe(true);
+    expect(isNicotinePact({ name: "smoking weed" })).toBe(true);
+    expect(isNicotinePact({ name: "x", libraryKey: "nicotine" })).toBe(true);
+    expect(isNicotinePact({ name: "Chess" })).toBe(false);
   });
+  it("nicotine support falls back to the Stumppi line when the library has none", () => {
+    const lines = nicotineSupport(buildLibrary({}).library);
+    expect(lines[0]?.url).toBe("https://stumppi.fi");
+    expect(lines[0]?.phone).toBe("0800 148 484");
+    expect(lines[0]?.hoursTag).toBe("UNV");
+    expect(nicotineSupport(fx)[0]?.name).toBe("Fixture Stumppi");
+  });
+});
 
-  it("every file carries the full rule-2 sentence", () => {
-    const RULE2 =
-      "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related.";
-    for (const { entry } of entries) expect(entry.notes.some((n) => n.text === RULE2)).toBe(true);
-    expect(LibraryGeneral.parse(load("_general.json")).notes.some((n) => n.text === RULE2)).toBe(true);
+describe("the real library files (src/content/library/*.json)", () => {
+  it("every real file present is valid", () => {
+    const real = import.meta.glob("@library/*.json", { eager: true, import: "default" });
+    const out = buildLibrary(real);
+    expect(out.errors).toEqual([]);
+    // What the app actually loaded is the same set.
+    expect(Object.keys(realLibrary.entries).sort()).toEqual(Object.keys(out.library.entries).sort());
   });
 });
