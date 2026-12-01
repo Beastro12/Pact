@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 1 as const;
+export const SCHEMA_VERSION = 2 as const;
 
 export const CLAIM_TAGS = ["VER", "INF", "UNV", "P"] as const;
 export const ClaimTag = z.enum(CLAIM_TAGS);
@@ -59,6 +59,11 @@ export const Benefit = z
     lookFor: text(600),
     helpIt: text(600),
     whatItAdds: text(600),
+    /**
+     * Money items (v2): the app shows the amount from the owner's own input, never an invented number.
+     * "dailySpend×day" → pact.dailySpendEur × windowEndDay (and × current day while the window is open).
+     */
+    amountFormula: z.literal("dailySpend×day").optional(),
   })
   .superRefine((b, ctx) => {
     if (b.windowEndDay < b.windowStartDay) {
@@ -98,6 +103,10 @@ export const Pact = z
     returns: z.array(Benefit).max(40),
     amendments: z.array(Amendment),
     status: PactStatus,
+    /** v2: owner's own estimate of what the habit costs per day, in euros. Feeds money benefits. */
+    dailySpendEur: z.number().min(0).max(10000).optional(),
+    /** v2: safety acknowledgements, with when they were given. alcoholGuardAt is required to lock an alcohol pact. */
+    safetyAcks: z.object({ alcoholGuardAt: isoDateTime.optional() }).optional(),
   })
   .superRefine((p, ctx) => {
     if (p.mode === "limit" && p.ruleText.length === 0) {
@@ -136,6 +145,43 @@ export const DailyLog = z.object({
   benefitsNoticed: z.array(BenefitNoticed),
 });
 export type DailyLog = z.infer<typeof DailyLog>;
+
+/** A plain fact shown with a library entry (not a benefit). Same tag rule: VER needs a source. */
+export const LibraryNote = z
+  .object({ id, text: text(600), tag: ClaimTag, source: BenefitSource.optional() })
+  .superRefine((n, ctx) => {
+    if (n.tag === "VER" && !n.source) {
+      ctx.addIssue({ code: "custom", path: ["source"], message: "A VER note needs a source." });
+    }
+  });
+export type LibraryNote = z.infer<typeof LibraryNote>;
+
+export const SupportLine = z.object({
+  name: text(120),
+  url: z.url({ protocol: /^https$/ }),
+  phone: z.string().trim().max(40).optional(),
+  hours: z.string().trim().max(200).optional(),
+  hoursTag: ClaimTag, // nicotine/Stumppi hours stay UNV until rechecked (safety rule 4)
+});
+export type SupportLine = z.infer<typeof SupportLine>;
+
+/** One file per habit in src/content/library/<key>.json. Validated at build/test time and at load. */
+export const LibraryEntry = z.object({
+  key: LibraryKey,
+  name: text(80),
+  /** Lowercase words that match a free-text pact name to this entry (e.g. "beer", "drinking"). */
+  aliases: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(30),
+  benefits: z.array(Benefit).min(10).max(16),
+  notes: z.array(LibraryNote).max(10),
+  support: z.array(SupportLine).max(5),
+  /** When the sources in this file were last opened and checked, ISO date. */
+  sourcesCheckedOn: isoDate,
+});
+export type LibraryEntry = z.infer<typeof LibraryEntry>;
+
+/** Facts that apply to every habit ("All" rows in the build prompt). src/content/library/_general.json */
+export const LibraryGeneral = z.object({ notes: z.array(LibraryNote).max(20), sourcesCheckedOn: isoDate });
+export type LibraryGeneral = z.infer<typeof LibraryGeneral>;
 
 /** Envelope for backups and any whole-DB export. Version travels with the data. */
 export const BackupEnvelope = z.object({

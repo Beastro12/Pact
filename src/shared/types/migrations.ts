@@ -14,8 +14,12 @@ export interface RawData {
 
 export type Migration = (data: RawData) => RawData;
 
-/** Key = the version a migration upgrades TO. Version 1 is the first shape; nothing to migrate yet. */
-export const migrations: Record<number, Migration> = {};
+/** Key = the version a migration upgrades TO. */
+export const migrations: Record<number, Migration> = {
+  /** v1 → v2: Pact gained optional dailySpendEur and safetyAcks; Benefit gained optional amountFormula.
+   *  All optional, so v1 records are valid v2 records unchanged. Kept as an explicit step so the path is exercised. */
+  2: (data) => data,
+};
 
 export class SchemaTooNewError extends Error {
   constructor(found: number) {

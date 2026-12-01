@@ -102,3 +102,14 @@
 - Phase 1 merged LOCALLY on main (commit below), not pushed. If this container was lost: the branch `worktree-agent-abc19232efe4ecbcc` was never pushed either — check `git log origin/main` vs local before redoing anything.
 - Waiting on owner: spike "close: kept/lost, restart: kept/lost".
 - Next step: on reply, record it in STATE.md, push main (deploys), send owner the Phase 1 checklist + D-013 confirmation, then Phase 1 gate → OPEN 6 cleanup → Phase 2 brief.
+
+## 1 Dec 2026 evening — Phase 1 deployed, Phase 2 start
+- Owner: spike data survived swipe-close and restart (P/VER). Owner asked: no trivial mid-phase questions; batch phone checks at phase gates.
+- Phase 1 pushed to main (3e5fd11). Gate CI green; Pages deploy running.
+- Owner asked for ~15 h unattended work from ~20:00 Helsinki. No usage meter is visible to the orchestrator (VER: no tool reports it). Hourly heartbeat scheduled task "Pact overnight heartbeat" resumes work from this log if the session stops; it deletes itself after 2 Dec 11:00 Helsinki.
+- Schema v2 written (typecheck/lint/unit green). Phase 2 briefs: docs/briefs/phase-2-code.md, phase-2-content.md. D-014.
+
+### RESUME POINT
+- Phase 2: code lead + content lead running in separate worktrees (check `git worktree list`).
+- Phase 1 owner checklist: not sent yet as a blocking item; will be batched with the Phase 2 gate checklist for the morning.
+- Next step: each lead's report → a different reviewer per diff → merge content first, then code → gate (remove worktrees first) → push main → morning summary.

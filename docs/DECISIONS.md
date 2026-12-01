@@ -71,3 +71,10 @@ Format: options · choice · reason · reversibility · tag.
 - CSP meta injected only in production builds so `vite dev` works. Tests run on the production build.
 - Pages layout from Phase 1: app at /Pact/, spike at /Pact/spike/ until the Phase 1 gate.
 - Zod 4.6.7 pinned (published 12 Oct 2026, VER npm).
+
+## D-014 Schema v2 and Phase 2 split (orchestrator, 1 Dec 2026)
+- Schema v2 (orchestrator-owned): Pact.dailySpendEur (owner's €/day estimate, feeds money benefits; frozen at lock), Pact.safetyAcks.alcoholGuardAt, Benefit.amountFormula "dailySpend×day", new LibraryEntry/LibraryNote/SupportLine/LibraryGeneral. Migration 1→2 is identity (all new fields optional). INF: optional fields need no data change.
+- Phase 2 runs as two leads in parallel with disjoint paths: content lead owns src/content/library/ + docs/sources.md; code lead owns the rest. Max-two-heavy-agents rule holds (reviewers run after).
+- Hand-typed returns land in Phase 2 (simple form); round trip stays Phase 4.
+- Life wheel moves to Phase 3 (it fills from noticed ticks, which arrive in Phase 3).
+- Spike removed in Phase 2 task 0 (Phase 0 checks all passed).
