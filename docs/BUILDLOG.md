@@ -140,3 +140,5 @@
 - Code: e49f9d6 under review.
 - Next step: review → fixes → merge gate in /home/user/pact-gate → push main → morning summary + batched phone checklist (Phases 1+2).
 - Phase 2 code review (e49f9d6): approve-with-fixes. MUST-FIX: alcohol guard missed Finnish inflected names ("Ei alkoholia", "Olutta", "Kaljaa", "Tipaton tammikuu"...) and "Dry January" — reviewer probed it (VER). Lesson: the owner types Finnish; matching must stem. Also: forged safetyAcks via createDraft, NFC normalisation, nicotine Finnish stems, weak badge assertion, money line cap. Mutation runs proved the alcohol-guard and XSS E2Es are real (VER). Fixes sent to code lead.
+- Phase 2 code rounds 2–3: a15243e (10 fixes) → d36cb10 (fallback words detect only, never prefill; more Finnish stems). Reviewer: approve, BUT P2-5 flaked once in a full gate (VER: 1 fail, then 33/33 and 8/8). Not merged; build lead is diagnosing the flake (repeat runs) before fixing.
+- Phase 3 backlog: Finnish names never prefill (one-option chooser) because aliases are whole-word and Finnish inflects. Needs stem-aware aliases (content + matcher). "Wine gums" prefill accepted (orchestrator).
