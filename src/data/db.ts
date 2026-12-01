@@ -1,0 +1,185 @@
+/**
+ * Data layer (Dexie / IndexedDB). Every write validates with the Zod schema first; every read validates
+ * too and skips (and reports) invalid records instead of crashing. The lock-in rule lives here.
+ */
+import Dexie, { type EntityTable } from "dexie";
+import { DailyLog, Pact, SCHEMA_VERSION } from "../shared/types";
+
+export interface MetaRow {
+  key: string;
+  value: unknown;
+}
+
+class PactDB extends Dexie {
+  pacts!: EntityTable<Pact, "id">;
+  logs!: EntityTable<DailyLog, "date">;
+  meta!: EntityTable<MetaRow, "key">;
+
+  constructor(name = "pact") {
+    super(name);
+    this.version(1).stores({ pacts: "id", logs: "date", meta: "key" });
+    this.on("populate", (tx) => {
+      void tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
+    });
+  }
+}
+
+export const db = new PactDB();
+
+// ---- invalid-record reporting ---------------------------------------------------------------
+
+export interface InvalidReport {
+  table: "pacts" | "logs";
+  key: string;
+  problem: string;
+}
+
+let invalidReports: InvalidReport[] = [];
+
+function report(table: InvalidReport["table"], key: unknown, problem: string): void {
+  const r = { table, key: String(key), problem };
+  invalidReports.push(r);
+  console.warn("Skipped an invalid stored record", r);
+}
+
+/** Returns and clears the reports collected since the last call. */
+export function takeInvalidReports(): InvalidReport[] {
+  const out = invalidReports;
+  invalidReports = [];
+  return out;
+}
+
+// ---- meta ------------------------------------------------------------------------------------
+
+export async function getMeta<T = unknown>(key: string): Promise<T | undefined> {
+  return (await db.meta.get(key))?.value as T | undefined;
+}
+
+export async function setMeta(key: string, value: unknown): Promise<void> {
+  await db.meta.put({ key, value });
+}
+
+// ---- pacts -----------------------------------------------------------------------------------
+
+export class LockedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LockedError";
+  }
+}
+
+export interface DraftInput {
+  name: string;
+  mode: Pact["mode"];
+  ruleText: string;
+  why: string;
+  lengthDays: number;
+  startDate: string;
+}
+
+function newId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+export async function createDraft(input: DraftInput): Promise<Pact> {
+  const pact = Pact.parse({ ...input, id: newId(), returns: [], amendments: [], status: "draft" });
+  await db.pacts.put(pact);
+  return pact;
+}
+
+/** Fields that cannot change once a pact is locked (amendments arrive in Phase 3). */
+const FROZEN_AFTER_LOCK = ["ruleText", "returns", "mode", "lengthDays"] as const;
+
+export type PactPatch = Partial<Pick<Pact, "name" | "why" | "startDate" | (typeof FROZEN_AFTER_LOCK)[number]>>;
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+export async function updateDraft(id: string, patch: PactPatch): Promise<Pact> {
+  const current = await readPact(id);
+  if (current.status !== "draft") {
+    for (const k of FROZEN_AFTER_LOCK) {
+      if (k in patch && !same(patch[k], current[k])) {
+        throw new LockedError(`This pact is locked. "${k}" can only change by a dated amendment.`);
+      }
+    }
+  }
+  const next = Pact.parse({ ...current, ...patch });
+  await db.pacts.put(next);
+  return next;
+}
+
+async function readPact(id: string): Promise<Pact> {
+  const raw = await db.pacts.get(id);
+  if (!raw) throw new Error("Pact not found.");
+  const parsed = Pact.safeParse(raw);
+  if (!parsed.success) {
+    report("pacts", id, parsed.error.message);
+    throw new Error("This pact's stored data is invalid.");
+  }
+  return parsed.data;
+}
+
+async function askPersist(): Promise<boolean | null> {
+  try {
+    const storage = globalThis.navigator?.storage;
+    if (!storage || typeof storage.persist !== "function") return null;
+    return await storage.persist();
+  } catch {
+    return null;
+  }
+}
+
+export interface LockResult {
+  pact: Pact;
+  /** Answer from navigator.storage.persist(); null when the API is missing or threw. */
+  persisted: boolean | null;
+}
+
+export async function lockPact(id: string): Promise<LockResult> {
+  const current = await readPact(id);
+  if (current.status !== "draft") throw new LockedError("This pact is already locked.");
+  const pact = Pact.parse({ ...current, status: "active", lockedAt: new Date().toISOString() });
+  await db.pacts.put(pact);
+  const persisted = await askPersist();
+  await setMeta("persistResult", { persisted, at: new Date().toISOString() });
+  return { pact, persisted };
+}
+
+export async function listPacts(): Promise<Pact[]> {
+  const rows = await db.pacts.toArray();
+  const out: Pact[] = [];
+  for (const row of rows) {
+    const parsed = Pact.safeParse(row);
+    if (parsed.success) out.push(parsed.data);
+    else report("pacts", (row as { id?: unknown }).id, parsed.error.message);
+  }
+  return out.sort((a, b) => a.startDate.localeCompare(b.startDate) || a.id.localeCompare(b.id));
+}
+
+// ---- logs ------------------------------------------------------------------------------------
+
+export async function saveLog(log: DailyLog): Promise<DailyLog> {
+  const parsed = DailyLog.parse(log);
+  await db.logs.put(parsed); // key = date, so a second save the same day replaces the first
+  return parsed;
+}
+
+export async function getLog(date: string): Promise<DailyLog | undefined> {
+  const raw = await db.logs.get(date);
+  if (!raw) return undefined;
+  const parsed = DailyLog.safeParse(raw);
+  if (parsed.success) return parsed.data;
+  report("logs", date, parsed.error.message);
+  return undefined;
+}
+
+export async function listLogs(): Promise<DailyLog[]> {
+  const rows = await db.logs.toArray();
+  const out: DailyLog[] = [];
+  for (const row of rows) {
+    const parsed = DailyLog.safeParse(row);
+    if (parsed.success) out.push(parsed.data);
+    else report("logs", (row as { date?: unknown }).date, parsed.error.message);
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date));
+}
