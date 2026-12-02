@@ -230,3 +230,4 @@
 
 ### RESUME POINT
 - Next: Finnish aliases (finnish-verified, 13 uncommitted files from the usage-limit stop, D-019 rebuild). Fresh Sonnet agent, or resume? Fresh with a tight brief (rule 7).
+- Tokens: matcher-diagnosis agent 88.3k. Running total ≈ 169k / 1.2M.
