@@ -205,3 +205,4 @@
 - Disk intact (VER: worktrees, branches, WebKit, Voikko).
 - Step 1: fix-research-merge (research content + P2-9 + P3-6 bug fix + autosave 40514eb) merged onto main in /home/user/pact-gate: gate ×2 exit 0 (unit 206, E2E 49). VER. Held for the autosave review (reviewer running).
 - Step 3: Finnish alias lead resumed from WIP b11eb05.
+- Autosave review (40514eb): REJECTED. Stale draft (date-scoped key) overwrites newer note text (probe VER); regression: blur-autosave disables the checkbox so an immediate untick is lost (probe VER: fails at 40514eb, passes at 55e3d26); flush never clears drafts; 3 of 5 autosave paths untested (mutation table). Merge held; nothing reached main. Sent back to Phase 3 lead with the reviewer's probe tests.
