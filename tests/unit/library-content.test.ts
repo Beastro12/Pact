@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildLibrary, isAlcoholPact, isNicotinePact, matchEntries, matchLibrary, normalizeName, type Library } from "../../src/lib/library";
 import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/types/schema";
 
 const DIR = join(__dirname, "../../src/content/library");
@@ -65,6 +66,144 @@ describe("benefit library", () => {
         }
       }
     }
+  });
+
+  describe("Finnish aliases (corpus checked with Voikko by scripts/check-aliases.py)", () => {
+    // The corpus: owner-style names with the habits Voikko lemmas say they name. check-aliases.py derives the
+    // expectations from Voikko and fails if they drift; here the app's real matcher must agree with them.
+    const CORPUS = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/alias-corpus.json"), "utf8")) as {
+      names: { name: string; expect: string[]; lang?: string; note?: string }[];
+    };
+    const libFrom = (dir: string): Library => {
+      const files: Record<string, unknown> = {};
+      for (const k of LIBRARY_KEYS) files[`${dir}/${k}.json`] = JSON.parse(readFileSync(join(dir, `${k}.json`), "utf8"));
+      return buildLibrary(files).library;
+    };
+    // The habits a name matches through the library's own aliases (no safety fallback words): the real matcher run
+    // on a library holding one entry at a time. "one" means the entry's aliases or name matched.
+    const strongKeys = (lib: Library, name: string): string[] =>
+      LIBRARY_KEYS.filter((k) => {
+        const entry = lib.entries[k];
+        if (!entry) return false;
+        const r = matchEntries({ entries: { [k]: entry }, general: undefined }, name);
+        return r.kind === "one" && r.key === k;
+      }).sort();
+    const lib = libFrom(DIR);
+    const stems = entries.flatMap(({ key, entry }) =>
+      entry.aliases.filter((a) => a.endsWith("*")).map((a) => ({ key, stem: a.slice(0, -1) })),
+    );
+
+    it("the corpus has at least 120 names, 20 per habit and 30 that match nothing", () => {
+      expect(CORPUS.names.length).toBeGreaterThanOrEqual(120);
+      for (const k of LIBRARY_KEYS) expect(CORPUS.names.filter((n) => n.expect.includes(k)).length, k).toBeGreaterThanOrEqual(20);
+      expect(CORPUS.names.filter((n) => n.expect.length === 0).length).toBeGreaterThanOrEqual(30);
+    });
+
+    it("every stem is one word of at least 4 letters with the star only at the end", () => {
+      for (const { stem } of stems) {
+        expect([...stem].length, stem).toBeGreaterThanOrEqual(4);
+        expect(stem, stem).toMatch(/^\p{L}+$/u);
+      }
+    });
+
+    it("no stem prefix-matches a word of another entry's aliases or name, and stems do not nest across entries", () => {
+      for (const { key, stem } of stems) {
+        for (const { key: otherKey, entry } of entries) {
+          if (otherKey === key) continue;
+          const words = [...entry.aliases, entry.name].flatMap((a) => normalizeName(a.replace(/\*$/, "")).split(" "));
+          for (const w of words) expect(w.startsWith(stem) || stem.startsWith(w), `${stem}* (${key}) vs ${w} (${otherKey})`).toBe(false);
+        }
+      }
+    });
+
+    for (const { name, expect: want } of CORPUS.names) {
+      it(`"${name}" → ${want.length ? want.join(" + ") : "nothing"} (library aliases)`, () => {
+        expect(strongKeys(lib, name)).toEqual([...want].sort());
+      });
+    }
+
+    // Every Voikko-accepted form of every habit lemma (scripts/check-aliases.py --write): the real matcher, with the
+    // D-019 aliasExceptions applied, must catch each one. Alcohol and nicotine forms must also trip the safety check.
+    const PARADIGM = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/alias-paradigm.json"), "utf8")) as Record<
+      string,
+      { forms: string[] }
+    >;
+    for (const k of LIBRARY_KEYS) {
+      it(`paradigm: the ${k} aliases catch every generated form`, () => {
+        const missed = PARADIGM[k]!.forms.filter((f) => !strongKeys(lib, f).includes(k));
+        expect(missed, `${k}: ${missed.length} forms missed`).toEqual([]);
+      });
+    }
+
+    it("D-019: an aliasException stops a stem match, the stem still matches its own forms", () => {
+      expect(strongKeys(lib, "viinakset")).toEqual([]);
+      expect(strongKeys(lib, "Ei viinaksia")).toEqual([]);
+      expect(strongKeys(lib, "viinaa")).toEqual(["alcohol"]);
+      expect(matchLibrary("Ei viinaa")).toEqual({ kind: "one", key: "alcohol" });
+      expect(matchLibrary("viinakset").kind).not.toBe("one"); // the greedy safety word viin* may still show the guard
+      expect(strongKeys(lib, "Tupakeittiö")).toEqual([]);
+      expect(strongKeys(lib, "tupakkaa")).toEqual(["nicotine"]);
+    });
+
+    it("every aliasException is used by a stem of its own entry", () => {
+      for (const { key, entry } of entries) {
+        const stemsOf = entry.aliases.filter((a) => a.endsWith("*")).map((a) => a.slice(0, -1));
+        for (const e of entry.aliasExceptions) {
+          const w = e.replace(/\*$/, "");
+          expect(stemsOf.some((s) => w.startsWith(s)), `${key}: ${e}`).toBe(true);
+        }
+      }
+    });
+
+    it("paradigm: every alcohol form shows the alcohol guard, every nicotine form the quit line", () => {
+      const noGuard = PARADIGM.alcohol!.forms.filter((f) => !isAlcoholPact({ name: f }));
+      expect(noGuard).toEqual([]);
+      const noLine = PARADIGM.nicotine!.forms.filter((f) => !isNicotinePact({ name: f }));
+      expect(noLine).toEqual([]);
+    });
+
+    it("safety words catch the review-round-2 probes (guard / quit line)", () => {
+      for (const n of ["Ei vodkaa", "Ryyppäämätön tammikuu", "Ei konjakkia", "Ei rommia"]) expect(isAlcoholPact({ name: n }), n).toBe(true);
+      expect(isNicotinePact({ name: "Ei sätkiä" })).toBe(true);
+    });
+
+    it("the app prefills exactly the expected habit, and never prefills a name that should match nothing", () => {
+      for (const { name, expect: want } of CORPUS.names) {
+        const r = matchLibrary(name);
+        // A safety fallback word (alcohol, nicotine only) may add a habit and turn a prefill into a choice that
+        // includes it ("Drink some water": "drink" is an alcohol fallback word).
+        if (want.length === 1 && r.kind === "many") {
+          expect(r.keys, name).toContain(want[0]);
+          for (const k of r.keys) if (k !== want[0]) expect(["alcohol", "nicotine"], `${name}: ${k}`).toContain(k);
+        } else if (want.length === 1) expect(r, name).toEqual({ kind: "one", key: want[0] });
+        else if (want.length === 0) expect(r.kind, name).not.toBe("one");
+        else {
+          expect(r.kind, name).toBe("many");
+          if (r.kind === "many") for (const k of want) expect(r.keys, name).toContain(k);
+        }
+      }
+    });
+
+    // PACT_ALIAS_METRICS=1 [PACT_ALIAS_EVAL_DIR=<dir with the six JSON files>] npx vitest run tests/unit/library-content.test.ts
+    it.runIf(process.env.PACT_ALIAS_METRICS === "1")("prints precision and recall per habit", () => {
+      const evalLib = process.env.PACT_ALIAS_EVAL_DIR ? libFrom(process.env.PACT_ALIAS_EVAL_DIR) : lib;
+      const rows: string[] = [];
+      for (const k of LIBRARY_KEYS) {
+        let tp = 0, fp = 0, fn = 0;
+        const misses: string[] = [], extras: string[] = [];
+        for (const { name, expect: want } of CORPUS.names) {
+          const got = strongKeys(evalLib, name).includes(k);
+          const should = want.includes(k);
+          if (got && should) tp++;
+          else if (got) { fp++; extras.push(name); }
+          else if (should) { fn++; misses.push(name); }
+        }
+        const p = tp + fp ? tp / (tp + fp) : 1, r = tp + fn ? tp / (tp + fn) : 1;
+        rows.push(`${k}: aliases ${evalLib.entries[k]?.aliases.length} precision ${p.toFixed(3)} (${tp}/${tp + fp}) recall ${r.toFixed(3)} (${tp}/${tp + fn})` +
+          (misses.length ? `\n  missed: ${misses.join(" | ")}` : "") + (extras.length ? `\n  wrong: ${extras.join(" | ")}` : ""));
+      }
+      process.stdout.write(rows.join("\n") + "\n");
+    });
   });
 
   for (const { key, entry } of entries) {

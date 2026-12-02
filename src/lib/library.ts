@@ -95,15 +95,25 @@ export function normalizeName(name: string): string {
 }
 
 /**
- * True when `phrase` (already normalised) occurs in `haystack` (already normalised).
- * "x*" matches any word that starts with x; "*x" matches x anywhere inside a word (Finnish compounds such as
- * punaviiniä); anything else must match as whole words.
+ * D-019: a word that a library `*` stem must not match. "viinakset" excepts that word; "viinakse*" excepts every word
+ * starting with it (the unrelated word's inflected forms: viinakset, viinaksien, viinakseen...), which keeps the
+ * list short. scripts/check-aliases.py verifies that each exception hides only words of another meaning and no
+ * habit form. Exceptions never apply to the safety fallback words.
  */
-function hasPhrase(haystack: string, phrase: string): boolean {
+function isException(word: string, exceptions: readonly string[]): boolean {
+  return exceptions.some((e) => (e.endsWith("*") ? word.startsWith(e.slice(0, -1)) : word === e));
+}
+
+/**
+ * True when `phrase` (already normalised) occurs in `haystack` (already normalised).
+ * "x*" matches any word that starts with x, unless the word is one of the entry's `exceptions`; "*x" matches x
+ * anywhere inside a word (Finnish compounds such as punaviiniä); anything else must match as whole words.
+ */
+function hasPhrase(haystack: string, phrase: string, exceptions: readonly string[] = []): boolean {
   if (phrase.length === 0) return false;
   if (phrase.endsWith("*")) {
     const stem = phrase.slice(0, -1);
-    return stem.length > 0 && haystack.split(" ").some((w) => w.startsWith(stem));
+    return stem.length > 0 && haystack.split(" ").some((w) => w.startsWith(stem) && !isException(w, exceptions));
   }
   if (phrase.startsWith("*")) {
     const part = phrase.slice(1);
@@ -126,10 +136,20 @@ const ALCOHOL_FALLBACK = [
   "sober", "raitis", "juomatta", "drunk*", "hangover*", "alkohol*", "olu*", "kalja*", "viin*", "kossu*", "alko",
   "tipaton", "krapula*", "humala*", "juomi*", "juoda", "juon", "bisse*", "siideri*", "lonkero*", "skump*",
   "viski*", "raitt*", "*viini", "*viina", "*alkohol",
+  // Paradigm check (scripts/check-aliases.py, review round 2): every form of every alcohol lemma must trip these.
+  "vodk*", "konjak*", "romm*", "liköör*", "samppanj*", "ryyp*", "juopot*", "drinkk*", "drinke*", "drinki*",
+  "kaljo*", "siider*", "viske*", "känni*", "känne*", "tipato*", "tipatto*", "raitis*", "krapul*", "juopo*", "juopp*",
+  // Reviewer round: drinks and phrases that no library alias names. Greedy on purpose (a false positive is a warning).
+  "gin", "gini*", "gin tonic", "shotti*", "shotit", "shott*", "sahti*", "grogi*", "absint*", "cider*", "dry month",
+  "sober month",
 ];
 const NICOTINE_FALLBACK = [
   "nicotine", "smoking", "smoke", "cigarette", "cigarettes", "cigs", "vaping", "snus", "tobacco", "tupak*",
   "nuusk*", "röök*", "savuk*", "sätkä*", "vape*", "nikotiini*", "sikar*", "cigar*", "savuton", "*tupak",
+  // Paradigm check (review round 2): plural sätkiä, nikotiineja, savuttomana. sätk* also catches sätkiä "to twitch".
+  "sätk*", "nikotii*", "savuto*", "savutto*",
+  // Reviewer round: pouches, vapes, pipes and the verb "to smoke". Greedy on purpose (a false positive is a support line).
+  "zyn*", "pouch*", "juul*", "piippu*", "piipu*", "vesipiipu*", "hookah*", "polttam*", "poltel*",
 ];
 
 const FALLBACKS: Partial<Record<LibraryKey, string[]>> = { alcohol: ALCOHOL_FALLBACK, nicotine: NICOTINE_FALLBACK };
@@ -168,7 +188,10 @@ function libraryKeys(lib: Library, n: string): LibraryKey[] {
   if (!n) return [];
   const exact = LIBRARY_KEYS.find((k) => n === k);
   if (exact) return [exact];
-  return LIBRARY_KEYS.filter((k) => libraryPhrases(lib, k).some((phrase) => hasPhrase(n, phrase)));
+  return LIBRARY_KEYS.filter((k) => {
+    const exceptions = (lib.entries[k]?.aliasExceptions ?? []).map(normalizePhrase);
+    return libraryPhrases(lib, k).some((phrase) => hasPhrase(n, phrase, exceptions));
+  });
 }
 
 function fallbackKeys(n: string): LibraryKey[] {

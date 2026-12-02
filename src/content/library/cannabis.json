@@ -3,11 +3,20 @@
   "name": "Cannabis",
   "aliases": [
     "cannabis",
+    "marijuana*",
+    "hash",
     "weed",
-    "marijuana",
-    "pot",
-    "hash"
+    "marih*",
+    "hasi*",
+    "kannab*",
+    "pöss*",
+    "jointt*",
+    "gandzaa",
+    "ganjaa",
+    "jointit",
+    "weediä"
   ],
+  "aliasExceptions": [],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {

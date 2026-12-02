@@ -77,7 +77,8 @@ describe("matchEntries", () => {
   });
   it("the real library matches pot and hash only as whole words", () => {
     if (!realLibrary.entries.cannabis) return;
-    expect(matchLibrary("pot")).toEqual({ kind: "one", key: "cannabis" });
+    expect(matchLibrary("pot")).toEqual({ kind: "none" }); // D-018: "pot" dropped (plant/cooking pots); "weed" kept
+    expect(matchLibrary("weed")).toEqual({ kind: "one", key: "cannabis" });
     expect(matchLibrary("no hash")).toEqual({ kind: "one", key: "cannabis" });
     expect(matchLibrary("potato")).toEqual({ kind: "none" });
     expect(matchLibrary("hashtag")).toEqual({ kind: "none" });
@@ -121,6 +122,10 @@ describe("alcohol and nicotine detection", () => {
     for (const n of ["Ei alkoholia", "alkoholiton tammikuu", "Olutta", "Kaljaa", "Alko", "Kossu", "Tipaton tammikuu", "viinaa", "Dry January", "Sober October", "Drunk", "krapula", "juoda vähemmän"]) {
       expect(isAlcoholPact({ name: n }), n).toBe(true);
     }
+  });
+  it("detects the reviewer's last miss list: drinks, pouches, pipes and smoking verbs", () => {
+    for (const n of ["No gin", "Ei sahtia", "Ei shotteja", "Dry month"]) expect(isAlcoholPact({ name: n }), n).toBe(true);
+    for (const n of ["Ei zynejä", "No juul", "Ei piippua", "Ei polttamista"]) expect(isNicotinePact({ name: n }), n).toBe(true);
   });
   it("does not flag unrelated Finnish words; viinimarja is a known, accepted false positive", () => {
     for (const n of ["juoksu", "Juusto", "olohuone", "Chess"]) expect(isAlcoholPact({ name: n }), n).toBe(false);
