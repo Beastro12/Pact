@@ -791,3 +791,20 @@ test("P3-11e. unticking after a closed-app draft, then re-ticking, does not brin
   await page.waitForTimeout(1500);
   await expect(it2.getByLabel("Note (optional)")).toHaveValue("");
 });
+
+test("P3-11f. unticking drops an unsaved draft: it is not restored when the box is ticked again after a reload of the screen", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  await typeSilently(item, "never saved");
+  expect(await draftKeys(page)).toHaveLength(1);
+  await item.getByRole("checkbox", { name: "Noticed" }).uncheck(); // within the idle pause
+  await expect(item.getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+  expect(await draftKeys(page)).toEqual([]);
+  await nav(page, "Pacts");
+  await nav(page, "Today"); // a fresh box
+  const again = dueItem(page, first.id);
+  await again.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(again.getByRole("status")).toContainText("Saved");
+  await page.waitForTimeout(1500);
+  await expect(again.getByLabel("Note (optional)")).toHaveValue("");
+  expect(await storedNotes(page)).toEqual([]);
+});
