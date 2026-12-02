@@ -231,3 +231,5 @@
 ### RESUME POINT
 - Next: Finnish aliases (finnish-verified, 13 uncommitted files from the usage-limit stop, D-019 rebuild). Fresh Sonnet agent, or resume? Fresh with a tight brief (rule 7).
 - Tokens: matcher-diagnosis agent 88.3k. Running total ≈ 169k / 1.2M.
+- Finnish: matcher agent (cc4a0f2) strengthened check-aliases.py: corpus run through a Python twin of the app matcher; inflections of unrelated Kotus headwords now checked; konsolidointi gap explained (non-Kotus single-lexeme reading). It found that MY pruning of 16 "redundant" exceptions (2959d3c) was wrong: the weaker check couldn't see the forms they block (kaljamalla, sätkättäen…). Restored plus 9 more. Lesson: "unused under a weaker check" ≠ unused. Paradigm 100% all habits. Sonnet reviewer running.
+- Backlog (LOW): the D-019 cases are hardcoded in both Python and vitest (drift risk) → generate from one JSON.
