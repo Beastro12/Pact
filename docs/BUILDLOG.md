@@ -270,3 +270,13 @@
 - Tally reset to 0. Caveat: the previous window started ~19:52 UTC; the real limit window may not reset until ~00:50 UTC, and orchestrator tokens aren't in the tally. Starting with a small task.
 - Next: audit I + L (brief docs/briefs/audit-il.md).
 - Owner meter (P, screenshot 00:47 Helsinki): session 49% (resets 02:50), weekly 60% (resets Fri 11:00). Calibration added to CLAUDE.md rule 7. Plan: finish I+L, then Phase 4 planning only (no build agent) until the session resets; spread Phase 4 over the next days to stay under ~85% weekly.
+
+## 3 Dec 2026 ~01:50 Helsinki — audit I+L and Phase 4a merged
+- I+L (6d35141): 0 npm vulnerabilities via scoped overrides; actionlint in gate + CI. CI confirmed actionlint really runs (no SKIPPED line; VER, run log).
+- Phase 4a: sponsor export + sponsor/PROJECT_INSTRUCTIONS.md (byte-identical to the brief). Journal completeness fixed for same-day and backfilled edits (each repro first). Reviewer mutations caught; the cancelled-share gap was closed with P4a-5 (mutation fails it). Gate ×2 exit 0: unit 534, E2E 72. VER.
+- Backlog (LOW): bare URLs/emails in user text stay auto-linkable in GFM viewers.
+- Tokens since the owner's meter reading (00:47): ≈ 493k.
+
+### RESUME POINT
+- Next: Phase 4b (JSON backup + restore). Plan is in the Phase 4 table in chat; write the brief first.
+- Owner: phone gate for Phases 1–3 + 4a share sheet (STATE.md).
