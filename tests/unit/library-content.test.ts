@@ -116,10 +116,10 @@ describe("benefit library", () => {
       }
     });
 
-    // overLimit: the verified alias that would catch the name does not fit under the schema's 30 aliases per habit.
+    // overLimit: the verified alias that would catch the name does not fit under the schema limit (60 per habit since D-018; none flagged now).
     // The name is a known miss until the limit is raised; this test then fails, so the flag gets removed.
     for (const { name, expect: want, overLimit } of CORPUS.names) {
-      const label = overLimit ? `nothing yet (over the 30-alias limit: ${overLimit})` : want.length ? want.join(" + ") : "nothing";
+      const label = overLimit ? `nothing yet (over the alias limit: ${overLimit})` : want.length ? want.join(" + ") : "nothing";
       it(`"${name}" → ${label} (library aliases)`, () => {
         expect(strongKeys(lib, name)).toEqual(overLimit ? [] : [...want].sort());
       });

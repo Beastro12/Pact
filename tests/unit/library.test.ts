@@ -77,7 +77,8 @@ describe("matchEntries", () => {
   });
   it("the real library matches pot and hash only as whole words", () => {
     if (!realLibrary.entries.cannabis) return;
-    expect(matchLibrary("pot")).toEqual({ kind: "one", key: "cannabis" });
+    expect(matchLibrary("pot")).toEqual({ kind: "none" }); // D-018: "pot" dropped (plant/cooking pots); "weed" kept
+    expect(matchLibrary("weed")).toEqual({ kind: "one", key: "cannabis" });
     expect(matchLibrary("no hash")).toEqual({ kind: "one", key: "cannabis" });
     expect(matchLibrary("potato")).toEqual({ kind: "none" });
     expect(matchLibrary("hashtag")).toEqual({ kind: "none" });

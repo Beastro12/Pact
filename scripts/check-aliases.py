@@ -234,9 +234,9 @@ def main() -> int:
     print("\n== 1. stems (false positives) ==")
     for key in KEYS:
         aliases = json.loads((LIB / f"{key}.json").read_text(encoding="utf-8"))["aliases"]
-        if len(aliases) > 30:
-            failures.append(f"{key}: {len(aliases)} aliases (schema max 30)")
-        # Verified aliases that do not fit under the 30-alias limit are checked too, so raising the limit is safe.
+        if len(aliases) > 60:
+            failures.append(f"{key}: {len(aliases)} aliases (schema max 60, D-018)")
+        # overflowAliases: verified aliases that do not fit under the schema limit; checked too (none since D-018).
         overflow = vocab.raw[key].get("overflowAliases", [])
         for a in aliases + [f"(overflow) {x}" for x in overflow]:
             tag = ""

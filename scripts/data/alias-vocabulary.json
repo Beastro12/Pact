@@ -58,27 +58,7 @@
       "viini+marja": "INF: viinimarja is a currant; head noun marja 'berry'. Kotus lists viinimarja, viinimarjamehu, viinimarjapensas.",
       "viini+etikka": "INF: viinietikka is vinegar; head noun etikka 'vinegar'.",
       "viini+rypäle": "INF: viinirypäle is a grape; head noun rypäle 'cluster, grape'."
-    },
-    "overflowAliases": [
-      "dry january",
-      "booze",
-      "liquor",
-      "spirits",
-      "kaljoitta",
-      "kaljal*",
-      "kaljan*",
-      "kaljoja*",
-      "viinat*",
-      "viinan*",
-      "viinin*",
-      "viinej*",
-      "kuohuviini*",
-      "raittiina",
-      "känni*",
-      "känne*",
-      "tipattom*",
-      "samppanja*"
-    ]
+    }
   },
   "cannabis": {
     "lemmas": [
@@ -171,13 +151,7 @@
       "nicotine pouches",
       "quit smoking"
     ],
-    "notAbout": {},
-    "overflowAliases": [
-      "sikare*",
-      "savutto*",
-      "sätkää*",
-      "pouches"
-    ]
+    "notAbout": {}
   },
   "phone": {
     "lemmas": [
