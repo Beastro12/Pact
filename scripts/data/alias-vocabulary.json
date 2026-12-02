@@ -25,7 +25,17 @@
       "känni",
       "ryypätä",
       "ryyppy",
-      "juopotella"
+      "juopotella",
+      "kaljoitella",
+      "kaljoittelu",
+      "ryypiskellä",
+      "ryypiskely",
+      "ryypiskelijä",
+      "ryyppäjäinen",
+      "ryyppyveikko",
+      "juoppo",
+      "juoppolalli",
+      "juoppous"
     ],
     "compounds": [],
     "phrases": [
@@ -107,7 +117,10 @@
       "pelata",
       "pelailu",
       "konsoli",
-      "nintendo"
+      "nintendo",
+      "pelaaja",
+      "pelaaminen",
+      "pelailla"
     ],
     "compounds": [],
     "phrases": [],
@@ -141,7 +154,9 @@
       "nikotiini",
       "sikari",
       "savuton",
-      "tupakaton"
+      "tupakaton",
+      "tupakoitsija",
+      "nuuskaaja"
     ],
     "compounds": [],
     "phrases": [],
@@ -170,7 +185,8 @@
     "lemmas": [
       "puhelin",
       "kännykkä",
-      "känny"
+      "känny",
+      "kännykkäriippuvuus"
     ],
     "compounds": [
       [
@@ -202,7 +218,8 @@
       "instagram",
       "facebook",
       "youtube",
-      "twitter"
+      "twitter",
+      "somettaja"
     ],
     "compounds": [],
     "phrases": [

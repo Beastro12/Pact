@@ -335,6 +335,8 @@ def lib_keys(name: str, entries: dict, aliases: dict, exceptions: dict) -> list[
 
 def classify(key: str, w: str, kotus: set[str], vocab: Vocab) -> tuple[str, str]:
     """(kind, other lemma) of a candidate word for habit key: related, unrelated, ambiguous or productive."""
+    if w in vocab.raw[key]["lemmas"]:
+        return "related", ""  # a listed habit lemma that Voikko does not know (ryyppyveikko)
     rs = analyses(w, proper=False)
     if w in kotus:
         own = [r for r in rs if r[0] == w]

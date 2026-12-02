@@ -123,6 +123,10 @@ describe("alcohol and nicotine detection", () => {
       expect(isAlcoholPact({ name: n }), n).toBe(true);
     }
   });
+  it("detects the reviewer's last miss list: drinks, pouches, pipes and smoking verbs", () => {
+    for (const n of ["No gin", "Ei sahtia", "Ei shotteja", "Dry month"]) expect(isAlcoholPact({ name: n }), n).toBe(true);
+    for (const n of ["Ei zynejä", "No juul", "Ei piippua", "Ei polttamista"]) expect(isNicotinePact({ name: n }), n).toBe(true);
+  });
   it("does not flag unrelated Finnish words; viinimarja is a known, accepted false positive", () => {
     for (const n of ["juoksu", "Juusto", "olohuone", "Chess"]) expect(isAlcoholPact({ name: n }), n).toBe(false);
     // viin* stem: a known false positive. It only shows the guard. The Returns step does not prefill from a
