@@ -280,3 +280,10 @@
 ### RESUME POINT
 - Next: Phase 4b (JSON backup + restore). Plan is in the Phase 4 table in chat; write the brief first.
 - Owner: phone gate for Phases 1–3 + 4a share sheet (STATE.md).
+
+## 3 Dec 2026 ~02:40 Helsinki — Phase 4b merged
+- Backup + restore: size checked before read, JSON → envelope → schema version/migrate → Zod per record → confirmation → one-transaction replace. Every safety check mutation-killed (reviewer); the atomicity gap was closed with a test; the orchestrator re-ran the atomicity mutation independently: killed (VER). Gate ×2 exit 0: unit 548, E2E 76.
+- Tokens since the owner's meter reading: ≈ 770k.
+
+### RESUME POINT
+- Next: Phase 4c (round-trip prompt + paste-back JSON). Brief first.
