@@ -91,3 +91,28 @@ test("P4a-3. a journal written on export day after the export is in the next exp
   expect(third).not.toContain("evening-addition");
   expect(third).toContain("No new entries.");
 });
+
+test("P4a-4. a journal edit backfilled to 3 days before the export day shows in the next export as updated", async ({ watched: page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true });
+  });
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await page.getByLabel("Journal").fill("day-one-text");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+
+  await page.clock.setFixedTime(new Date("2026-12-04T10:00:00Z"));
+  await nav(page, "Today");
+  const first = await exportNow(page);
+  expect(first).toContain("day-one-text");
+
+  await page.goto("/#/day/2026-12-01");
+  await page.getByLabel("Journal").fill("day-one-text\nbackfilled-addition");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+  const second = await exportNow(page);
+  expect(second).toContain("### 2026-12-01 (updated since last export)");
+  expect(second).toContain("backfilled-addition");
+  expect(await exportNow(page)).toContain("No new entries.");
+});

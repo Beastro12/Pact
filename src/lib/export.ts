@@ -2,7 +2,7 @@ import { DIMENSIONS, type DailyLog, type Pact } from "../shared/types";
 import { DIMENSION_LABEL } from "./benefits";
 import { NOT_MEDICAL_ADVICE, contractSentence } from "./contract";
 import { dayLabel, dayStatus, helsinkiDate } from "./dates";
-import { cravingAverage } from "./history";
+import { cravingAverage, dayAccess } from "./history";
 import { lifeWheel } from "./wheel";
 
 /**
@@ -41,10 +41,20 @@ export interface LastExport {
   journalByDate: Record<string, string>;
 }
 
-/** What to store after a successful export on `today`: the journal text of that day as it was exported. */
+/** Could this day's entry still be edited on `today`? The day itself and the backfill window before it (dayAccess). */
+const editable = (date: string, today: string): boolean => {
+  const a = dayAccess(date, today);
+  return a === "today" || a === "editable";
+};
+
+/** What to store after a successful export on `today`: the journal text of every day still editable then, as exported. */
 export function journalSnapshot(logs: DailyLog[], today: string): LastExport {
-  const j = logs.find((l) => l.date === today)?.journal?.trim();
-  return { date: today, journalByDate: j ? { [today]: j } : {} };
+  const journalByDate: Record<string, string> = {};
+  for (const l of logs) {
+    const j = l.journal?.trim();
+    if (j && editable(l.date, today)) journalByDate[l.date] = j;
+  }
+  return { date: today, journalByDate };
 }
 
 export interface ExportInput {
@@ -167,7 +177,7 @@ export function buildSessionExport(input: ExportInput): string {
       const text = (l.journal ?? "").trim();
       if (!lastDate || l.date > lastDate) return { date: l.date, text, updated: false };
       // The export day itself: again only if it now differs from what was exported.
-      if (l.date === lastDate && last?.journalByDate[l.date] !== text) return { date: l.date, text, updated: true };
+      if (last && editable(l.date, last.date) && last.journalByDate[l.date] !== text) return { date: l.date, text, updated: true };
       return undefined;
     })
     .filter((e): e is { date: string; text: string; updated: boolean } => e !== undefined)

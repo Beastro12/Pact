@@ -72,7 +72,7 @@ describe("buildSessionExport", () => {
     const logs = [log("2026-12-01", { journal: "alpha entry" }), log("2026-12-03", { journal: "bravo entry" }), log("2026-12-05", { journal: "charlie entry" })];
     const first = buildSessionExport({ pacts: [pact()], logs, now: NOW });
     expect(first).toMatch(/alpha entry[\s\S]*bravo entry[\s\S]*charlie entry/);
-    const second = buildSessionExport({ pacts: [pact()], logs, now: NOW, lastExport: { date: "2026-12-03", journalByDate: { "2026-12-03": "bravo entry" } }, questions: "Why do I snack?" });
+    const second = buildSessionExport({ pacts: [pact()], logs, now: NOW, lastExport: { date: "2026-12-03", journalByDate: { "2026-12-01": "alpha entry", "2026-12-03": "bravo entry" } }, questions: "Why do I snack?" });
     expect(second).not.toContain("alpha");
     expect(second).not.toContain("bravo");
     expect(second).toContain("charlie entry");
@@ -125,6 +125,23 @@ describe("same-day journal after an export", () => {
     const md = buildSessionExport({ pacts: [pact()], logs: mk("bravo entry"), now: NOW, lastExport: last });
     expect(md).not.toContain("bravo");
     expect(md).toContain("No new entries.");
+  });
+  it("a backfilled edit to a day 3 days before the export day is included, marked updated, once", () => {
+    const before = [log("2026-12-01", { journal: "old" }), log("2026-12-04", { journal: "same" })];
+    const lastExport = journalSnapshot(before, "2026-12-04");
+    expect(Object.keys(lastExport.journalByDate).sort()).toEqual(["2026-12-01", "2026-12-04"]);
+    const after = [log("2026-12-01", { journal: "old, backfilled addition" }), log("2026-12-04", { journal: "same" })];
+    const md = buildSessionExport({ pacts: [pact()], logs: after, now: NOW, lastExport });
+    expect(md).toContain("### 2026-12-01 (updated since last export)");
+    expect(md).toContain("backfilled addition");
+    expect(md).not.toContain("same");
+    const again = buildSessionExport({ pacts: [pact()], logs: after, now: NOW, lastExport: journalSnapshot(after, "2026-12-06") });
+    expect(again).toContain("No new entries.");
+  });
+  it("a day older than the backfill window is not re-included", () => {
+    const logs = [log("2026-11-20", { journal: "ancient" })];
+    const md = buildSessionExport({ pacts: [pact()], logs, now: NOW, lastExport: { date: "2026-12-04", journalByDate: {} } });
+    expect(md).not.toContain("ancient");
   });
   it("snapshot holds the export day's journal as exported", () => {
     expect(journalSnapshot(mk("bravo entry"), "2026-12-03")).toEqual({ date: "2026-12-03", journalByDate: { "2026-12-03": "bravo entry" } });
