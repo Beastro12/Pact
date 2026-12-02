@@ -81,6 +81,8 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
       try {
         await setNoticed(l.date, l.pactId, l.benefitId, text);
         baseRef.current = text; // a quick follow-up edit starts from what was just stored
+        // Typed on while this save was in flight: the draft must now start from what is stored, or a reload drops it.
+        if (editedRef.current) writeDraft(live.current.key, { text: noteRef.current, base: text });
         if (noteRef.current === text) markEdited(false); // only if nothing newer was typed meanwhile
         await onChanged();
         setStatus({ kind: "ok", text: "Saved" });

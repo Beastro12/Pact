@@ -842,3 +842,52 @@ test("P3-13. after an autosave, a quick follow-up edit keeps a draft that restor
   await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("ab");
   await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("ab");
 });
+
+/** Lets a test make every IndexedDB write fail from now on (until the next load), so only the draft can survive. */
+const blockWritesLater = (page: Page) =>
+  page.addInitScript(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore["put"]>) {
+      if ((window as unknown as { __noWrites?: boolean }).__noWrites) throw new Error("writes blocked by the test");
+      return original.apply(this, args);
+    };
+  });
+
+test("P3-14. editing an existing note and reloading before the write lands restores the edit from the draft", async ({ watched: page }) => {
+  await blockWritesLater(page);
+  const item = await tickToday(page);
+  await item.getByLabel("Note (optional)").fill("X");
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect.poll(() => storedNotes(page)).toEqual(["X"]);
+  await page.reload();
+  // The stored tick arrives after the box is on screen; wait until the field shows it.
+  const field = dueItem(page, first.id).getByLabel("Note (optional)");
+  await expect(field).toHaveValue("X");
+  await page.evaluate(() => {
+    (window as unknown as { __noWrites: boolean }).__noWrites = true; // nothing can be written from here on
+  });
+  await typeSilently(dueItem(page, first.id), "Xy");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("Xy");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toEqual(["Xy"]);
+});
+
+test("P3-15. typing while the save of the earlier text is in flight keeps a draft that restores the full text", async ({ watched: page }) => {
+  await blockWritesLater(page);
+  const item = await tickToday(page);
+  // In one task: type "a", blur (starts the save of "a"), then type "ab" before that save has finished.
+  await item.getByLabel("Note (optional)").evaluate((el: HTMLInputElement) => {
+    el.value = "a";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("blur"));
+    el.value = "ab";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("a"); // the save of "a" landed
+  await page.evaluate(() => {
+    (window as unknown as { __noWrites: boolean }).__noWrites = true; // "ab" can only survive as a draft
+  });
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("ab");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toEqual(["ab"]);
+});
