@@ -1,5 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, devices, type Page } from "@playwright/test";
 import { createAndLock, fillWizard, lockIn, logToday, next, nav, NOT_MEDICAL, test } from "./helpers";
+import { existsSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { extname, resolve } from "node:path";
 import { watchOutsideRequests } from "./no-network";
 import { contractFor, phoneEntry } from "./library";
 
@@ -88,26 +92,66 @@ test("4. a limit pact with an empty rule cannot be locked and says why in plain 
   await expect(page.getByRole("button", { name: "Lock in" })).toHaveCount(0);
 });
 
-test("5. one online load, then an offline reload still shows Today with the saved data", async ({ watched: page }) => {
-  const context = page.context();
-  await createAndLock(page, "Phone");
-  await nav(page, "Today");
-  await logToday(page, "7");
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Saved");
+// Test-only switch for audit G: PACT_E2E_NO_SW=1 stops the page registering its service worker, to prove test 5 fails without it.
+const NO_SW = process.env.PACT_E2E_NO_SW === "1";
 
-  // Service worker registered, active and controlling the page.
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
+/** Serves dist/ on a random port of its own, so the test can shut the server down and make the origin truly unreachable. */
+async function serveDist(): Promise<{ origin: string; close: () => Promise<void> }> {
+  const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+  const server = createServer((req, res) => {
+    const path = new URL(req.url ?? "/", "http://x").pathname;
+    const file = resolve("dist", "." + (path.endsWith("/") ? path + "index.html" : path));
+    if (!file.startsWith(resolve("dist")) || !existsSync(file)) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
   });
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
+  const port = (server.address() as AddressInfo).port;
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    close: () => new Promise<void>((ok) => { server.closeAllConnections(); server.close(() => ok()); }),
+  };
+}
 
-  await context.setOffline(true);
-  await page.reload();
-  await expect(page.getByText("Day 1 of 30")).toBeVisible();
-  await expect(page.getByRole("slider", { name: /Craving/ })).toHaveValue("7");
-  await context.setOffline(false);
+// Playwright WebKit routes page navigations before the service worker sees them, so page.route/context.route cannot
+// stand in for "no network": it would block the worker's answer too. Instead the origin's server is shut down.
+test("5. one online load, then a reload with the server shut down still shows Today with the saved data (served by the service worker)", async ({ browser }) => {
+  const app = await serveDist();
+  const context = await browser.newContext({ ...devices["iPhone 13"], baseURL: app.origin });
+  const page = await context.newPage();
+  try {
+    const outside = await watchOutsideRequests(page, app.origin);
+    if (NO_SW) {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator.serviceWorker, "register", { value: () => new Promise(() => {}) });
+      });
+    }
+    await createAndLock(page, "Phone");
+    await nav(page, "Today");
+    await logToday(page, "7");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Saved");
+
+    if (!NO_SW) {
+      // Service worker registered, active and controlling the page.
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+      });
+      await page.reload();
+      await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+    }
+
+    await app.close(); // from here nothing can reach the origin
+    await page.reload();
+    await expect(page.getByText("Day 1 of 30")).toBeVisible();
+    await expect(page.getByRole("slider", { name: /Craving/ })).toHaveValue("7");
+    expect(outside, "requests or CSP violations that left the app's origin").toEqual([]);
+  } finally {
+    await app.close();
+    await context.close();
+  }
 });
 
 test("6. the whole flow makes no outside request and trips no CSP violation", async ({ watched: page }) => {
