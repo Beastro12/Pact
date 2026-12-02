@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { db, getMeta, takeInvalidReports } from "../data/db";
+import { BackupRestore } from "../components/BackupRestore";
 import { ExportSession } from "../components/ExportSession";
 import { navigate } from "../router";
 import { SCHEMA_VERSION } from "../shared/types";
@@ -42,6 +43,7 @@ export function Settings() {
         </button>
       </p>
       <ExportSession />
+      <BackupRestore />
       <dl class="facts">
         <dt>Storage kept</dt>
         <dd data-testid="persisted">{persistText[persist]}</dd>
