@@ -254,3 +254,14 @@
 
 ### RESUME POINT
 - Next: audit F (mutation pass over Phase 1–2 E2E), then I + L. At 80% (960k), stop starting new work.
+
+## 2 Dec 2026 ~22:30 UTC — audit F closed; window STOP (80% rule)
+- Merged (gate ×2 exit 0: unit 522, E2E 67). Every Phase 1–2 E2E test mutated; 3 survivors (P2-5, P2-10, P2-12) strengthened, with values derived from library data, not hardcoded. The reviewer re-ran the P2-10 mutation: killed. VER.
+- Tokens: F agent 149.5k, reviewer 74.5k. Window total ≈ 946k / 1.2M (79%). STOP: nothing new starts in this window.
+
+### RESUME POINT
+- Live on main: Phases 0–3, verified research library, Finnish matching, audit A–H closed (D: dictionary sub-item BLOCKED).
+- Remaining audit: I (dev-dependency advisories: glob/minimatch via workbox-build, typescript-eslint), L (actionlint in the gate).
+- Then Phase 4 (export, backup/restore, round trip) — plan first (coding rule 1).
+- Owner: phone gate for Phases 1–3 (STATE.md checklist); dictionary permission or confirmation.
+- New window: reset the token tally to 0.
