@@ -276,6 +276,24 @@ export async function listLogs(): Promise<DailyLog[]> {
   return out.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// ---- restore (Phase 4b) ----------------------------------------------------------------------
+
+/**
+ * Replaces all pacts and logs in ONE transaction (all or nothing). Meta: keeps persist info; clears lastExport (so the
+ * next sponsor export includes everything), the questions draft and wizard steps; restamps the schema version.
+ */
+export async function replaceAll(pacts: Pact[], logs: DailyLog[]): Promise<void> {
+  await db.transaction("rw", db.pacts, db.logs, db.meta, async () => {
+    await db.pacts.clear();
+    await db.logs.clear();
+    await db.pacts.bulkPut(pacts);
+    await db.logs.bulkPut(logs);
+    await db.meta.bulkDelete(["lastExport", "exportQuestionsDraft"]);
+    await db.meta.where("key").startsWith("wizardStep:").delete();
+    await db.meta.put({ key: "schemaVersion", value: SCHEMA_VERSION });
+  });
+}
+
 // ---- amendments (D-015) -----------------------------------------------------------------------
 
 export { MIN_REASON_LENGTH, type AmendChange } from "../lib/amend";

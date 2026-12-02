@@ -1,33 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 import { deleteMeta, getMeta, listLogs, listPacts, setMeta } from "../data/db";
 import { helsinkiDate } from "../lib/dates";
+import { deliver } from "../lib/delivery";
 import { buildSessionExport, exportFilename, journalSnapshot, type LastExport } from "../lib/export";
 
 const DRAFT_KEY = "exportQuestionsDraft";
 const LAST_KEY = "lastExport";
-
-/** Hands the file over: share sheet when the browser can share files, else a blob download. Returns false if the owner cancelled. */
-async function deliver(file: File): Promise<boolean> {
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (typeof nav.share === "function" && typeof nav.canShare === "function" && nav.canShare({ files: [file] })) {
-    try {
-      await nav.share({ files: [file] });
-      return true;
-    } catch (e) {
-      if (e instanceof DOMException && e.name === "AbortError") return false; // cancelled: not an export
-      // Any other share failure: fall through to the download.
-    }
-  }
-  const url = URL.createObjectURL(file); // blob: URL, never leaves the page (safety rule 1)
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return true;
-}
 
 export function ExportSession() {
   const [questions, setQuestions] = useState("");
