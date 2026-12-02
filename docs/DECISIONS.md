@@ -105,3 +105,9 @@ Format: options · choice · reason · reversibility · tag.
 - Compound meaning: a head-word rule was tried and withdrawn. It would break 18 real names (Pelitauko, Somepaasto, Raittiusviikko…), because Finnish builds viini+marja and peli+tauko the same way (VER, measured by the content lead). The three non-habit compounds (viinimarja, viinietikka, viinirypäle) are listed exceptions, INF, pending dictionary access (BLOCKED, see STATE).
 - Recall is measured by a full-paradigm check (every Voikko-accepted form of every habit lemma plus common compounds), not only a hand-written corpus. The first corpus-only result (recall 1.0) was overfit: 11 of 25 fresh probe names missed (VER, reviewer).
 - Alias check (scripts/check-aliases.py: Kotus + Voikko) runs in the gate and in both CI workflows.
+
+## D-019 Stem aliases with exceptions (orchestrator, 2 Dec 2026)
+- Problem (VER, content lead): with prefix stems only, catching every Voikko-generated form needs 165 alcohol and 77 nicotine aliases. One unrelated Kotus word kills a short stem (viina* ← viinakset, kalja* ← kaljaasi/kaljama, nuuska* ← nuuskaista), so each inflection group then needs its own stem.
+- Options: (a) raise the cap to ~170; (b) narrow the required forms; (c) keep the short stem and list the unrelated words as exceptions.
+- Choice (c): new schema field LibraryEntry.aliasExceptions (whole words, normalised). A stem matches unless the word is an exception. Reason: it models the real situation (a few colliding words), stays small and readable, and loses no coverage. check-aliases.py verifies that every exception really is an unrelated Kotus/Voikko word, and that the paradigm still passes.
+- (b) rejected: it would cut coverage, which rule 9 forbids.
