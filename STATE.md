@@ -38,6 +38,9 @@ Reply with anything that looked wrong; "all fine" is enough otherwise.
 - Approved: www.harvardhealth.org, paihdelinkki.fi, ehyt.fi, paihdeneuvonta.fi, a-klinikka.fi (+www.), onlinelibrary.wiley.com, guilfordjournals.com. The environment service rejected web.archive.org (not needed).
 - Mayo News Network and CDC block automated readers at their own edge (Akamai); the Mayo claim is VER from the primary study (Bedi 2011) instead.
 
+## BLOCKED — needs owner (2 Dec 2026)
+- **Reading Kielitoimiston sanakirja (kielitoimistonsanakirja.fi)** was denied by this session's auto-mode permission classifier (not the network). Needed to confirm 3 compound meanings with a dictionary definition: viinimarja (currant), viinietikka (vinegar), viinirypäle (grape). Currently treated as not-alcohol (INF). Zero safety impact: the alcohol guard still fires on them via the fallback words. To unblock, either add a Bash permission rule for curl to www.kielitoimistonsanakirja.fi, or confirm the three meanings yourself (P).
+
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."
 - So: no one-off phone checks or confirmations mid-phase. Phone checks go only into the phase-gate checklist, batched, and never block the next phase from starting. Defaults in DECISIONS stand unless he objects.
