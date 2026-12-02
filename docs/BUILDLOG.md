@@ -269,3 +269,4 @@
 ## 2 Dec 2026 22:47 UTC — new window (owner: "Go again to next window")
 - Tally reset to 0. Caveat: the previous window started ~19:52 UTC; the real limit window may not reset until ~00:50 UTC, and orchestrator tokens aren't in the tally. Starting with a small task.
 - Next: audit I + L (brief docs/briefs/audit-il.md).
+- Owner meter (P, screenshot 00:47 Helsinki): session 49% (resets 02:50), weekly 60% (resets Fri 11:00). Calibration added to CLAUDE.md rule 7. Plan: finish I+L, then Phase 4 planning only (no build agent) until the session resets; spread Phase 4 over the next days to stay under ~85% weekly.
