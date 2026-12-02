@@ -45,11 +45,7 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
   const noteRef = useRef(info?.note ?? "");
   /** The stored note when this edit began (goes into the draft). */
   const baseRef = useRef(info?.note ?? "");
-  const storedRef = useRef(info?.note ?? "");
-  storedRef.current = info?.note ?? "";
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  /** Writes run one after another, so an untick can never be overtaken by an autosave that started first. */
-  const chain = useRef<Promise<unknown>>(Promise.resolve());
 
   const pactOpen = pactStatus === "active" || pactStatus === "done";
   const opened = day >= benefit.windowStartDay;
@@ -64,16 +60,11 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
     if (!on) writeDraft(live.current.key, null);
   };
 
-  const enqueue = <T,>(work: () => Promise<T>): Promise<T> => {
-    const next = chain.current.then(work, work);
-    chain.current = next.catch(() => undefined);
-    return next;
-  };
-
   // What is stored wins when it changes from elsewhere (the other screen, a reload), unless the owner is mid-edit.
   useEffect(() => {
     if (!editedRef.current) {
       noteRef.current = info?.note ?? "";
+      baseRef.current = noteRef.current; // the next edit starts from what is stored
       setNote(noteRef.current);
     }
   }, [info?.note, info === undefined]);
@@ -85,17 +76,20 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
     if (!editedRef.current || !l.ticked) return;
     const text = noteRef.current;
     setSaving(true);
-    void enqueue(async () => {
-      if (!live.current.ticked) return; // unticked while this waited its turn: the untick wins
+    // Dexie opens each transaction in call order, so a later untick can never be overtaken by this write.
+    void (async () => {
       try {
         await setNoticed(l.date, l.pactId, l.benefitId, text);
+        baseRef.current = text; // a quick follow-up edit starts from what was just stored
         if (noteRef.current === text) markEdited(false); // only if nothing newer was typed meanwhile
         await onChanged();
         setStatus({ kind: "ok", text: "Saved" });
       } catch (e) {
         setStatus({ kind: "error", text: e instanceof Error ? e.message : "Could not save." });
+      } finally {
+        setSaving(false);
       }
-    }).finally(() => setSaving(false));
+    })();
   };
 
   // A draft left by a reload or a closed app: put it back, but only while the stored note is still the one it began from.
@@ -124,14 +118,13 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
     const l = live.current;
     if (!editedRef.current || !l.ticked) return;
     const text = noteRef.current;
-    chain.current = chain.current.then(
-      () =>
-        setNoticed(l.date, l.pactId, l.benefitId, text).then(() => {
-          // Clear the draft only if it is still the text just stored (a newer draft must stay).
-          if (readDraft(l.key)?.text === text) writeDraft(l.key, null);
-        }),
-      () => undefined,
-    ).catch(() => undefined);
+    // Called straight away, never queued: during unload nothing may delay this write.
+    setNoticed(l.date, l.pactId, l.benefitId, text)
+      .then(() => {
+        // Clear the draft only if it is still the text just stored (a newer draft must stay).
+        if (readDraft(l.key)?.text === text) writeDraft(l.key, null);
+      })
+      .catch(() => undefined);
   };
   useEffect(() => {
     const onHide = () => {
@@ -148,7 +141,7 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
   }, []);
 
   const toggle = (on: boolean) => {
-    clearTimeout(timer.current); // an autosave that has not started yet is cancelled; one in flight finishes first
+    clearTimeout(timer.current); // an autosave that has not started yet is cancelled
     setPending(on);
     setToggling(true);
     if (!on) {
@@ -157,11 +150,14 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
       writeDraft(key, null);
     }
     const text = note;
-    return enqueue(async () => {
+    return (async () => {
       try {
         if (on) await setNoticed(date, pactId, benefit.id, text);
         else await clearNoticed(pactId, benefit.id);
-        if (on && noteRef.current === text) markEdited(false);
+        if (on && noteRef.current === text) {
+          baseRef.current = text;
+          markEdited(false);
+        }
         await onChanged();
         setStatus({ kind: "ok", text: "Saved" });
       } catch (e) {
@@ -170,7 +166,7 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
         setPending(null);
         setToggling(false);
       }
-    });
+    })();
   };
 
   return (
@@ -199,7 +195,6 @@ export function NoticedBox({ pactId, benefit, day, date, info, pactStatus = "act
               value={note}
               onInput={(ev) => {
                 const text = ev.currentTarget.value;
-                if (!editedRef.current) baseRef.current = storedRef.current; // a new edit starts from what is stored now
                 editedRef.current = true;
                 noteRef.current = text;
                 writeDraft(key, { text, base: baseRef.current });

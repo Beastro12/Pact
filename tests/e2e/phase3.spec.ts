@@ -536,7 +536,9 @@ async function storedNotes(page: Page): Promise<string[]> {
         const open = indexedDB.open("pact");
         open.onerror = () => reject(open.error);
         open.onsuccess = () => {
+          (window as unknown as { __testRead?: boolean }).__testRead = true; // the test's own read is never slowed
           const all = open.result.transaction("logs").objectStore("logs").getAll();
+          (window as unknown as { __testRead?: boolean }).__testRead = false;
           all.onsuccess = () => {
             const rows = all.result as { benefitsNoticed: { note?: string }[] }[];
             resolve(rows.flatMap((r) => r.benefitsNoticed.map((n) => n.note ?? "")).filter((n) => n !== ""));
@@ -807,4 +809,36 @@ test("P3-11f. unticking drops an unsaved draft: it is not restored when the box 
   await page.waitForTimeout(1500);
   await expect(again.getByLabel("Note (optional)")).toHaveValue("");
   expect(await storedNotes(page)).toEqual([]);
+});
+
+test("P3-13. after an autosave, a quick follow-up edit keeps a draft that restores on reload", async ({ watched: page }) => {
+  // Slow the app's re-reads (getAll) so the screen still holds the OLD stored note right after the autosave lands.
+  await page.addInitScript(() => {
+    const original = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore["getAll"]>) {
+      const req = original.apply(this, args);
+      // Only plain reads: a read inside a write transaction must not outlive it.
+      if (!(window as unknown as { __slowReads?: boolean }).__slowReads || this.transaction.mode !== "readonly" || (window as unknown as { __testRead?: boolean }).__testRead) return req;
+      let handler: ((ev: Event) => void) | null = null;
+      Object.defineProperty(req, "onsuccess", {
+        configurable: true,
+        get: () => handler,
+        set: (h: ((ev: Event) => void) | null) => {
+          handler = h;
+          req.addEventListener("success", (ev) => setTimeout(() => h?.call(req, ev), 1500));
+        },
+      });
+      return req;
+    } as typeof IDBObjectStore.prototype.getAll;
+  });
+  const item = await tickToday(page);
+  await page.evaluate(() => {
+    (window as unknown as { __slowReads: boolean }).__slowReads = true;
+  });
+  await typeSilently(item, "a");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("a"); // the autosave has landed
+  await typeSilently(item, "ab"); // the screen has not re-read yet, so it still believes nothing is stored
+  await page.reload(); // before the next autosave
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("ab");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("ab");
 });
