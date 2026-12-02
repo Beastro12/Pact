@@ -28,6 +28,14 @@ Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.
 10. Owner reports: decision first, ~15 lines, short sentences, QA block (CHECKED / ASSUMED / DIVERGED). Owner steps: one command per step, where to type it, what he should see. Never mix shell commands and chat text in one block.
 11. Small releasable steps. Walking skeleton first.
 
+## Coding rules (P, owner, 2 Dec 2026), binding on every agent
+1. **Plan before writing.** On multi-file tasks, show a short plan (files touched, edge cases, verification commands) before changing anything.
+2. **Verify, don't narrate.** Prove fixes with actual command output, not "I believe this works".
+3. **No test-weakening.** Never silence linters, skip tests, or hardcode expected values to get green.
+4. **Surgical edits.** Touch only files the task requires; no drive-by refactors.
+5. **Repro first.** For bugs, write a failing reproduction before fixing.
+6. **Diff before destructive ops.** Show `git diff` (or the exact commands) before pushing, deploying, or running destructive shell actions.
+
 ## Safety rules (absolute, each enforced by a test or check)
 1. No data leaves the device except owner-triggered Export/Backup. CSP `connect-src 'self'` + E2E test failing on any outside-origin request. Only exception: Phase 5 push sender (subscription + reminder time only).
 2. "Not medical advice. Talk to a doctor or occupational health (työterveys) about anything health-related." on the contract screen and in every export.
