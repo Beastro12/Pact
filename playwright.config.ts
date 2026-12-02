@@ -6,6 +6,9 @@ import { defineConfig, devices } from "@playwright/test";
 // under test are the bytes the gate uploads. `npm run gate` builds first; for a manual run:
 //   npm run build && npm run test:e2e
 const webkit = { ...devices["iPhone 13"], browserName: "webkit" as const };
+// The gate picks a free port per run (PACT_E2E_PORT) so concurrent gates in different worktrees never collide.
+const port = Number(process.env.PACT_E2E_PORT ?? 4174);
+const base = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -14,6 +17,6 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: { trace: "off" },
-  projects: [{ name: "app", testMatch: "*.spec.ts", use: { ...webkit, baseURL: "http://127.0.0.1:4174" } }],
-  webServer: [{ command: "npm run preview", url: "http://127.0.0.1:4174", reuseExistingServer: false, timeout: 60_000 }],
+  projects: [{ name: "app", testMatch: "*.spec.ts", use: { ...webkit, baseURL: base } }],
+  webServer: [{ command: `npx vite preview --host 127.0.0.1 --port ${port} --strictPort`, url: base, reuseExistingServer: false, timeout: 60_000 }],
 });
