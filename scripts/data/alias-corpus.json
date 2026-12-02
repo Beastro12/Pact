@@ -1198,6 +1198,515 @@
     ],
     "reason": "Known false positive: the Finnish alias 'some' (social media) is also the English word 'some'. Kept: 'some' is the core Finnish word for the habit."
    }
+  },
+  {
+   "name": "Vähemmän aikaa pelin ääressä",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei pelissä istumista",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei rahaa peleihin",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei iltoja peleissä",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Pelasin liikaa",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Olen pelannut tarpeeksi",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Konsolin johto kaappiin",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Pelivapaa viikko",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Pelikone myyntiin",
+   "expect": [
+    "gaming"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei vodkaa",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei konjakkia",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei rommia",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ryyppäämätön tammikuu",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Puhelinvapaa ilta",
+   "expect": [
+    "phone"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei viinilasillista",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei sätkiä",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei instaa",
+   "expect": [
+    "social"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Instassa vähemmän",
+   "expect": [
+    "social"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei samppanjaa",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Likööritön joulu",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei krapulaisia aamuja",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Tupakoimaton kesä",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Ei likööriä",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Sometimes run in the evening",
+   "lang": "en",
+   "expect": [],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Something new every day",
+   "lang": "en",
+   "expect": [],
+   "source": "review round 2 probe"
+  },
+  {
+   "name": "Marihuanaton-tauko",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän viinenpaasto",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ilman kännykäntauko",
+   "expect": [
+    "phone"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Hasiksiin-tauko",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei tupakoidulle",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän pelaajissa",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei ryyppäämiin",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Somettajia-tauko",
+   "expect": [
+    "social"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Somevapaa-tauko",
+   "expect": [
+    "social"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän sätkinä",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ilman tupakoineessa",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei pelatumpia",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ilman tupakoiduimmat",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Marihuanakäyttö pois",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän marihuanain",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Peleittä pois",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Marihuanalta-tauko",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei hasislasi",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Sometin-tauko",
+   "expect": [
+    "social"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Sikareista pois",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Kännyttä-tauko",
+   "expect": [
+    "phone"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän peleille",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei peleistä",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Nuuskattiin pois",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Pelaamille pois",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei kännykkäpaasto",
+   "expect": [
+    "phone"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ryyppäisi-tauko",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ilman marihuananriippuvuus",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Viineiltä pois",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän kännykässä",
+   "expect": [
+    "phone"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Somettaman-tauko",
+   "expect": [
+    "social"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän vodkalla",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Tupakoimalla pois",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän marihuananpaasto",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei savukemainen",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Tupakoijoiden pois",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ilman somettaman",
+   "expect": [
+    "social"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ilman alkoholistinlakko",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän pelailitte",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei marihuanin",
+   "expect": [
+    "cannabis"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Nikotiinissa pois",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei nuuskanlasi",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Juopottelu pois",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän pelatuitta",
+   "expect": [
+    "gaming"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Röökillä-tauko",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Vähemmän tupakattomitta",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ryyppäävien-tauko",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Puhelinkone-tauko",
+   "expect": [
+    "phone"
+   ],
+   "source": "generated from the paradigm (seed 20261202)"
   }
  ]
 }

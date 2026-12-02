@@ -459,3 +459,71 @@ Run against 4a7bc8f's lists, the script fails 6 of its stems: kalja*, viina*, tu
 - The schema limit went from 30 to 60. The 22 verified overflow aliases are now in the library files. All 207 corpus names agree with the matcher; precision and recall are 1.000 for every habit against the Voikko-derived labels (VER, `PACT_ALIAS_METRICS=1`).
 - English "pot" dropped (reviewer finding confirmed: "Pot plants on the balcony" matched cannabis). The corpus now expects it to match nothing; "weed" stays.
 - Compound head-word rule (D-018 item 5): NOT applied, pending the orchestrator. Measured with Voikko on this corpus, "a compound counts only if its last WORDBASES part is a habit lemma" turns 18 habit names into non-matches (Alkoholitauko, Kaljalakko, Lonkerotauko, Drinkkitauko, Raittiusviikko, Tupakkalakko, Tupakanpoltto, Tupakkatauko, Nikotiinipussit, Kannabistauko, Kannabisvapaa, Pelitauko, Pelikielto, Peliaika, Puhelinpaasto, Kännykkäpaasto, Somepaasto, Somevapaa) (VER). In Kotus it treats tupakkalakko and tupakkatauko exactly like viinimarja (VER). The three INF `notAbout` compounds stay until then.
+
+### Review round 2: paradigm check (2 Dec 2026)
+The first corpus was written by the same author as the aliases, so its recall of 1.0 was overfit (reviewer: 11 of 25 fresh probes missed). The check now measures recall on every form of every habit lemma, not on hand-picked names.
+
+**Paradigm method (`scripts/check-aliases.py`, VER by run).**
+- For every lemma in `alias-vocabulary.json` the script generates candidate strings and keeps the ones Voikko analyses as that lemma: BASEFORM = lemma, or the only lexical WORDBASES part is the lemma (pelaamaton = pelaa(pelata)+ma+ton; tupakaton = tupaka(tupakka)+ton).
+- Candidate strings are built from a base, then up to two stem letters, then an ending. The bases are the lemma minus 2 or 3 letters, plus their consonant-gradation variants (kk/k, pp/p, tt/t, t/d, nt/nn, nk/ng, mp/mm, lt/ll, rt/rr, k/∅, ht/hd). The endings cover case, number, verb person and tense, participles, infinitives, comparatives and the -ton/-tön caritive.
+- Strings that break vowel harmony are not sent to Voikko. Voikko cannot generate forms; it only accepts or rejects them.
+- Compounds: the lemma (nouns only), or its genitive singular, is joined to a generic head (tauko, vapaa, lakko, paasto, kone, aika, kielto, ilta, viikko, lasi, lasillinen, riippuvuus, addiktio, käyttö). A compound is kept when Voikko accepts it with the lemma as the first part.
+- Rule-based exclusions:
+  - Possessive and clitic forms (Voikko POSSESSIVE, FOCUS or KYSYMYSLIITE; -hAn and -pA are detected as a valid form plus the clitic). Pact names are not written that way.
+  - Forms that are also a Kotus word with another meaning, e.g. nuuskia "to sniff", sätkiä "to twitch", raittiin (raitti), puhelin (puhella). These are left to the corpus. "sätkiä" was added as a whole word on purpose, because the reviewer probe "Ei sätkiä" must match.
+- Every kept form must match its habit through the library aliases; alcohol and nicotine forms must also trip the safety fallback words. The forms are written to `scripts/data/alias-paradigm.json`, and vitest runs the app's real matcher, `isAlcoholPact` and `isNicotinePact` on all of them.
+- Coverage on 2 Dec 2026 (forms caught by the library aliases / forms checked):
+
+| Habit | Library | Safety fallback |
+|---|---|---|
+| Alcohol | 1472/1697 | 1697/1697 |
+| Nicotine | 846/863 | 863/863 |
+| Gaming | 293/293 | – |
+| Phone | 175/175 | – |
+| Social | 174/174 | – |
+| Cannabis | 117/117 | – |
+
+**Over the 60-alias limit (BLOCKED on the schema, orchestrator).** Full coverage needs 165 aliases for alcohol (60 in the library + 105 verified in `overflowAliases`) and 77 for nicotine (60 + 17).
+- The cause is the false-positive rule. A short stem that would cover a lemma fails on one Kotus collision, and then each inflection group needs its own stem:
+  - viina* fails on viinakset
+  - viini* fails on viinittää and the notAbout compounds
+  - kalja* fails on kaljaasi and kaljama
+  - kaljo* fails on kaljoitella
+  - ryyp* fails on ryypiskellä
+  - sätkä* fails on sätkättää
+  - nuuska* fails on nuuskaista
+- The 60 library aliases were chosen greedily by coverage (a corpus name weighs 25 forms). Every corpus name is caught.
+- The check exits 1 with "OVER LIMIT" until the limit is raised or the requirement changes. The over-limit forms are listed in alias-paradigm.json, and vitest checks they are not matched yet.
+
+**English pass.** A stem fails if it starts a common English word (lowercase entries of `/usr/share/dict/american-english`, package wamerican 2020.12.07-2) that is not one of the habit's English words.
+- Replaced: somet* → somett* (sometimes, something); somep* → somepa* (someplace); weed* → weed, weediä (weeded, weeding); jointi* → jointit (jointing); scroll* → scrolla*, scrolling (scroll, scrolls).
+- marihuana and vape* are counted as the habit's own English words.
+- Whole words: "some" is kept as a written exception (`englishOk`). It is the core Finnish word, and "Drink some water" stays a known false prefill.
+
+**insta (item 5).** insta, instaa, instassa, instasta, instaan and instat are in neither Kotus, Voikko nor the English list (VER, checked one by one), so as whole words they collide with nothing. Their meaning (Instagram) is UNV. insta* stays rejected (installaatio, instanssi).
+
+**Productive compounds.** A string that Voikko accepts only as an ad-hoc compound, whose baseform is not a Kotus headword, is counted as "productive-only" and does not fail a stem.
+- sikari* reaches sika+rieha, sika+riekko and similar (415 strings).
+- viski* reaches "viskin", which Voikko also reads as its own lemma (viskin, viskimen…; not in Kotus, 42 strings).
+- These are possible words, not common ones. Kotus is the measure of "common", so they don't fail the stem.
+
+**Safety fallback words (`src/lib/library.ts`).**
+- Added for alcohol: vodk*, konjak*, romm*, liköör*, samppanj*, ryyp*, juopot*, drinkk*, drinke*, drinki*, kaljo*, siider*, viske*, känni*, känne*, tipato*, tipatto*, raitis*, krapul*.
+- Added for nicotine: sätk*, nikotii*, savuto*, savutto*.
+- They are greedy on purpose: they only show the guard or the quit line. Kotus words they catch that Voikko does not tie to the habit (printed by the script on every run):
+  - ryyp*: ryypiskellä
+  - viske*: viskellä
+  - raitis*: raitisilma
+  - sätk*: sätky, sätkytellä
+  - savuto*: savutorvi
+  - viin*: viineri, viinimarja
+  - tupak*: tupakeittiö
+- Unit tests: "Ei vodkaa", "Ryyppäämätön tammikuu", "Ei konjakkia", "Ei rommia" → isAlcoholPact; "Ei sätkiä" → isNicotinePact.
+
+**Corpus.** 280 names: alcohol 58, nicotine 45, gaming 45, social 35, phone 31, cannabis 31, nothing 39.
+- 25 review-round-2 probes, rebuilt from the round-2 notes, because the reviewer's exact list was not in the repo.
+- 48 names generated with seed 20261202 from random paradigm forms and templates (Ei X, Vähemmän X, X-tauko, X pois, Ilman X).
+- Expected values come from Voikko.
+- The check also caught konsol* on "Konsolidointi" (Kotus lacks konsolidoida), so konsol* is replaced by konsoli-specific stems.
+
+**Runtime.** About 100 s on 4 cores. About 70 s of that is Voikko spell-checking 13.5 M generated strings, in parallel and deduplicated. Voikko analyses are cached in-process. I didn't cut coverage to get under 90 s.

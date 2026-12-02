@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildLibrary, matchEntries, matchLibrary, normalizeName, type Library } from "../../src/lib/library";
+import { buildLibrary, isAlcoholPact, isNicotinePact, matchEntries, matchLibrary, normalizeName, type Library } from "../../src/lib/library";
 import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/types/schema";
 
 const DIR = join(__dirname, "../../src/content/library");
@@ -124,6 +124,35 @@ describe("benefit library", () => {
         expect(strongKeys(lib, name)).toEqual(overLimit ? [] : [...want].sort());
       });
     }
+
+    // Every Voikko-accepted form of every habit lemma (scripts/check-aliases.py --write). The real matcher must catch
+    // each one, except forms that need a verified alias over the schema limit (those must not match yet, so the
+    // list gets updated when the limit moves). Alcohol and nicotine forms must also trip the safety check.
+    const PARADIGM = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/alias-paradigm.json"), "utf8")) as Record<
+      string,
+      { forms: string[]; overLimit: string[] }
+    >;
+    for (const k of LIBRARY_KEYS) {
+      it(`paradigm: the ${k} aliases catch every generated form (except the listed over-limit ones)`, () => {
+        const p = PARADIGM[k]!;
+        const over = new Set(p.overLimit);
+        const missed = p.forms.filter((f) => !over.has(f) && !strongKeys(lib, f).includes(k));
+        expect(missed, `${k}: ${missed.length} forms missed`).toEqual([]);
+        const early = p.overLimit.filter((f) => strongKeys(lib, f).includes(k));
+        expect(early, `${k}: over-limit forms now caught; regenerate alias-paradigm.json`).toEqual([]);
+      });
+    }
+    it("paradigm: every alcohol form shows the alcohol guard, every nicotine form the quit line", () => {
+      const noGuard = PARADIGM.alcohol!.forms.filter((f) => !isAlcoholPact({ name: f }));
+      expect(noGuard).toEqual([]);
+      const noLine = PARADIGM.nicotine!.forms.filter((f) => !isNicotinePact({ name: f }));
+      expect(noLine).toEqual([]);
+    });
+
+    it("safety words catch the review-round-2 probes (guard / quit line)", () => {
+      for (const n of ["Ei vodkaa", "Ryyppäämätön tammikuu", "Ei konjakkia", "Ei rommia"]) expect(isAlcoholPact({ name: n }), n).toBe(true);
+      expect(isNicotinePact({ name: "Ei sätkiä" })).toBe(true);
+    });
 
     it("the app prefills exactly the expected habit, and never prefills a name that should match nothing", () => {
       for (const { name, expect: want, overLimit } of CORPUS.names) {

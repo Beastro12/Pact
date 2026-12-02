@@ -126,10 +126,15 @@ const ALCOHOL_FALLBACK = [
   "sober", "raitis", "juomatta", "drunk*", "hangover*", "alkohol*", "olu*", "kalja*", "viin*", "kossu*", "alko",
   "tipaton", "krapula*", "humala*", "juomi*", "juoda", "juon", "bisse*", "siideri*", "lonkero*", "skump*",
   "viski*", "raitt*", "*viini", "*viina", "*alkohol",
+  // Paradigm check (scripts/check-aliases.py, review round 2): every form of every alcohol lemma must trip these.
+  "vodk*", "konjak*", "romm*", "liköör*", "samppanj*", "ryyp*", "juopot*", "drinkk*", "drinke*", "drinki*",
+  "kaljo*", "siider*", "viske*", "känni*", "känne*", "tipato*", "tipatto*", "raitis*", "krapul*",
 ];
 const NICOTINE_FALLBACK = [
   "nicotine", "smoking", "smoke", "cigarette", "cigarettes", "cigs", "vaping", "snus", "tobacco", "tupak*",
   "nuusk*", "röök*", "savuk*", "sätkä*", "vape*", "nikotiini*", "sikar*", "cigar*", "savuton", "*tupak",
+  // Paradigm check (review round 2): plural sätkiä, nikotiineja, savuttomana. sätk* also catches sätkiä "to twitch".
+  "sätk*", "nikotii*", "savuto*", "savutto*",
 ];
 
 const FALLBACKS: Partial<Record<LibraryKey, string[]>> = { alcohol: ALCOHOL_FALLBACK, nicotine: NICOTINE_FALLBACK };

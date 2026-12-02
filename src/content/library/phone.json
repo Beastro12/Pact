@@ -6,7 +6,6 @@
     "screen time",
     "smartphone",
     "mobile",
-    "scroll*",
     "doomscroll*",
     "skroll*",
     "puhelin",
@@ -17,7 +16,18 @@
     "känny*",
     "älypuhel*",
     "ruutuai*",
-    "ruutuaj*"
+    "ruutuaj*",
+    "scrolla*",
+    "scrolling",
+    "puhelinl*",
+    "puhelinv*",
+    "puhelina*",
+    "puhelinilta",
+    "puhelinkielto",
+    "puhelinkone",
+    "puhelinkäyttö",
+    "puhelinmainen",
+    "puhelinriippuvuus"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
