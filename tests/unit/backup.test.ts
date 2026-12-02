@@ -92,6 +92,12 @@ describe("backup", () => {
     if (r.ok) expect(r.pacts).toHaveLength(1);
   });
 
+  it("a v2 envelope restores (migrated to the current schema)", async () => {
+    const r = await readBackup(fileOf(env({ schemaVersion: 2 })));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.pacts).toHaveLength(1);
+  });
+
   it("one invalid record refuses everything, lists at most 5 problems, and leaves the DB untouched", async () => {
     await replaceAll([pact({ id: "old" })], [log({ pacts: [] })]);
     const bad = Array.from({ length: 8 }, (_, i) => pact({ id: `b${i}`, name: "" }));

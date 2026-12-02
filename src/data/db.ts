@@ -2,7 +2,7 @@
  * Data layer (Dexie / IndexedDB). Every write validates with the Zod schema first; every read validates
  * too and skips (and reports) invalid records instead of crashing. The lock-in rule lives here.
  */
-import Dexie, { type EntityTable } from "dexie";
+import Dexie, { type EntityTable, type Transaction } from "dexie";
 import { isAlcoholPact } from "../lib/library";
 import { MIN_REASON_LENGTH, planAmendment, AMENDABLE, assertUniqueIds, type AmendChange } from "../lib/amend";
 import { daysBetween, helsinkiDate } from "../lib/dates";
@@ -24,17 +24,20 @@ export class PactDB extends Dexie {
     // v2: same stores. The upgrade runs the shared migrations over the raw records (D-014: identity for 1 to 2),
     // then stamps meta.schemaVersion. Data stamped with a newer schema makes migrate() throw, which aborts the
     // upgrade and leaves the stored data untouched.
-    this.version(2)
-      .stores({ pacts: "id", logs: "date", meta: "key" })
-      .upgrade(async (tx) => {
-        const stamp = (await tx.table("meta").get("schemaVersion")) as MetaRow | undefined;
-        const from = typeof stamp?.value === "number" ? stamp.value : 1;
-        const [pacts, logs] = await Promise.all([tx.table("pacts").toArray(), tx.table("logs").toArray()]);
-        const migrated = migrate({ pacts, logs }, from);
-        await tx.table("pacts").bulkPut(migrated.pacts);
-        await tx.table("logs").bulkPut(migrated.logs);
-        await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
-      });
+    // Each upgrade runs the shared migrations over the raw records (identity so far), then stamps meta.schemaVersion.
+    // Data stamped with a newer schema makes migrate() throw, which aborts the upgrade and leaves stored data untouched.
+    // v2 (D-014) and v3 (Benefit.origin) have the same stores; both use the same upgrade.
+    const upgrade = async (tx: Transaction): Promise<void> => {
+      const stamp = (await tx.table("meta").get("schemaVersion")) as MetaRow | undefined;
+      const from = typeof stamp?.value === "number" ? stamp.value : 1;
+      const [pacts, logs] = await Promise.all([tx.table("pacts").toArray(), tx.table("logs").toArray()]);
+      const migrated = migrate({ pacts, logs }, from);
+      await tx.table("pacts").bulkPut(migrated.pacts);
+      await tx.table("logs").bulkPut(migrated.logs);
+      await tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
+    };
+    this.version(2).stores({ pacts: "id", logs: "date", meta: "key" }).upgrade(upgrade);
+    this.version(3).stores({ pacts: "id", logs: "date", meta: "key" }).upgrade(upgrade);
     this.on("populate", (tx) => {
       void tx.table("meta").put({ key: "schemaVersion", value: SCHEMA_VERSION });
     });
