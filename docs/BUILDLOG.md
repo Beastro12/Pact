@@ -265,3 +265,7 @@
 - Then Phase 4 (export, backup/restore, round trip) — plan first (coding rule 1).
 - Owner: phone gate for Phases 1–3 (STATE.md checklist); dictionary permission or confirmation.
 - New window: reset the token tally to 0.
+
+## 2 Dec 2026 22:47 UTC — new window (owner: "Go again to next window")
+- Tally reset to 0. Caveat: the previous window started ~19:52 UTC; the real limit window may not reset until ~00:50 UTC, and orchestrator tokens aren't in the tally. Starting with a small task.
+- Next: audit I + L (brief docs/briefs/audit-il.md).
