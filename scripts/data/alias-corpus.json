@@ -438,7 +438,8 @@
    "name": "Ei jointteja",
    "expect": [
     "cannabis"
-   ]
+   ],
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Jointti seis",
@@ -1204,173 +1205,173 @@
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei pelissä istumista",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei rahaa peleihin",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei iltoja peleissä",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Pelasin liikaa",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Olen pelannut tarpeeksi",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Konsolin johto kaappiin",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Pelivapaa viikko",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Pelikone myyntiin",
    "expect": [
     "gaming"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei vodkaa",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Ei konjakkia",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Ei rommia",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ryyppäämätön tammikuu",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Puhelinvapaa ilta",
    "expect": [
     "phone"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Ei viinilasillista",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei sätkiä",
    "expect": [
     "nicotine"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Ei instaa",
    "expect": [
     "social"
    ],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Instassa vähemmän",
    "expect": [
     "social"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei samppanjaa",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Likööritön joulu",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei krapulaisia aamuja",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Tupakoimaton kesä",
    "expect": [
     "nicotine"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Ei likööriä",
    "expect": [
     "alcohol"
    ],
-   "source": "review round 2 probe"
+   "source": "probe reconstructed from the round-2 notes"
   },
   {
    "name": "Sometimes run in the evening",
    "lang": "en",
    "expect": [],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Something new every day",
    "lang": "en",
    "expect": [],
-   "source": "review round 2 probe"
+   "source": "reviewer probe (round 2)"
   },
   {
    "name": "Marihuanaton-tauko",
@@ -1707,6 +1708,105 @@
     "phone"
    ],
    "source": "generated from the paradigm (seed 20261202)"
+  },
+  {
+   "name": "Ei viinilasillista arkena",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Kaljaton kesä",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Oluttomat viikonloput",
+   "expect": [
+    "alcohol"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Ei peleihin rahaa",
+   "expect": [
+    "gaming"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Vähemmän aikaa peleissä",
+   "expect": [
+    "gaming"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Ei pelikonetta",
+   "expect": [
+    "gaming"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Pelasin liikaa, nyt tauko",
+   "expect": [
+    "gaming"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Kännykätön ilta",
+   "expect": [
+    "phone"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Ei puhelinta sänkyyn",
+   "expect": [
+    "phone"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Somettomat illat",
+   "expect": [
+    "social"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Nuuskaton kesä",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Tupakoimatta 30 päivää",
+   "expect": [
+    "nicotine"
+   ],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Ei pelikaanien bongausta",
+   "expect": [],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Puhelu äidille joka päivä",
+   "expect": [],
+   "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Ei tupakkiaskia",
+   "expect": [],
+   "source": "reviewer probe (round 2)"
   }
  ]
 }

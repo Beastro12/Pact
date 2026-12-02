@@ -45,6 +45,7 @@ LIBRARY_TS = ROOT / "src" / "lib" / "library.ts"
 ENGLISH_LIST = Path("/usr/share/dict/american-english")
 KEYS = ["alcohol", "cannabis", "gaming", "nicotine", "phone", "social"]
 MAX_ALIASES = 60  # LibraryEntry.aliases in src/shared/types/schema.ts (D-018)
+MAX_EXCEPTIONS = 200  # LibraryEntry.aliasExceptions (D-019)
 
 ALPHABET = "abcdefghijklmnopqrstuvwyzäöå"
 # Letters that occur inside Finnish stem changes (used between a paradigm base and an ending).
@@ -194,10 +195,16 @@ class Vocab:
         return [(b, p, self.reading_habits(b, p)) for b, p in analyses(tok)]
 
     def unknown_habits(self, tok: str) -> set[str]:
-        return {k for k in KEYS if any(tok.startswith(s) for s in self.raw[k].get("unknownStems", []))}
+        """For a word Voikko does not know: an unknownStem (slang, brands; UNV), or a habit lemma of 4+ letters it
+        starts with (oluttomat: Voikko only knows the standard olueton/oluettomat; INF)."""
+        return {k for k in KEYS if any(tok.startswith(s) for s in self.raw[k].get("unknownStems", []))
+                or any(len(l) >= 4 and tok.startswith(l) for l in self.raw[k]["lemmas"])}
 
     def english_related(self, key: str, word: str) -> bool:
-        return any(word_hits(word, w) for w in self.raw[key].get("english", []) if " " not in w)
+        # english: words that name the habit (also labels English corpus names); englishRelated: words about it that
+        # do not name it alone (drinker, drinking), used only to tell an English collision from a related word.
+        words = self.raw[key].get("english", []) + self.raw[key].get("englishRelated", [])
+        return any(word_hits(word, w) for w in words if " " not in w)
 
     def expected_fi(self, name: str) -> tuple[set[str], list[str]]:
         toks = norm(name).split()
@@ -278,47 +285,86 @@ def stem_strings(stem: str) -> set[str]:
     return {stem + x for x in SUFFIXES if harmonic(stem, x)}
 
 
-def check_stem(key: str, stem: str, accepted: set[str], kotus: set[str], english: set[str], vocab: Vocab
-               ) -> tuple[bool, dict]:
-    related, unrelated, productive, ambiguous = [], [], [], []
-    for w in sorted({w for w in kotus if w.startswith(stem)} | (stem_strings(stem) & accepted)):
-        rs = analyses(w, proper=False)
-        if w in kotus:
-            own = [r for r in rs if r[0] == w]
-            rs = own or rs
-        # A productive compound reading (several parts, baseform not in Kotus) gives way to any other reading:
-        # krapulasta is krapula, not krapu+lasta.
-        lexical = [r for r in rs if len(r[1]) < 2 or r[0] in kotus]
-        rs = lexical or rs
-        if not rs and w in kotus:
-            # A Kotus headword Voikko does not know (tupakkamassi): split it into two words that Voikko knows, the
-            # first in its base form. With no such split, it is unrelated (err toward failing).
-            rs = split_readings(w)
-        if not rs:
-            (unrelated if w in kotus else productive).append(f"{w} (no Voikko reading)")
-            continue
-        about = [key in vocab.reading_habits(b, p) for b, p in rs]
-        desc = w + " = " + " | ".join(f"{b}:{'+'.join(p)}" for b, p in rs)
-        # An unrelated reading counts when it is a Kotus word: the headword itself, or an inflected form of one.
-        listed_other = any(not ab and (b in kotus or w in kotus) for (b, _), ab in zip(rs, about))
-        if all(about):
-            related.append(desc)
-        elif any(about):
-            (ambiguous if listed_other else related).append(desc)
+def exc_hits(word: str, e: str) -> bool:
+    """D-019 aliasExceptions: a whole word, or "x*" for every word starting with x (the inflected forms of the
+    unrelated word: viinakse* = viinakset, viinaksien, viinakseen...)."""
+    return word.startswith(e[:-1]) if e.endswith("*") else word == e
+
+
+def lib_hits(word: str, aliases: list[str], exceptions: list[str]) -> bool:
+    """The app's library matcher for one word (src/lib/library.ts): a whole-word alias, or a stem alias whose match
+    is not an exception."""
+    for a in aliases:
+        if a.endswith("*"):
+            if word.startswith(a[:-1]) and not any(exc_hits(word, e) for e in exceptions):
+                return True
+        elif word == a:
+            return True
+    return False
+
+
+def classify(key: str, w: str, kotus: set[str], vocab: Vocab) -> tuple[str, str]:
+    """(kind, other lemma) of a candidate word for habit key: related, unrelated, ambiguous or productive."""
+    rs = analyses(w, proper=False)
+    if w in kotus:
+        own = [r for r in rs if r[0] == w]
+        rs = own or rs
+    # A productive compound reading (several parts, baseform not in Kotus) gives way to any other reading:
+    # krapulasta is krapula, not krapu+lasta.
+    lexical = [r for r in rs if len(r[1]) < 2 or r[0] in kotus]
+    rs = lexical or rs
+    if not rs and w in kotus:
+        # A Kotus headword Voikko does not know (tupakkamassi): split it into two words that Voikko knows, the
+        # first in its base form. With no such split, it is unrelated (err toward failing).
+        rs = split_readings(w)
+    if not rs:
+        return ("unrelated", w) if w in kotus else ("productive", "")
+    about = [key in vocab.reading_habits(b, p) for b, p in rs]
+    # An unrelated reading counts when it is a Kotus word: the headword itself, or an inflected form of one.
+    others = [b for (b, _), ab in zip(rs, about) if not ab and (b in kotus or w in kotus)]
+    if all(about):
+        return "related", ""
+    if any(about):
+        return ("ambiguous", others[0]) if others else ("related", "")
+    return ("unrelated", others[0]) if others else ("productive", "")
+
+
+# Words of the corpus names (Finnish), so a stem is also checked against real pact-name words that neither Kotus nor
+# the generated strings reach (Konsolidointi: Kotus has no konsolidoida).
+EXTRA_WORDS: set[str] = set()
+
+
+def stem_candidates(stem: str, accepted: set[str], kotus: set[str]) -> set[str]:
+    return ({w for w in kotus if w.startswith(stem)} | (stem_strings(stem) & accepted)
+            | {w for w in EXTRA_WORDS if w.startswith(stem) and voikko().spell(w)})
+
+
+def check_stem(key: str, stem: str, accepted: set[str], kotus: set[str], english: set[str], vocab: Vocab,
+               exceptions: list[str] = ()) -> tuple[bool, dict]:
+    """A stem passes when every Kotus collision (unrelated or ambiguous word) is hidden by an aliasException and no
+    common English word starts with it (English words cannot be exceptions: they are not Kotus/Voikko words)."""
+    d = {"related": [], "unrelated": [], "ambiguous": [], "productive": [], "excepted": [], "collisions": []}
+    for w in sorted(stem_candidates(stem, accepted, kotus)):
+        kind, other = classify(key, w, kotus, vocab)
+        if kind in ("unrelated", "ambiguous"):
+            d["collisions"].append((w, other))
+            if any(exc_hits(w, e) for e in exceptions):
+                d["excepted"].append(w)
+                continue
+            d[kind].append(f"{w} ({other})")
         else:
-            (unrelated if listed_other else productive).append(desc)
-    eng = sorted(w for w in english if w.startswith(stem) and not vocab.english_related(key, w))
-    ok = not unrelated and not ambiguous and not eng
-    return ok, {"related": related, "unrelated": unrelated, "ambiguous": ambiguous, "productive": productive,
-                "english": eng}
+            d[kind].append(w)
+    d["english"] = sorted(w for w in english if w.startswith(stem) and not vocab.english_related(key, w))
+    ok = not d["unrelated"] and not d["ambiguous"] and not d["english"]
+    return ok, d
 
 
 # ---- 2. paradigm ------------------------------------------------------------------------------------------------
 
-def paradigm_bases(lemma: str) -> set[str]:
+def paradigm_bases(lemma: str, ks: tuple[int, ...] = (2, 3)) -> set[str]:
     out = set()
-    for k in (2, 3):
-        b = lemma[: len(lemma) - k]
+    for k in ks:
+        b = lemma[: len(lemma) - k] if k else lemma
         if len(b) < 2:
             b = lemma[:2]
         out.add(b)
@@ -329,8 +375,14 @@ def paradigm_bases(lemma: str) -> set[str]:
     return out
 
 
+SHORT_SUFFIXES = sorted({c + e for c in [""] + list(STEM_LETTERS) for e in ENDINGS})
+
+
 def paradigm_strings(lemma: str) -> set[str]:
-    return {b + x for b in paradigm_bases(lemma) for x in SUFFIXES if harmonic(lemma, x)} | {lemma}
+    """Bases lemma-2/-3 letters (+ gradation) with up to two stem letters, and the lemma itself or minus one letter
+    (+ gradation: savuke -> savukke-et) with up to one, each followed by an ending."""
+    return ({b + x for b in paradigm_bases(lemma) for x in SUFFIXES if harmonic(lemma, x)}
+            | {b + x for b in paradigm_bases(lemma, (0, 1)) for x in SHORT_SUFFIXES if harmonic(lemma, x)} | {lemma})
 
 
 def is_form_of(word: str, lemma: str) -> tuple[bool, str]:
@@ -381,13 +433,18 @@ def main() -> int:
     english = load_english()
     vocab = Vocab(json.loads((DATA / "alias-vocabulary.json").read_text(encoding="utf-8")))
     corpus = json.loads((DATA / "alias-corpus.json").read_text(encoding="utf-8"))
-    aliases = {k: json.loads((LIB / f"{k}.json").read_text(encoding="utf-8"))["aliases"] for k in KEYS}
+    entries = {k: json.loads((LIB / f"{k}.json").read_text(encoding="utf-8")) for k in KEYS}
+    aliases = {k: entries[k]["aliases"] for k in KEYS}
+    exceptions = {k: [norm(e[:-1]) + "*" if e.endswith("*") else norm(e) for e in entries[k].get("aliasExceptions", [])]
+                  for k in KEYS}
     fallbacks = load_fallbacks()
+    for item in corpus["names"]:
+        if item.get("lang", "fi") == "fi":
+            EXTRA_WORDS.update(norm(item["name"]).split())
     print(f"Kotus headwords {len(kotus)}; English words {len(english)}")
 
     # Generate every candidate string once and spell-check them in parallel.
-    stems = sorted({(k, a[:-1]) for k in KEYS for a in aliases[k] + vocab.raw[k].get("overflowAliases", [])
-                    if a.endswith("*")})
+    stems = sorted({(k, a[:-1]) for k in KEYS for a in aliases[k] if a.endswith("*")})
     lemmas = [(k, l) for k in KEYS for l in vocab.raw[k]["lemmas"]]
     strings: set[str] = set()
     for _, s in stems:
@@ -408,10 +465,13 @@ def main() -> int:
           f"({time.time() - t0:.0f} s)")
 
     # 1. stems
-    print("\n== 1. stems (false positives: Kotus, Voikko, English) ==")
+    print("\n== 1. stems (false positives: Kotus, Voikko, English; D-019 exceptions applied) ==")
+    hidden: dict[str, dict[str, set[str]]] = {k: {e: set() for e in exceptions[k]} for k in KEYS}
     for key in KEYS:
         if len(aliases[key]) > MAX_ALIASES:
             failures.append(f"{key}: {len(aliases[key])} aliases (schema max {MAX_ALIASES})")
+        if len(exceptions[key]) > MAX_EXCEPTIONS:
+            failures.append(f"{key}: {len(exceptions[key])} aliasExceptions (schema max {MAX_EXCEPTIONS})")
         for a in aliases[key]:
             if not a.endswith("*"):
                 if " " in a or vocab.english_related(key, a):
@@ -425,12 +485,30 @@ def main() -> int:
             stem = a[:-1]
             if len(stem) < 4:
                 failures.append(f"{key}: {a} stem shorter than 4 letters")
-            ok, d = check_stem(key, stem, accepted, kotus, english, vocab)
-            print(f"{'PASS' if ok else 'FAIL'} {key:9} {a:18} related {len(d['related']):4}  unrelated "
-                  f"{len(d['unrelated'])}  ambiguous {len(d['ambiguous'])}  English {len(d['english'])}  "
-                  f"productive-only {len(d['productive'])}")
+            ok, d = check_stem(key, stem, accepted, kotus, english, vocab, exceptions[key])
+            for w in stem_candidates(stem, accepted, kotus):
+                for e in exceptions[key]:
+                    if exc_hits(w, e):
+                        hidden[key][e].add(w)
+            print(f"{'PASS' if ok else 'FAIL'} {key:9} {a:18} related {len(d['related']):4}  excepted "
+                  f"{len(d['excepted']):3}  unrelated {len(d['unrelated'])}  ambiguous {len(d['ambiguous'])}  "
+                  f"English {len(d['english'])}  productive-only {len(d['productive'])}")
             if not ok:
                 failures.append(f"{key}: {a} catches " + "; ".join((d["unrelated"] + d["ambiguous"])[:5] + d["english"][:5]))
+        # An exception must hide Kotus/Voikko words whose lemma is not a habit lemma, and nothing about the habit.
+        for e, ws in hidden[key].items():
+            if not ws:
+                failures.append(f"{key}: aliasException {e} hides no Kotus/Voikko word under any stem alias")
+                continue
+            # Listed words about the habit may not be hidden. A hidden ad-hoc compound (kalja+asema under kaljaas*,
+            # baseform not in Kotus) is not a listed word; the paradigm check below guards the required forms.
+            bad = []
+            for w in ws:
+                kind, _ = classify(key, w, kotus, vocab)
+                if kind == "related" and (w in kotus or any(b in kotus for b, _ in analyses(w, proper=False))):
+                    bad.append(w)
+            if bad:
+                failures.append(f"{key}: aliasException {e} hides words about {key}: " + ", ".join(sorted(bad)[:8]))
 
     # 2. paradigm
     print("\n== 2. paradigm (every form of every habit lemma) ==")
@@ -440,9 +518,7 @@ def main() -> int:
     coverage: dict[str, str] = {}
     for key in KEYS:
         kept_all: set[str] = set()
-        over_all: set[str] = set()
-        total = caught = over = fb_total = fb_caught = 0
-        overflow = vocab.raw[key].get("overflowAliases", [])
+        total = caught = fb_total = fb_caught = 0
         for lemma in vocab.raw[key]["lemmas"]:
             if lemma in exclude[key]:
                 print(f"skip     {key:9} {lemma}: {exclude[key][lemma]}")
@@ -463,16 +539,12 @@ def main() -> int:
             comps = compound_forms(lemma, forms, accepted)
             forms |= comps
             forms -= set(exclude[key])
-            not_lib = sorted(w for w in forms if not any(word_hits(w, a) for a in aliases[key]))
-            # Caught only by a verified alias that does not fit under the schema limit: over the limit, not missed.
-            over_lim = [w for w in not_lib if any(word_hits(w, a) for a in overflow)]
-            missed = [w for w in not_lib if w not in over_lim]
+            missed = sorted(w for w in forms if not lib_hits(w, aliases[key], exceptions[key]))
+            hiding = sorted(f"{w}<-{e}" for w in forms for e in exceptions[key] if exc_hits(w, e))
             dump.setdefault(key, {})[lemma] = {"missed": missed, "fallback_missed": sorted(
                 w for w in forms if key in fallbacks and not any(word_hits(w, f) for f in fallbacks[key]))}
             total += len(forms)
-            caught += len(forms) - len(not_lib)
-            over += len(over_lim)
-            over_all |= set(over_lim)
+            caught += len(forms) - len(missed)
             if key in fallbacks:
                 fb_missed = sorted(w for w in forms if not any(word_hits(w, f) for f in fallbacks[key]))
                 fb_total += len(forms)
@@ -482,24 +554,18 @@ def main() -> int:
                                     + ", ".join(fb_missed[:12]))
             if missed:
                 failures.append(f"paradigm {key}: {lemma}: {len(missed)}/{len(forms)} forms missed: " + ", ".join(missed[:15]))
-            if report or missed:
-                print(f"{'PASS' if not missed else 'FAIL'} {key:9} {lemma:16} forms {len(forms):4} (compounds "
-                      f"{len(comps)}) missed {len(missed)} over-limit {len(over_lim)}  [skipped: possessive/clitic "
-                      f"{skipped_clitic}, other Kotus word {len(skipped_ambiguous)}"
+            if hiding:
+                failures.append(f"paradigm {key}: {lemma}: aliasExceptions hide required forms: " + ", ".join(hiding[:10]))
+            if report or missed or hiding:
+                print(f"{'PASS' if not (missed or hiding) else 'FAIL'} {key:9} {lemma:16} forms {len(forms):4} "
+                      f"(compounds {len(comps)}) missed {len(missed)}  [skipped: possessive/clitic {skipped_clitic}, "
+                      f"other Kotus word {len(skipped_ambiguous)}"
                       f"{': ' + ', '.join(skipped_ambiguous[:6]) if skipped_ambiguous else ''}]")
             kept_all |= forms
-        paradigm[key] = {"forms": sorted(kept_all), "overLimit": sorted(over_all)}
+        paradigm[key] = {"forms": sorted(kept_all)}
         fb = f"; safety fallback {fb_caught}/{fb_total}" if key in fallbacks else ""
-        coverage[key] = f"{caught}/{total} forms caught by the library ({over} more need the over-limit aliases){fb}"
-        print(f"paradigm {key:9}: {coverage[key]}")
-        if over:
-            failures.append(f"OVER LIMIT {key}: {over} forms need {len(overflow)} verified aliases that do not fit under "
-                            f"the schema limit of {MAX_ALIASES} (library has {len(aliases[key])})")
-        for a in overflow:
-            if a.endswith("*"):
-                ok, d = check_stem(key, a[:-1], accepted, kotus, english, vocab)
-                if not ok:
-                    failures.append(f"{key}: overflow {a} catches " + "; ".join((d["unrelated"] + d["ambiguous"])[:5] + d["english"][:5]))
+        coverage[key] = f"{caught}/{total} forms caught by the library aliases{fb}"
+        print(f"paradigm {key:9}: {coverage[key]} (aliases {len(aliases[key])}, exceptions {len(exceptions[key])})")
 
     # What the greedy safety words catch besides the habit (informational: they only show the guard or quit line).
     for key, words in fallbacks.items():
@@ -515,8 +581,7 @@ def main() -> int:
     if os.environ.get("PACT_ALIAS_DUMP"):
         Path(os.environ["PACT_ALIAS_DUMP"]).write_text(json.dumps(dump, ensure_ascii=False, indent=1), encoding="utf-8")
     pfile = DATA / "alias-paradigm.json"
-    text = json.dumps({"_about": "Generated by scripts/check-aliases.py --write: every checked form per habit; "
-                       "overLimit = forms caught only by verified aliases over the schema limit.",
+    text = json.dumps({"_about": "Generated by scripts/check-aliases.py --write: every checked form per habit.",
                        **paradigm}, ensure_ascii=False, indent=0) + "\n"
     if write:
         pfile.write_text(text, encoding="utf-8")

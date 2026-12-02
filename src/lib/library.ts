@@ -95,15 +95,25 @@ export function normalizeName(name: string): string {
 }
 
 /**
- * True when `phrase` (already normalised) occurs in `haystack` (already normalised).
- * "x*" matches any word that starts with x; "*x" matches x anywhere inside a word (Finnish compounds such as
- * punaviiniä); anything else must match as whole words.
+ * D-019: a word that a library `*` stem must not match. "viinakset" excepts that word; "viinakse*" excepts every word
+ * starting with it (the unrelated word's inflected forms: viinakset, viinaksien, viinakseen...), which keeps the
+ * list short. scripts/check-aliases.py verifies that each exception hides only words of another meaning and no
+ * habit form. Exceptions never apply to the safety fallback words.
  */
-function hasPhrase(haystack: string, phrase: string): boolean {
+function isException(word: string, exceptions: readonly string[]): boolean {
+  return exceptions.some((e) => (e.endsWith("*") ? word.startsWith(e.slice(0, -1)) : word === e));
+}
+
+/**
+ * True when `phrase` (already normalised) occurs in `haystack` (already normalised).
+ * "x*" matches any word that starts with x, unless the word is one of the entry's `exceptions`; "*x" matches x
+ * anywhere inside a word (Finnish compounds such as punaviiniä); anything else must match as whole words.
+ */
+function hasPhrase(haystack: string, phrase: string, exceptions: readonly string[] = []): boolean {
   if (phrase.length === 0) return false;
   if (phrase.endsWith("*")) {
     const stem = phrase.slice(0, -1);
-    return stem.length > 0 && haystack.split(" ").some((w) => w.startsWith(stem));
+    return stem.length > 0 && haystack.split(" ").some((w) => w.startsWith(stem) && !isException(w, exceptions));
   }
   if (phrase.startsWith("*")) {
     const part = phrase.slice(1);
@@ -173,7 +183,10 @@ function libraryKeys(lib: Library, n: string): LibraryKey[] {
   if (!n) return [];
   const exact = LIBRARY_KEYS.find((k) => n === k);
   if (exact) return [exact];
-  return LIBRARY_KEYS.filter((k) => libraryPhrases(lib, k).some((phrase) => hasPhrase(n, phrase)));
+  return LIBRARY_KEYS.filter((k) => {
+    const exceptions = (lib.entries[k]?.aliasExceptions ?? []).map(normalizePhrase);
+    return libraryPhrases(lib, k).some((phrase) => hasPhrase(n, phrase, exceptions));
+  });
 }
 
 function fallbackKeys(n: string): LibraryKey[] {

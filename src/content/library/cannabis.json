@@ -5,17 +5,18 @@
     "cannabis",
     "marijuana*",
     "hash",
-    "pössy*",
-    "gandza*",
-    "ganja*",
-    "jointt*",
     "weed",
-    "weediä",
-    "jointit",
     "marih*",
     "hasi*",
-    "kannab*"
+    "kannab*",
+    "pöss*",
+    "jointt*",
+    "gandzaa",
+    "ganjaa",
+    "jointit",
+    "weediä"
   ],
+  "aliasExceptions": [],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
     {

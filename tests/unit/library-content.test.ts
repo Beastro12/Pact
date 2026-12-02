@@ -72,7 +72,7 @@ describe("benefit library", () => {
     // The corpus: owner-style names with the habits Voikko lemmas say they name. check-aliases.py derives the
     // expectations from Voikko and fails if they drift; here the app's real matcher must agree with them.
     const CORPUS = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/alias-corpus.json"), "utf8")) as {
-      names: { name: string; expect: string[]; lang?: string; note?: string; overLimit?: string }[];
+      names: { name: string; expect: string[]; lang?: string; note?: string }[];
     };
     const libFrom = (dir: string): Library => {
       const files: Record<string, unknown> = {};
@@ -116,32 +116,45 @@ describe("benefit library", () => {
       }
     });
 
-    // overLimit: the verified alias that would catch the name does not fit under the schema limit (60 per habit since D-018; none flagged now).
-    // The name is a known miss until the limit is raised; this test then fails, so the flag gets removed.
-    for (const { name, expect: want, overLimit } of CORPUS.names) {
-      const label = overLimit ? `nothing yet (over the alias limit: ${overLimit})` : want.length ? want.join(" + ") : "nothing";
-      it(`"${name}" → ${label} (library aliases)`, () => {
-        expect(strongKeys(lib, name)).toEqual(overLimit ? [] : [...want].sort());
+    for (const { name, expect: want } of CORPUS.names) {
+      it(`"${name}" → ${want.length ? want.join(" + ") : "nothing"} (library aliases)`, () => {
+        expect(strongKeys(lib, name)).toEqual([...want].sort());
       });
     }
 
-    // Every Voikko-accepted form of every habit lemma (scripts/check-aliases.py --write). The real matcher must catch
-    // each one, except forms that need a verified alias over the schema limit (those must not match yet, so the
-    // list gets updated when the limit moves). Alcohol and nicotine forms must also trip the safety check.
+    // Every Voikko-accepted form of every habit lemma (scripts/check-aliases.py --write): the real matcher, with the
+    // D-019 aliasExceptions applied, must catch each one. Alcohol and nicotine forms must also trip the safety check.
     const PARADIGM = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/alias-paradigm.json"), "utf8")) as Record<
       string,
-      { forms: string[]; overLimit: string[] }
+      { forms: string[] }
     >;
     for (const k of LIBRARY_KEYS) {
-      it(`paradigm: the ${k} aliases catch every generated form (except the listed over-limit ones)`, () => {
-        const p = PARADIGM[k]!;
-        const over = new Set(p.overLimit);
-        const missed = p.forms.filter((f) => !over.has(f) && !strongKeys(lib, f).includes(k));
+      it(`paradigm: the ${k} aliases catch every generated form`, () => {
+        const missed = PARADIGM[k]!.forms.filter((f) => !strongKeys(lib, f).includes(k));
         expect(missed, `${k}: ${missed.length} forms missed`).toEqual([]);
-        const early = p.overLimit.filter((f) => strongKeys(lib, f).includes(k));
-        expect(early, `${k}: over-limit forms now caught; regenerate alias-paradigm.json`).toEqual([]);
       });
     }
+
+    it("D-019: an aliasException stops a stem match, the stem still matches its own forms", () => {
+      expect(strongKeys(lib, "viinakset")).toEqual([]);
+      expect(strongKeys(lib, "Ei viinaksia")).toEqual([]);
+      expect(strongKeys(lib, "viinaa")).toEqual(["alcohol"]);
+      expect(matchLibrary("Ei viinaa")).toEqual({ kind: "one", key: "alcohol" });
+      expect(matchLibrary("viinakset").kind).not.toBe("one"); // the greedy safety word viin* may still show the guard
+      expect(strongKeys(lib, "Tupakeittiö")).toEqual([]);
+      expect(strongKeys(lib, "tupakkaa")).toEqual(["nicotine"]);
+    });
+
+    it("every aliasException is used by a stem of its own entry", () => {
+      for (const { key, entry } of entries) {
+        const stemsOf = entry.aliases.filter((a) => a.endsWith("*")).map((a) => a.slice(0, -1));
+        for (const e of entry.aliasExceptions) {
+          const w = e.replace(/\*$/, "");
+          expect(stemsOf.some((s) => w.startsWith(s)), `${key}: ${e}`).toBe(true);
+        }
+      }
+    });
+
     it("paradigm: every alcohol form shows the alcohol guard, every nicotine form the quit line", () => {
       const noGuard = PARADIGM.alcohol!.forms.filter((f) => !isAlcoholPact({ name: f }));
       expect(noGuard).toEqual([]);
@@ -155,8 +168,7 @@ describe("benefit library", () => {
     });
 
     it("the app prefills exactly the expected habit, and never prefills a name that should match nothing", () => {
-      for (const { name, expect: want, overLimit } of CORPUS.names) {
-        if (overLimit) continue;
+      for (const { name, expect: want } of CORPUS.names) {
         const r = matchLibrary(name);
         // A safety fallback word (alcohol, nicotine only) may add a habit and turn a prefill into a choice that
         // includes it ("Drink some water": "drink" is an alcohol fallback word).
