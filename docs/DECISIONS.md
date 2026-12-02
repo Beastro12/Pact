@@ -102,5 +102,6 @@ Format: options · choice · reason · reversibility · tag.
 - Schema: LibraryEntry.aliases max 30 → 60. Every verified alias gets a place; recall isn't sacrificed to an arbitrary cap (alcohol needed 48).
 - English "pot" dropped (mostly cooking or plants). "weed" kept as the common cannabis word; "weed the garden" is a documented, harmless false prefill.
 - Safety fallback stems (tupak*, viin* in src/lib/library.ts) stay greedy on purpose: they only show the guard/support line and a chooser, never prefill (Phase 2 rule).
-- Compound meaning ("viinimarja" is a berry): decided by the compound's head word per Voikko WORDBASES (viini+marja → head "marja"), a rule-based check, not memory.
+- Compound meaning: a head-word rule was tried and withdrawn. It would break 18 real names (Pelitauko, Somepaasto, Raittiusviikko…), because Finnish builds viini+marja and peli+tauko the same way (VER, measured by the content lead). The three non-habit compounds (viinimarja, viinietikka, viinirypäle) are listed exceptions, INF, pending dictionary access (BLOCKED, see STATE).
+- Recall is measured by a full-paradigm check (every Voikko-accepted form of every habit lemma plus common compounds), not only a hand-written corpus. The first corpus-only result (recall 1.0) was overfit: 11 of 25 fresh probe names missed (VER, reviewer).
 - Alias check (scripts/check-aliases.py: Kotus + Voikko) runs in the gate and in both CI workflows.
