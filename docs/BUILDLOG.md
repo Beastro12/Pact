@@ -235,3 +235,14 @@
 - Backlog (LOW): the D-019 cases are hardcoded in both Python and vitest (drift risk) → generate from one JSON.
 - Finnish review (cc4a0f2, Sonnet): approve-with-fixes. MEDIUM: 7 exceptions hide real alcohol derivations (kaljoittelu, ryypiskely…) because the vocabulary lacked those lemmas; fix the vocabulary so the check guards them. Safety: no guard/quit line for "No gin", "Ei sahtia", "Ei zynejä", "No juul", "Ei piippua"… The reviewer said LOW; the orchestrator raised it to must-fix (safety rules 3/4). Backlog: Netflix/Steam/WhatsApp not in any habit; D-019 cases hardcoded twice; a TS-run corpus test.
 - Tokens: matcher agent 131.8k, reviewer (pending count). Running total ≈ 301k+ / 1.2M.
+
+## 2 Dec 2026 ~20:50 UTC — Finnish matching LIVE (audit D closed except the BLOCKED dictionary check)
+- Merged finnish-verified. Gate ×2 exit 0: unit 522, check-aliases PASS (Kotus + Voikko, paradigm 100% every habit), E2E 67. VER.
+- Orchestrator probe (VER): all 16 alcohol/nicotine safety names trigger the guard or quit line; derived drinking words prefill alcohol again.
+- Tokens: Finnish fix agent 153.6k, reviewer 101.0k. Running total ≈ 556k / 1.2M (46%).
+- Still BLOCKED: dictionary definitions (Kielitoimiston sanakirja, denied by the permission classifier) for viinimarja / viinietikka / viinirypäle.
+
+### RESUME POINT
+- Live on main: Phases 0–3, verified research library, Finnish matching.
+- Audit items left (docs/AUDIT-2026-12-01.md): F (mutation pass over Phase 1–2 E2E), G (prove offline uses the SW cache), H (does WebKit report SW traffic?), I (dev-dependency advisories), L (actionlint in the gate). Then Phase 4 (export, backup/restore, round trip).
+- Owner phone gate for Phases 1–3 is still pending (STATE.md checklist).
