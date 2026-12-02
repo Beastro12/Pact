@@ -66,3 +66,28 @@ test("P4a-2. a questions draft survives a reload until exported", async ({ watch
   await page.reload();
   await expect(page.getByLabel("Questions I want to talk about")).toHaveValue("Draft question");
 });
+
+test("P4a-3. a journal written on export day after the export is in the next export, once", async ({ watched: page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true });
+  });
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await page.getByLabel("Journal").fill("morning-text");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+  const first = await exportNow(page);
+  expect(first).toContain("morning-text");
+
+  await nav(page, "Today");
+  await page.getByLabel("Journal").fill("morning-text\nevening-addition");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+  const second = await exportNow(page);
+  expect(second).toContain("(updated since last export)");
+  expect(second).toContain("evening-addition");
+
+  const third = await exportNow(page);
+  expect(third).not.toContain("evening-addition");
+  expect(third).toContain("No new entries.");
+});

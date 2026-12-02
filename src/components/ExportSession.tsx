@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
 import { deleteMeta, getMeta, listLogs, listPacts, setMeta } from "../data/db";
 import { helsinkiDate } from "../lib/dates";
-import { buildSessionExport, exportFilename } from "../lib/export";
+import { buildSessionExport, exportFilename, journalSnapshot, type LastExport } from "../lib/export";
 
 const DRAFT_KEY = "exportQuestionsDraft";
-const LAST_KEY = "lastExportAt";
+const LAST_KEY = "lastExport";
 
 /** Hands the file over: share sheet when the browser can share files, else a blob download. Returns false if the owner cancelled. */
 async function deliver(file: File): Promise<boolean> {
@@ -48,11 +48,11 @@ export function ExportSession() {
     setStatus("");
     try {
       const now = new Date();
-      const [pacts, logs, last] = await Promise.all([listPacts(), listLogs(), getMeta<string>(LAST_KEY)]);
-      const md = buildSessionExport({ pacts, logs, now, lastExportAt: typeof last === "string" ? last : undefined, questions });
+      const [pacts, logs, last] = await Promise.all([listPacts(), listLogs(), getMeta<LastExport>(LAST_KEY)]);
+      const md = buildSessionExport({ pacts, logs, now, lastExport: last, questions });
       const file = new File([md], exportFilename(helsinkiDate(now)), { type: "text/markdown" });
       if (await deliver(file)) {
-        await setMeta(LAST_KEY, now.toISOString());
+        await setMeta(LAST_KEY, journalSnapshot(logs, helsinkiDate(now)));
         await deleteMeta(DRAFT_KEY);
         setQuestions("");
         setStatus(`Exported ${file.name}.`);

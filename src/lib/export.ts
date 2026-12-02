@@ -36,12 +36,23 @@ export function exportFilename(today: string): string {
   return `pact-session-${today}.md`;
 }
 
+export interface LastExport {
+  date: string;
+  journalByDate: Record<string, string>;
+}
+
+/** What to store after a successful export on `today`: the journal text of that day as it was exported. */
+export function journalSnapshot(logs: DailyLog[], today: string): LastExport {
+  const j = logs.find((l) => l.date === today)?.journal?.trim();
+  return { date: today, journalByDate: j ? { [today]: j } : {} };
+}
+
 export interface ExportInput {
   pacts: Pact[];
   logs: DailyLog[];
   now: Date;
-  /** ISO instant of the last successful export, if any. Journal entries after its Helsinki date are included. */
-  lastExportAt?: string | undefined;
+  /** The last successful export, if any: its Helsinki date and the journal text exported for that day. */
+  lastExport?: LastExport | undefined;
   questions?: string | undefined;
 }
 
@@ -60,7 +71,8 @@ export function buildSessionExport(input: ExportInput): string {
   const { logs, now } = input;
   const today = helsinkiDate(now);
   const active = input.pacts.filter((p) => p.status === "active");
-  const lastDate = input.lastExportAt ? helsinkiDate(new Date(input.lastExportAt)) : undefined;
+  const last = input.lastExport;
+  const lastDate = last?.date;
   const dates = [...logs.map((l) => l.date), ...active.map((p) => p.startDate)].sort();
   const from = dates[0] ?? today;
   const out: string[] = [];
@@ -149,9 +161,19 @@ export function buildSessionExport(input: ExportInput): string {
   }
 
   out.push("## Journal", "", lastDate ? `Entries after ${lastDate} (since the last export).` : "All entries (first export).", "");
-  const journal = logs.filter((l) => l.journal?.trim() && (!lastDate || l.date > lastDate)).sort((a, b) => a.date.localeCompare(b.date));
+  const journal = logs
+    .filter((l) => l.journal?.trim())
+    .map((l) => {
+      const text = (l.journal ?? "").trim();
+      if (!lastDate || l.date > lastDate) return { date: l.date, text, updated: false };
+      // The export day itself: again only if it now differs from what was exported.
+      if (l.date === lastDate && last?.journalByDate[l.date] !== text) return { date: l.date, text, updated: true };
+      return undefined;
+    })
+    .filter((e): e is { date: string; text: string; updated: boolean } => e !== undefined)
+    .sort((a, b) => a.date.localeCompare(b.date));
   if (journal.length === 0) out.push("No new entries.", "");
-  for (const l of journal) out.push(`### ${l.date}`, "", escapeBlock((l.journal ?? "").trim()), "");
+  for (const e of journal) out.push(`### ${e.date}${e.updated ? " (updated since last export)" : ""}`, "", escapeBlock(e.text), "");
 
   const q = input.questions?.trim();
   if (q) out.push("## Questions I want to talk about", "", escapeBlock(q), "");

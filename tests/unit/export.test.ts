@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NOT_MEDICAL_ADVICE } from "../../src/lib/contract";
-import { buildSessionExport, escapeBlock, escapeInline, exportFilename } from "../../src/lib/export";
+import { buildSessionExport, journalSnapshot, escapeBlock, escapeInline, exportFilename } from "../../src/lib/export";
 import type { Benefit, DailyLog, Dimension, Pact } from "../../src/shared/types";
 
 const b = (id: string, dimension: Dimension, start: number, end = start + 5): Benefit => ({
@@ -72,7 +72,7 @@ describe("buildSessionExport", () => {
     const logs = [log("2026-12-01", { journal: "alpha entry" }), log("2026-12-03", { journal: "bravo entry" }), log("2026-12-05", { journal: "charlie entry" })];
     const first = buildSessionExport({ pacts: [pact()], logs, now: NOW });
     expect(first).toMatch(/alpha entry[\s\S]*bravo entry[\s\S]*charlie entry/);
-    const second = buildSessionExport({ pacts: [pact()], logs, now: NOW, lastExportAt: "2026-12-03T20:00:00Z", questions: "Why do I snack?" });
+    const second = buildSessionExport({ pacts: [pact()], logs, now: NOW, lastExport: { date: "2026-12-03", journalByDate: { "2026-12-03": "bravo entry" } }, questions: "Why do I snack?" });
     expect(second).not.toContain("alpha");
     expect(second).not.toContain("bravo");
     expect(second).toContain("charlie entry");
@@ -106,6 +106,29 @@ describe("buildSessionExport", () => {
     expect(md).not.toMatch(/(^|[^\\])[<[\]]/m); // every < [ ] is backslash-escaped
     // The pipe in a pact name is escaped.
     expect(md).toContain("\\#");
+  });
+});
+
+describe("same-day journal after an export", () => {
+  const last = { date: "2026-12-03", journalByDate: { "2026-12-03": "bravo entry" } };
+  const mk = (j: string) => [log("2026-12-03", { journal: j })];
+  it("includes the export day again when its journal changed, marked updated", () => {
+    const md = buildSessionExport({ pacts: [pact()], logs: mk("bravo entry\nplus a late addition"), now: NOW, lastExport: last });
+    expect(md).toContain("### 2026-12-03 (updated since last export)");
+    expect(md).toContain("late addition");
+  });
+  it("includes a day first written after the export (nothing exported for it)", () => {
+    const md = buildSessionExport({ pacts: [pact()], logs: mk("fresh text"), now: NOW, lastExport: { date: "2026-12-03", journalByDate: {} } });
+    expect(md).toContain("fresh text");
+  });
+  it("never includes an unchanged day twice", () => {
+    const md = buildSessionExport({ pacts: [pact()], logs: mk("bravo entry"), now: NOW, lastExport: last });
+    expect(md).not.toContain("bravo");
+    expect(md).toContain("No new entries.");
+  });
+  it("snapshot holds the export day's journal as exported", () => {
+    expect(journalSnapshot(mk("bravo entry"), "2026-12-03")).toEqual({ date: "2026-12-03", journalByDate: { "2026-12-03": "bravo entry" } });
+    expect(journalSnapshot([], "2026-12-03")).toEqual({ date: "2026-12-03", journalByDate: {} });
   });
 });
 
