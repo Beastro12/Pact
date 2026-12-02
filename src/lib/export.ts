@@ -3,6 +3,7 @@ import { DIMENSION_LABEL } from "./benefits";
 import { NOT_MEDICAL_ADVICE, contractSentence } from "./contract";
 import { dayLabel, dayStatus, helsinkiDate } from "./dates";
 import { cravingAverage, dayAccess } from "./history";
+import { withRoundtripExport } from "./roundtrip";
 import { lifeWheel } from "./wheel";
 
 /**
@@ -126,7 +127,7 @@ export function buildSessionExport(input: ExportInput): string {
             const n = noticed.get(b.id);
             const who = many ? ` (${oneLine(p.name)})` : "";
             const note = n?.note ? ` Note: ${oneLine(n.note)}` : "";
-            return `- ${n ? `noticed ${n.date}` : "not yet"}: ${oneLine(b.text)}${who}, days ${b.windowStartDay}-${b.windowEndDay}.${note}`;
+            return `- ${n ? `noticed ${n.date}` : "not yet"}: ${oneLine(withRoundtripExport(b.text, b.origin))}${who}, days ${b.windowStartDay}-${b.windowEndDay}.${note}`;
           }),
       );
       if (rows.length === 0) continue;

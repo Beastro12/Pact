@@ -15,6 +15,8 @@ const item = (over: Record<string, unknown> = {}) => ({
   whatItAdds: "Better evenings",
   ...over,
 });
+const without = (o: Record<string, unknown>, key: string): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 const ctx = { lengthDays: 30, takenIds: new Set<string>() };
 const run = (text: string, c = ctx) => parseRoundtrip(text, c);
 
@@ -74,7 +76,7 @@ describe("parseRoundtrip", () => {
     expect(run("[]").ok).toBe(false);
   });
   it("missing tag: that item gets an error, the others are still accepted", () => {
-    const { tag: _t, ...noTag } = item({ id: "bad" });
+    const noTag = without(item({ id: "bad" }), "tag");
     const r = run(JSON.stringify([item(), noTag, item({ id: "x3" })]));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
@@ -119,7 +121,7 @@ describe("parseRoundtrip", () => {
     expect(r.problems[0]?.errors.join(" ")).toMatch(/https/);
   });
   it("duplicate and missing ids are renumbered rt-<n>, avoiding taken ids", () => {
-    const { id: _i, ...noId } = item();
+    const noId = without(item(), "id");
     const r = run(JSON.stringify([item({ id: "dup" }), item({ id: "dup" }), noId]), { lengthDays: 30, takenIds: new Set(["rt-1", "dup"]) });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
