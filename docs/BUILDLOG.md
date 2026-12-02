@@ -212,3 +212,12 @@
 - f51114b (schema aliasExceptions, D-019) was pushed to main while its gate had FAILED. Cause: my shell chain used `;` before `git push`, so a failed gate didn't stop the push. The gate failure itself was a port collision (4174 held by a reviewer's concurrent mutation runs), not code: unit 203 passed. My port check used `ss`, which isn't installed, so it wrongly reported the port free.
 - Fixes: (1) gate.sh now picks a free E2E port per run (PACT_E2E_PORT), so concurrent gates can't collide; (2) gate ×2 on 4804b6f (incl. f51114b): exit 0 both (unit 203, E2E 44), VER; (3) rule for myself: push only inside `if gate passes twice; then push; fi`, never after `;`.
 - The port change (playwright.config.ts, gate.sh) still needs review by another agent: queued with the next review.
+
+## 2 Dec 2026 evening — token burn diagnosed (owner: "You burned tokens way too fast")
+- Facts (VER, from agent usage reports): research lead ~380k and Finnish lead ~385k tokens on the top model; ~12 reviewer passes on the top model at 100–190k each, each re-running full gates and mutation suites; build leads ~290–390k on Sonnet, resumed many times. Second 5-hour limit hit at ~03:30 UTC (resets 08:30 UTC).
+- New CLAUDE.md rule 7: a token budget tracked per window, one heavy agent at a time, Sonnet for build and review, one fix round per review, nits to the backlog, fresh agents over huge resumed contexts.
+- Window started 19:52 UTC. Running total: 0.
+
+### RESUME POINT
+- fix-research-merge @ da2fcab: autosave approved with 2 small draft-base gaps (MEDIUM test gap, LOW edge). Next: one fresh Sonnet agent fixes both → orchestrator gate ×2 → main (research content goes live).
+- finnish-verified: 13 uncommitted files at the usage-limit stop (D-019 rebuild in progress). Next after research is live.
