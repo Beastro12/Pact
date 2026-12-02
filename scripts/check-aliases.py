@@ -24,6 +24,7 @@ Exit 0 when everything passes, 1 otherwise. --report prints every candidate per 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import unicodedata
@@ -33,7 +34,7 @@ import libvoikko
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "scripts" / "data"
-LIB = ROOT / "src" / "content" / "library"
+LIB = Path(os.environ.get("PACT_ALIAS_LIB_DIR", ROOT / "src" / "content" / "library"))
 KEYS = ["alcohol", "cannabis", "gaming", "nicotine", "phone", "social"]
 
 ALPHABET = "abcdefghijklmnopqrstuvwyzäöå"
@@ -235,14 +236,27 @@ def main() -> int:
         aliases = json.loads((LIB / f"{key}.json").read_text(encoding="utf-8"))["aliases"]
         if len(aliases) > 30:
             failures.append(f"{key}: {len(aliases)} aliases (schema max 30)")
-        for a in aliases:
+        # Verified aliases that do not fit under the 30-alias limit are checked too, so raising the limit is safe.
+        overflow = vocab.raw[key].get("overflowAliases", [])
+        for a in aliases + [f"(overflow) {x}" for x in overflow]:
+            tag = ""
+            if a.startswith("(overflow) "):
+                tag, a = "(overflow) ", a[len("(overflow) "):]
             if not a.endswith("*"):
+                # A whole-word Finnish alias must have a Voikko reading about its habit (English words: no check).
+                if " " not in a and a not in vocab.raw[key].get("english", []):
+                    rs = vocab.token_readings(a)
+                    if rs and not any(key in h for _, _, h in rs):
+                        failures.append(f"{key}: {tag}{a} has no Voikko reading about {key}: {rs}")
+                    elif not rs and not vocab.unknown_habits(a) & {key}:
+                        print(f"note {key:9} {tag}{a}: unknown to Voikko and not under an unknownStem (UNV)")
                 continue
             stem = a[:-1]
+            a = tag + a
             if len(stem) < 4:
                 failures.append(f"{key}: {a} stem shorter than 4 letters")
             ok, d = check_stem(key, stem, kotus, vocab, report)
-            line = (f"{'PASS' if ok else 'FAIL'} {key:9} {a:16} related {len(d['related']):3}  unrelated {len(d['unrelated'])}"
+            line = (f"{'PASS' if ok else 'FAIL'} {key:9} {a:27} related {len(d['related']):3}  unrelated {len(d['unrelated'])}"
                     f"  ambiguous {len(d['ambiguous'])}  productive-only {len(d['productive'])}")
             print(line)
             if not ok:

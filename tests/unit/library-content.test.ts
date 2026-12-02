@@ -129,7 +129,12 @@ describe("benefit library", () => {
       for (const { name, expect: want, overLimit } of CORPUS.names) {
         if (overLimit) continue;
         const r = matchLibrary(name);
-        if (want.length === 1) expect(r, name).toEqual({ kind: "one", key: want[0] });
+        // A safety fallback word (alcohol, nicotine only) may add a habit and turn a prefill into a choice that
+        // includes it ("Drink some water": "drink" is an alcohol fallback word).
+        if (want.length === 1 && r.kind === "many") {
+          expect(r.keys, name).toContain(want[0]);
+          for (const k of r.keys) if (k !== want[0]) expect(["alcohol", "nicotine"], `${name}: ${k}`).toContain(k);
+        } else if (want.length === 1) expect(r, name).toEqual({ kind: "one", key: want[0] });
         else if (want.length === 0) expect(r.kind, name).not.toBe("one");
         else {
           expect(r.kind, name).toBe("many");
