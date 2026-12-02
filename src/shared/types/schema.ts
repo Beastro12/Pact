@@ -170,7 +170,7 @@ export const LibraryEntry = z.object({
   key: LibraryKey,
   name: text(80),
   /** Lowercase words that match a free-text pact name to this entry (e.g. "beer", "drinking"). */
-  aliases: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(30),
+  aliases: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(60), // raised from 30 (D-018): Finnish inflection needs more verified aliases per habit
   benefits: z.array(Benefit).min(10).max(16),
   notes: z.array(LibraryNote).max(10),
   support: z.array(SupportLine).max(5),

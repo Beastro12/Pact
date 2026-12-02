@@ -97,3 +97,10 @@ Format: options · choice · reason · reversibility · tag.
 - Rule: a claim from such a source is worded strictly to what the authors' own abstract says (Crossref-deposited abstract, opened and quoted), and the reviewer checks every word against it. Nothing beyond the abstract is claimed. That is the full standard for an abstract-level claim, not a substitute.
 - Mayo row 3 closed as superseded: the claim now rests on the primary study (Bedi 2011, PubMed 20817135), a stronger source than a news summary.
 - Revisit if the owner can provide full texts (e.g. via his own access).
+
+## D-018 Finnish alias decisions (orchestrator, 2 Dec 2026)
+- Schema: LibraryEntry.aliases max 30 → 60. Every verified alias gets a place; recall isn't sacrificed to an arbitrary cap (alcohol needed 48).
+- English "pot" dropped (mostly cooking or plants). "weed" kept as the common cannabis word; "weed the garden" is a documented, harmless false prefill.
+- Safety fallback stems (tupak*, viin* in src/lib/library.ts) stay greedy on purpose: they only show the guard/support line and a chooser, never prefill (Phase 2 rule).
+- Compound meaning ("viinimarja" is a berry): decided by the compound's head word per Voikko WORDBASES (viini+marja → head "marja"), a rule-based check, not memory.
+- Alias check (scripts/check-aliases.py: Kotus + Voikko) runs in the gate and in both CI workflows.
