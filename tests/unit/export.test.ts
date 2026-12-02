@@ -103,8 +103,7 @@ describe("buildSessionExport", () => {
       "## Questions I want to talk about",
     ]);
     expect(lines.some((l) => /^\s*(>|- item|1\. first|```|<)/.test(l))).toBe(false);
-    expect(md).not.toMatch(/<script/);
-    expect(md).not.toContain("](javascript");
+    expect(md).not.toMatch(/(^|[^\\])[<[\]]/m); // every < [ ] is backslash-escaped
     // The pipe in a pact name is escaped.
     expect(md).toContain("\\#");
   });

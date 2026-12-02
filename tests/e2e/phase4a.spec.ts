@@ -1,0 +1,68 @@
+import { readFile } from "node:fs/promises";
+import { expect, type Page } from "@playwright/test";
+import { createAndLock, logToday, nav, NOT_MEDICAL, test } from "./helpers";
+
+const D1 = new Date("2026-12-01T10:00:00Z");
+const D2 = new Date("2026-12-02T10:00:00Z");
+
+async function exportNow(page: Page, questions?: string): Promise<string> {
+  await nav(page, "Settings");
+  if (questions !== undefined) await page.getByLabel("Questions I want to talk about").fill(questions);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export session" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^pact-session-\d{4}-\d{2}-\d{2}\.md$/);
+  const path = await download.path();
+  await expect(page.getByRole("status").filter({ hasText: "Exported" })).toBeVisible();
+  return readFile(path, "utf8");
+}
+
+test("P4a-1. Export session downloads Markdown with every section; the second export only has newer journal entries", async ({ watched: page }) => {
+  // Force the download fallback whatever the engine's share support.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "canShare", { value: () => false, configurable: true });
+  });
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await logToday(page, "6");
+  await page.getByLabel("I slipped today").check();
+  await page.getByLabel("Slip note").fill("# Bored | at night");
+  await page.getByRole("radio", { name: "4", exact: true }).first().check();
+  await page.getByLabel("Journal").fill("first-day-entry\n- sneaky list");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+
+  const first = await exportNow(page, "Why do I reach for it at night?");
+  expect(first.split("\n")).toContain(NOT_MEDICAL);
+  for (const h of ["## Active pacts", "## Expected vs noticed", "## Craving and slips", "## Mood, sleep, energy", "## Journal", "## Questions I want to talk about"]) {
+    expect(first).toContain(h);
+  }
+  expect(first).toContain("Day 1 of 30");
+  expect(first).toContain("Craving by day: 2026-12-01 6");
+  expect(first).toContain("\\# Bored \\| at night");
+  expect(first).toContain("first-day-entry");
+  expect(first).toContain("\\- sneaky list");
+  expect(first).toContain("Why do I reach for it at night?");
+
+  // Draft cleared after a successful export.
+  await expect(page.getByLabel("Questions I want to talk about")).toHaveValue("");
+
+  await page.clock.setFixedTime(D2);
+  await nav(page, "Today");
+  await page.getByLabel("Journal").fill("second-day-entry");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByRole("status").last()).toContainText("Saved");
+
+  const second = await exportNow(page);
+  expect(second.split("\n")).toContain(NOT_MEDICAL);
+  expect(second).toContain("second-day-entry");
+  expect(second).not.toContain("first-day-entry");
+  expect(second).not.toContain("Questions I want to talk about\n");
+});
+
+test("P4a-2. a questions draft survives a reload until exported", async ({ watched: page }) => {
+  await page.goto("/");
+  await nav(page, "Settings");
+  await page.getByLabel("Questions I want to talk about").fill("Draft question");
+  await page.waitForTimeout(200); // meta write is fire-and-forget
+  await page.reload();
+  await expect(page.getByLabel("Questions I want to talk about")).toHaveValue("Draft question");
+});
