@@ -246,3 +246,11 @@
 - Live on main: Phases 0–3, verified research library, Finnish matching.
 - Audit items left (docs/AUDIT-2026-12-01.md): F (mutation pass over Phase 1–2 E2E), G (prove offline uses the SW cache), H (does WebKit report SW traffic?), I (dev-dependency advisories), L (actionlint in the gate). Then Phase 4 (export, backup/restore, round trip).
 - Owner phone gate for Phases 1–3 is still pending (STATE.md checklist).
+
+## 2 Dec 2026 ~21:50 UTC — audit G + H closed
+- Merged (gate ×2 exit 0: unit 522, E2E 67). G: offline proven to come from the SW (negative control fails). H: WebKit doesn't report SW traffic (experiment); static scan remains the sw.js guard. Reviewer approved with output.
+- Owner's six coding rules added to CLAUDE.md (032d2c6). The team line now says one heavy agent (it matches rule 7).
+- Tokens: G+H agent 89.9k, reviewer 76.2k. Running total ≈ 722k / 1.2M (60%).
+
+### RESUME POINT
+- Next: audit F (mutation pass over Phase 1–2 E2E), then I + L. At 80% (960k), stop starting new work.

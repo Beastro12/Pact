@@ -8,7 +8,7 @@ Read first, every session: `STATE.md` → last `RESUME POINT` in `docs/BUILDLOG.
 - Orchestrator (top model): plans, owns contracts and `src/shared/types/`, decides, merges, reports.
 - Build lead (Sonnet subagent): one phase at a time, in its own git worktree, from a brief in `docs/briefs/`.
 - Reviewer: a different subagent from the author, fresh context. Codex is not installed (checked 30 Nov 2026). The author never reviews its own diff.
-- Max two heavy agents at once.
+- One heavy agent at a time (rule 7).
 
 ## Rules (condensed)
 1. State lives in files: STATE.md, docs/BUILDLOG.md (RESUME POINT after every gate), docs/DECISIONS.md.
