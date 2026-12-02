@@ -171,18 +171,20 @@ test("P2-4b. a pact that is not about alcohol shows no guard", async ({ watched:
   await expect(page.getByRole("button", { name: "Lock in" })).toBeEnabled();
 });
 
-test("P2-5. Today shows 'Benefits due around now' for day 7", async ({ watched: page }) => {
+test("P2-5. Today shows 'Benefits due around now' for day 8", async ({ watched: page }) => {
   const lib = phoneEntry().benefits;
   await page.clock.setFixedTime(new Date("2026-12-01T10:00:00Z"));
   await createAndLock(page, "Phone");
-  await page.clock.setFixedTime(new Date("2026-12-07T10:00:00Z"));
+  await page.clock.setFixedTime(new Date("2026-12-08T10:00:00Z"));
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await nav(page, "Today");
-  await expect(page.getByText("Day 7 of 30")).toBeVisible();
+  await expect(page.getByText("Day 8 of 30")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Benefits due around now" })).toBeVisible();
-  const due = lib.filter((b) => b.windowStartDay <= 9 && b.windowEndDay >= 7);
-  const notDue = lib.filter((b) => !(b.windowStartDay <= 9 && b.windowEndDay >= 7));
+  const due = lib.filter((b) => b.windowStartDay <= 10 && b.windowEndDay >= 8);
+  const notDue = lib.filter((b) => !(b.windowStartDay <= 10 && b.windowEndDay >= 8));
   expect(due.length).toBeGreaterThan(0);
+  // The library must hold one that is due ONLY through the 2-day look-ahead, or this test cannot tell the look-ahead from none.
+  expect(due.some((b) => b.windowStartDay > 8), "a benefit that starts within the next 2 days").toBe(true);
   const list = page.getByTestId("due-list");
   await expect(list.getByTestId("due-item")).toHaveCount(due.length);
   for (const b of due) await expect(list.getByTestId("due-item").filter({ hasText: b.text })).toHaveCount(1);
@@ -271,15 +273,20 @@ test("P2-9. the timeline shows library notes and the not-medical-advice line; ti
 test("P2-10. money benefits show the owner's own daily spend times days, or ask for it", async ({ watched: page }) => {
   const money = phoneEntry().benefits.find((b) => b.amountFormula);
   test.skip(!money, "the phone entry has no amountFormula benefit");
-  // With a daily spend of 10 euros.
+  // With a daily spend of 10 euros, read on day 3 (day 1 cannot tell min(day, ...) from a constant 1).
+  await page.clock.setFixedTime(new Date("2026-12-01T10:00:00Z"));
   await toReturns(page, "Phone");
   await expect(page.getByLabel("Roughly what does this habit cost you per day, in euros? Include things it leads you to buy.")).toBeVisible();
   await page.getByLabel("Roughly what does this habit cost you per day, in euros? Include things it leads you to buy.").fill("10");
   await toReview(page);
   await lockIn(page);
+  await page.clock.setFixedTime(new Date("2026-12-03T10:00:00Z"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await openTimeline(page);
-  // Day 1 of the pact: 10 euros x min(day 1, window end, pact length) = 10.
-  await expect(cards(page).filter({ hasText: money!.text })).toContainText("≈ €10");
+  // Day 3 of the pact: 10 euros x min(day 3, window end, pact length 30).
+  const days = Math.min(3, money!.windowEndDay, 30);
+  expect(days).toBeGreaterThan(1);
+  await expect(cards(page).filter({ hasText: money!.text })).toContainText(`≈ €${10 * days}`);
 });
 
 test("P2-11. a money benefit without a daily spend asks for it", async ({ watched: page }) => {
@@ -291,10 +298,10 @@ test("P2-11. a money benefit without a daily spend asks for it", async ({ watche
 });
 
 test("P2-12. a pact that starts in 2 days shows its first items on Today as 'starts in 2 days'", async ({ watched: page }) => {
-  const early = phoneEntry().benefits.filter((b) => b.windowStartDay <= 2);
-  test.skip(early.length === 0, "the phone entry has no benefit starting on day 1 or 2");
+  const early = entry("cannabis").benefits.filter((b) => b.windowStartDay <= 2);
+  expect(early.some((b) => b.windowStartDay === 2), "an item that starts on day 2 (the edge of the 'starts in' list)").toBe(true);
   await page.clock.setFixedTime(new Date("2026-12-01T10:00:00Z"));
-  await createAndLock(page, "Phone");
+  await createAndLock(page, "Cannabis");
   await page.clock.setFixedTime(new Date("2026-11-29T10:00:00Z"));
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await nav(page, "Today");
