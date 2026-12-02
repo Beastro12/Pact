@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { createAndLock, fillWizard, lockIn, nav, next, test } from "./helpers";
 import { phoneEntry, type LBenefit } from "./library";
 
@@ -324,6 +324,8 @@ test("P3-6. XSS: an amendment reason and a noticed note render as literal text",
   await item.getByRole("checkbox", { name: "Noticed" }).check();
   await item.getByLabel("Note (optional)").fill(XSS);
   await item.getByRole("button", { name: "Save note" }).click();
+  // The tick already said "Saved"; wait for the NOTE's own save before leaving the screen.
+  await expect(item).not.toContainText("Note not saved yet");
   await expect(item.getByRole("status")).toContainText("Saved");
 
   await openTimeline(page);
@@ -444,4 +446,448 @@ test("P3-8. a benefit that shows up after a short pact ends can still be noticed
   await expect(card.getByRole("status")).toContainText("Saved");
   await page.reload();
   await expect(card.getByRole("checkbox", { name: "Noticed" })).toBeChecked();
+});
+
+test("P3-9. a note typed right after ticking is not wiped when the stored tick arrives", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  // Tick and type in the same JS task burst: the note is typed before the write and re-read have finished.
+  await item.getByRole("checkbox", { name: "Noticed" }).evaluate(async (box: HTMLInputElement) => {
+    box.click();
+    await new Promise((r) => setTimeout(r, 0));
+    const input = box.closest("li")!.querySelector<HTMLInputElement>('input[id^="note-"]')!;
+    input.value = "typed early";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await expect(item.getByLabel("Note (optional)")).toHaveValue("typed early");
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect(item).not.toContainText("Note not saved yet");
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed early");
+});
+
+test("P3-10a. a typed note is saved when you leave the screen, without tapping Save note", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("typed, never saved by button");
+  await openTimeline(page); // leaves Today at once
+  await expect(tlCard(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed, never saved by button");
+  // and back on Today
+  await nav(page, "Today");
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed, never saved by button");
+});
+
+test("P3-10b. the same on a backfill day", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await page.clock.setFixedTime(at("2026-12-02"));
+  await wakeUp(page);
+  await expect(page.getByText("Day 2 of 30").first()).toBeVisible();
+  await page.evaluate(() => {
+    window.location.hash = "#/day/2026-12-01";
+  });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Editing Tue 1 Dec");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("yesterday's note");
+  await page.getByRole("button", { name: "Back to History" }).first().click();
+  await expect(page.getByRole("heading", { name: "History", level: 1 })).toBeVisible();
+  await expect(page.getByTestId("history-day").filter({ hasText: "Tue 1 Dec" })).toContainText("yesterday's note");
+});
+
+test("P3-10c. typing and reloading at once keeps the note (whichever of pagehide or the draft gets there)", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("typed then reloaded");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("typed then reloaded");
+});
+
+test("P3-10d. a note is saved by itself after a short pause, and the hint clears", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("idle save");
+  await expect(item).toContainText("Note not saved yet");
+  await expect(item).not.toContainText("Note not saved yet"); // autosaved after the pause, with no button tap
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("idle save");
+});
+
+// ---- notes: every save path, one test each (each fails when that path alone is disabled) ------------------------
+
+/** Every note stored in the logs, read straight from IndexedDB. */
+async function storedNotes(page: Page): Promise<string[]> {
+  return page.evaluate(
+    () =>
+      new Promise<string[]>((resolve, reject) => {
+        const open = indexedDB.open("pact");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          (window as unknown as { __testRead?: boolean }).__testRead = true; // the test's own read is never slowed
+          const all = open.result.transaction("logs").objectStore("logs").getAll();
+          (window as unknown as { __testRead?: boolean }).__testRead = false;
+          all.onsuccess = () => {
+            const rows = all.result as { benefitsNoticed: { note?: string }[] }[];
+            resolve(rows.flatMap((r) => r.benefitsNoticed.map((n) => n.note ?? "")).filter((n) => n !== ""));
+          };
+          all.onerror = () => reject(all.error);
+        };
+      }),
+  );
+}
+
+async function firstPactId(page: Page): Promise<string> {
+  return page.evaluate(
+    () =>
+      new Promise<string>((resolve, reject) => {
+        const open = indexedDB.open("pact");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const all = open.result.transaction("pacts").objectStore("pacts").getAll();
+          all.onsuccess = () => resolve((all.result as { id: string }[])[0]!.id);
+          all.onerror = () => reject(all.error);
+        };
+      }),
+  );
+}
+
+/** Puts text into the note field without focusing it (so no blur can ever fire) and fires the input event. */
+async function typeSilently(item: Locator, text: string) {
+  await item.getByLabel("Note (optional)").evaluate((el: HTMLInputElement, t: string) => {
+    el.value = t;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }, text);
+}
+
+const draftKeys = (page: Page) => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("pact:note-draft")));
+
+async function tickToday(page: Page) {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  return item;
+}
+
+const blockLocalStorage = (page: Page) =>
+  page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error("blocked");
+    };
+  });
+
+test("P3-12a. idle debounce: a typed note is stored by itself while you stay on the screen", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  await typeSilently(item, "idle path");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("idle path");
+});
+
+test("P3-12b. blur: the note is stored the moment the field loses focus, before the idle pause", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  const field = item.getByLabel("Note (optional)");
+  await field.fill("blur path");
+  await field.blur();
+  await expect.poll(() => storedNotes(page), { timeout: 500, intervals: [50] }).toContain("blur path");
+});
+
+test("P3-12c. leaving the screen stores the note even with localStorage blocked (unmount path)", async ({ watched: page }) => {
+  await blockLocalStorage(page);
+  const item = await tickToday(page);
+  await typeSilently(item, "unmount path"); // no focus, so no blur; the idle pause has not run yet
+  await page.evaluate(() => {
+    window.location.hash = "#/pacts";
+  });
+  await expect(page.getByRole("heading", { name: "Pacts", level: 1 })).toBeVisible();
+  await expect.poll(() => storedNotes(page), { timeout: 500, intervals: [50] }).toContain("unmount path");
+});
+
+test("P3-12d. pagehide stores the note (localStorage blocked)", async ({ watched: page }) => {
+  await blockLocalStorage(page);
+  const item = await tickToday(page);
+  await typeSilently(item, "pagehide path");
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await expect.poll(() => storedNotes(page), { timeout: 500, intervals: [50] }).toContain("pagehide path");
+});
+
+test("P3-12e. the app going to the background (visibilitychange to hidden) stores the note (localStorage blocked)", async ({ watched: page }) => {
+  await blockLocalStorage(page);
+  const item = await tickToday(page);
+  await typeSilently(item, "hidden path");
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect.poll(() => storedNotes(page), { timeout: 500, intervals: [50] }).toContain("hidden path");
+});
+
+test("P3-12f. draft restore: a draft left by a closed app is put back and stored on the next load", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  const pactId = await firstPactId(page);
+  await page.evaluate(([k, d]) => localStorage.setItem(k!, d!), [`pact:note-draft:${pactId}:${first.id}`, JSON.stringify({ text: "from draft", base: "" })]);
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("from draft");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("from draft");
+  await expect.poll(() => draftKeys(page)).toEqual([]);
+  void item;
+});
+
+test("P3-12g. a draft whose base is no longer the stored note is dropped; the stored note wins", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  await item.getByLabel("Note (optional)").fill("stored note");
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect(item).not.toContainText("Note not saved yet");
+  await expect.poll(() => storedNotes(page)).toEqual(["stored note"]);
+  const pactId = await firstPactId(page);
+  await page.evaluate(([k, d]) => localStorage.setItem(k!, d!), [`pact:note-draft:${pactId}:${first.id}`, JSON.stringify({ text: "stale draft", base: "" })]);
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("stored note");
+  await page.waitForTimeout(1200); // longer than the idle pause: nothing may overwrite it
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("stored note");
+  expect(await storedNotes(page)).toEqual(["stored note"]);
+  await expect.poll(() => draftKeys(page)).toEqual([]);
+});
+
+test("P3-12h. broken or oversize drafts are ignored", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  const pactId = await firstPactId(page);
+  const key = `pact:note-draft:${pactId}:${first.id}`;
+  for (const raw of ["not json", JSON.stringify({ text: 5, base: "" }), JSON.stringify({ text: "x".repeat(2001), base: "" })]) {
+    await page.evaluate(([k, d]) => localStorage.setItem(k!, d!), [key, raw]);
+    await page.reload();
+    await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("");
+    await page.waitForTimeout(1200);
+    expect(await storedNotes(page)).toEqual([]);
+  }
+  void item;
+});
+
+test("P3-12i. a note stored by leaving the screen also clears its draft", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  await typeSilently(item, "clear my draft");
+  expect(await draftKeys(page)).toHaveLength(1);
+  await page.evaluate(() => {
+    window.location.hash = "#/pacts";
+  });
+  await expect.poll(() => storedNotes(page), { timeout: 2000 }).toContain("clear my draft");
+  await expect.poll(() => draftKeys(page), { timeout: 2000 }).toEqual([]);
+});
+
+// ---- the reviewer's probes, as regression tests ------------------------------------------------------------------
+
+async function backfillTypeAndLeave(page: Page, text: string) {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  await page.clock.setFixedTime(at("2026-12-02"));
+  await wakeUp(page);
+  await expect(page.getByText("Day 2 of 30").first()).toBeVisible();
+  await page.evaluate(() => {
+    window.location.hash = "#/day/2026-12-01";
+  });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Editing Tue 1 Dec");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill(text);
+  await page.getByRole("button", { name: "Back to History" }).first().click();
+  await expect(page.getByRole("heading", { name: "History", level: 1 })).toBeVisible();
+}
+async function openBackfill(page: Page) {
+  await page.evaluate(() => {
+    window.location.hash = "#/day/2026-12-01";
+  });
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Editing Tue 1 Dec");
+}
+
+test("P3-11a. a draft from a backfill page never overwrites a newer note", async ({ watched: page }) => {
+  await backfillTypeAndLeave(page, "old");
+  await openTimeline(page);
+  const c = tlCard(page, first.id);
+  await c.getByLabel("Note (optional)").fill("new");
+  await c.getByRole("button", { name: "Save note" }).click();
+  await expect(c).not.toContainText("Note not saved yet");
+  await openBackfill(page);
+  await page.waitForTimeout(1500);
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("new");
+});
+
+test("P3-11b. unticking then re-ticking does not bring a draft back", async ({ watched: page }) => {
+  await backfillTypeAndLeave(page, "old");
+  await openTimeline(page);
+  const c = tlCard(page, first.id);
+  await c.getByRole("checkbox", { name: "Noticed" }).uncheck();
+  await expect(c.getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+  await openBackfill(page);
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await page.waitForTimeout(1500);
+  await expect(item.getByLabel("Note (optional)")).toHaveValue("");
+});
+
+test("P3-11c. one tap unticks right after typing (autosave never blocks the checkbox)", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  await item.getByLabel("Note (optional)").fill("x");
+  await item.getByRole("checkbox", { name: "Noticed" }).click();
+  await page.waitForTimeout(1500);
+  await expect(item.getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+  await page.reload();
+  await expect(dueItem(page, first.id).getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+});
+
+test("P3-11d. a note typed the evening before and never saved cannot overwrite a newer note the next day", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("old");
+  await page.goto("about:blank");
+  await page.clock.setFixedTime(at("2026-12-02"));
+  await page.goto("/");
+  await expect(page.getByText("Day 2 of 30").first()).toBeVisible();
+  await openTimeline(page);
+  const c = tlCard(page, first.id);
+  await c.getByLabel("Note (optional)").fill("new");
+  await c.getByRole("button", { name: "Save note" }).click();
+  await expect(c).not.toContainText("Note not saved yet");
+  await openBackfill(page);
+  await page.waitForTimeout(1500);
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("new");
+  await openTimeline(page);
+  await expect(tlCard(page, first.id).getByLabel("Note (optional)")).toHaveValue("new");
+});
+
+test("P3-11e. unticking after a closed-app draft, then re-ticking, does not bring the draft back", async ({ watched: page }) => {
+  await page.clock.setFixedTime(D1);
+  await createAndLock(page, "Phone");
+  const item = dueItem(page, first.id);
+  await item.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(item.getByRole("status")).toContainText("Saved");
+  await item.getByLabel("Note (optional)").fill("old");
+  await page.goto("about:blank");
+  await page.clock.setFixedTime(at("2026-12-02"));
+  await page.goto("/");
+  await expect(page.getByText("Day 2 of 30").first()).toBeVisible();
+  await openTimeline(page);
+  const c = tlCard(page, first.id);
+  await c.getByRole("checkbox", { name: "Noticed" }).uncheck();
+  await expect(c.getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+  await openBackfill(page);
+  const it2 = dueItem(page, first.id);
+  await it2.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(it2.getByRole("status")).toContainText("Saved");
+  await page.waitForTimeout(1500);
+  await expect(it2.getByLabel("Note (optional)")).toHaveValue("");
+});
+
+test("P3-11f. unticking drops an unsaved draft: it is not restored when the box is ticked again after a reload of the screen", async ({ watched: page }) => {
+  const item = await tickToday(page);
+  await typeSilently(item, "never saved");
+  expect(await draftKeys(page)).toHaveLength(1);
+  await item.getByRole("checkbox", { name: "Noticed" }).uncheck(); // within the idle pause
+  await expect(item.getByRole("checkbox", { name: "Noticed" })).not.toBeChecked();
+  expect(await draftKeys(page)).toEqual([]);
+  await nav(page, "Pacts");
+  await nav(page, "Today"); // a fresh box
+  const again = dueItem(page, first.id);
+  await again.getByRole("checkbox", { name: "Noticed" }).check();
+  await expect(again.getByRole("status")).toContainText("Saved");
+  await page.waitForTimeout(1500);
+  await expect(again.getByLabel("Note (optional)")).toHaveValue("");
+  expect(await storedNotes(page)).toEqual([]);
+});
+
+test("P3-13. after an autosave, a quick follow-up edit keeps a draft that restores on reload", async ({ watched: page }) => {
+  // Slow the app's re-reads (getAll) so the screen still holds the OLD stored note right after the autosave lands.
+  await page.addInitScript(() => {
+    const original = IDBObjectStore.prototype.getAll;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore["getAll"]>) {
+      const req = original.apply(this, args);
+      // Only plain reads: a read inside a write transaction must not outlive it.
+      if (!(window as unknown as { __slowReads?: boolean }).__slowReads || this.transaction.mode !== "readonly" || (window as unknown as { __testRead?: boolean }).__testRead) return req;
+      let handler: ((ev: Event) => void) | null = null;
+      Object.defineProperty(req, "onsuccess", {
+        configurable: true,
+        get: () => handler,
+        set: (h: ((ev: Event) => void) | null) => {
+          handler = h;
+          req.addEventListener("success", (ev) => setTimeout(() => h?.call(req, ev), 1500));
+        },
+      });
+      return req;
+    } as typeof IDBObjectStore.prototype.getAll;
+  });
+  const item = await tickToday(page);
+  await page.evaluate(() => {
+    (window as unknown as { __slowReads: boolean }).__slowReads = true;
+  });
+  await typeSilently(item, "a");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("a"); // the autosave has landed
+  await typeSilently(item, "ab"); // the screen has not re-read yet, so it still believes nothing is stored
+  await page.reload(); // before the next autosave
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("ab");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("ab");
+});
+
+/** Lets a test make every IndexedDB write fail from now on (until the next load), so only the draft can survive. */
+const blockWritesLater = (page: Page) =>
+  page.addInitScript(() => {
+    const original = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (this: IDBObjectStore, ...args: Parameters<IDBObjectStore["put"]>) {
+      if ((window as unknown as { __noWrites?: boolean }).__noWrites) throw new Error("writes blocked by the test");
+      return original.apply(this, args);
+    };
+  });
+
+test("P3-14. editing an existing note and reloading before the write lands restores the edit from the draft", async ({ watched: page }) => {
+  await blockWritesLater(page);
+  const item = await tickToday(page);
+  await item.getByLabel("Note (optional)").fill("X");
+  await item.getByRole("button", { name: "Save note" }).click();
+  await expect.poll(() => storedNotes(page)).toEqual(["X"]);
+  await page.reload();
+  // The stored tick arrives after the box is on screen; wait until the field shows it.
+  const field = dueItem(page, first.id).getByLabel("Note (optional)");
+  await expect(field).toHaveValue("X");
+  await page.evaluate(() => {
+    (window as unknown as { __noWrites: boolean }).__noWrites = true; // nothing can be written from here on
+  });
+  await typeSilently(dueItem(page, first.id), "Xy");
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("Xy");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toEqual(["Xy"]);
+});
+
+test("P3-15. typing while the save of the earlier text is in flight keeps a draft that restores the full text", async ({ watched: page }) => {
+  await blockWritesLater(page);
+  const item = await tickToday(page);
+  // In one task: type "a", blur (starts the save of "a"), then type "ab" before that save has finished.
+  await item.getByLabel("Note (optional)").evaluate((el: HTMLInputElement) => {
+    el.value = "a";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("blur"));
+    el.value = "ab";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toContain("a"); // the save of "a" landed
+  await page.evaluate(() => {
+    (window as unknown as { __noWrites: boolean }).__noWrites = true; // "ab" can only survive as a draft
+  });
+  await page.reload();
+  await expect(dueItem(page, first.id).getByLabel("Note (optional)")).toHaveValue("ab");
+  await expect.poll(() => storedNotes(page), { timeout: 4000 }).toEqual(["ab"]);
 });

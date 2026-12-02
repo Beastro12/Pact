@@ -230,9 +230,9 @@ export function Timeline({ id, benefitId }: { id: string; benefitId?: string }) 
           <h2>Good to know</h2>
           <ul class="plain">
             {notes.map((n) => (
-              <li key={n.id}>
+              <li key={n.id} data-testid="library-note" data-note-id={n.id}>
                 <p>
-                  {n.text} <Badge tag={n.tag} />
+                  <span data-testid="note-text">{n.text}</span> <Badge tag={n.tag} />
                 </p>
                 {n.source && (
                   <p class="hint">

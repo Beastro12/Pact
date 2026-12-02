@@ -3,8 +3,12 @@
   "notes": [
     {
       "id": "gen-dopamine-fasting",
-      "text": "Experts have questioned whether 'dopamine fasting' works the way its name suggests. Staying away from a habit likely works on receptors for drugs and on cues for behaviours.",
-      "tag": "UNV"
+      "text": "'Dopamine fasting' is a loose name. Its creator said the title is not to be taken literally, and a Harvard Health article notes that avoiding stimulating activities does not actually lower your dopamine levels. It was meant as a way to be less driven by stimuli such as notifications.",
+      "tag": "VER",
+      "source": {
+        "title": "Harvard Health Publishing (Peter Grinspoon MD), Dopamine fasting: misunderstanding science spawns a maladaptive fad (26 Feb 2020)",
+        "url": "https://www.health.harvard.edu/blog/dopamine-fasting-misunderstanding-science-spawns-a-maladaptive-fad-2020022618917"
+      }
     },
     {
       "id": "gen-30day",
@@ -13,8 +17,21 @@
     },
     {
       "id": "gen-lembke",
-      "text": "Psychiatrist Anna Lembke (Stanford) has been reported to suggest a 30-day abstinence trial.",
-      "tag": "UNV"
+      "text": "Stanford psychiatrist Anna Lembke encourages a break from a highly stimulating habit, typically for 30 days and at least five to ten days, as described in Psychology Today (2025).",
+      "tag": "VER",
+      "source": {
+        "title": "Psychology Today (Mark S. Gold MD), Do we need to detox from dopamine? (Feb 2025, updated Nov 2025)",
+        "url": "https://www.psychologytoday.com/us/blog/addiction-outlook/202502/detoxing-from-dopamine"
+      }
+    },
+    {
+      "id": "gen-not-treatment",
+      "text": "A break like this may help with mild compulsions, but it is no substitute for addiction treatment.",
+      "tag": "VER",
+      "source": {
+        "title": "Psychology Today (Mark S. Gold MD), Do we need to detox from dopamine? (Feb 2025, updated Nov 2025)",
+        "url": "https://www.psychologytoday.com/us/blog/addiction-outlook/202502/detoxing-from-dopamine"
+      }
     },
     {
       "id": "gen-med",

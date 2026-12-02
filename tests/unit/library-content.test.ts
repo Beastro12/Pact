@@ -5,6 +5,7 @@ import { LIBRARY_KEYS, LibraryEntry, LibraryGeneral } from "../../src/shared/typ
 
 const DIR = join(__dirname, "../../src/content/library");
 const load = (f: string): unknown => JSON.parse(readFileSync(join(DIR, f), "utf8"));
+const SOURCES = readFileSync(join(__dirname, "../../docs/sources.md"), "utf8");
 
 const entries = LIBRARY_KEYS.map((k) => ({ key: k, entry: LibraryEntry.parse(load(`${k}.json`)) }));
 
@@ -29,6 +30,17 @@ describe("benefit library", () => {
     }
     ids.push(...LibraryGeneral.parse(load("_general.json")).notes.map((n) => n.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("no two benefits in the library share an identical whatItAdds", () => {
+    const seen = new Map<string, string>();
+    for (const { entry } of entries) {
+      for (const b of entry.benefits) {
+        const prev = seen.get(b.whatItAdds);
+        expect(prev, `${b.id} repeats the whatItAdds of ${prev}`).toBeUndefined();
+        seen.set(b.whatItAdds, b.id);
+      }
+    }
   });
 
   it("aliases do not repeat across entries", () => {
@@ -98,12 +110,33 @@ describe("benefit library", () => {
     });
   }
 
-  it("nicotine has a Stumppi support line; hours are not VER", () => {
+  it("nicotine links the Stumppi quit line at Hengitysliitto; VER hours are quoted in sources.md", () => {
+    // Safety rule 4. stumppi.fi 301-redirects to this Hengitysliitto page (VER, 1 Dec 2026).
     const nic = entries.find((e) => e.key === "nicotine")!.entry;
-    const s = nic.support.find((l) => l.url === "https://stumppi.fi");
+    const s = nic.support.find((l) => l.url === "https://www.hengitysliitto.fi/elamanlaatu-ja-hyvinvointi/savuttomuus/");
     expect(s).toBeDefined();
     expect(s!.phone).toBe("0800 148 484");
-    expect(s!.hoursTag).not.toBe("VER");
+    if (s!.hoursTag === "VER") {
+      // The hours must be quoted from the page, in Finnish, in docs/sources.md.
+      expect(SOURCES).toContain("Stumppi-neuvontapuhelin 0800 148 484 maanantaisin ja tiistaisin kello 10–18 torstaisin kello 13–16");
+      expect(s!.hours).toMatch(/Mon and Tue 10–18, Thu 13–16/);
+    }
+  });
+
+  it("every VER benefit and note has a source URL that appears in docs/sources.md with a quote block", () => {
+    // sources.md is split into "### " sections; the URL's section must hold at least one "> " quote line.
+    const sections = SOURCES.split(/\n(?=### )/);
+    const items: { id: string; url: string }[] = [];
+    for (const { entry } of entries) {
+      for (const x of [...entry.benefits, ...entry.notes]) if (x.tag === "VER") items.push({ id: x.id, url: x.source!.url });
+    }
+    for (const n of LibraryGeneral.parse(load("_general.json")).notes) if (n.tag === "VER") items.push({ id: n.id, url: n.source!.url });
+    expect(items.length).toBeGreaterThan(0);
+    for (const { id, url } of items) {
+      const sec = sections.find((s) => s.startsWith("### ") && s.split("\n").some((l) => l.trim() === `URL: ${url}`));
+      expect(sec, `${id}: no "### " section in docs/sources.md with the line "URL: ${url}"`).toBeDefined();
+      expect(/^> \S/m.test(sec!), `${id}: the section for ${url} has no "> " quote line`).toBe(true);
+    }
   });
 
   it("alcohol text never calls stopping safe", () => {
@@ -113,15 +146,26 @@ describe("benefit library", () => {
     expect(alc.notes.some((n) => /doctor/i.test(n.text))).toBe(true);
   });
 
-  it("alcohol shows a day-1 medical warning with 112", () => {
+  it("alcohol shows a day-1 medical warning: shaky/sweaty → doctor within a day; seizure → 112", () => {
+    // Wording follows Terveyskirjasto dlk00197/dlk00376 (orchestrator decision, 1 Dec 2026).
     const alc = entries.find((e) => e.key === "alcohol")!.entry;
-    const day1 = alc.benefits
-      .filter((b) => b.windowStartDay === 1)
-      .flatMap((b) => [b.text, b.howItFeels, b.lookFor, b.helpIt, b.whatItAdds]);
-    const pool = [...alc.notes.map((n) => n.text), ...day1].filter((t) => /shaky|sweaty/.test(t) && /112/.test(t));
-    expect(pool.length).toBeGreaterThan(0);
-    expect(alc.notes.some((n) => /shaky|sweaty/.test(n.text) && /112/.test(n.text))).toBe(true);
-    expect(alc.benefits.some((b) => b.windowStartDay === 1 && /shaky|sweaty/.test(b.howItFeels) && /112/.test(b.howItFeels))).toBe(true);
+    const warns = (t: string) =>
+      /shaky|sweaty/.test(t) && /doctor, health centre or addiction clinic within a day/.test(t) && /seizure/.test(t) && /112/.test(t);
+    expect(alc.notes.some((n) => warns(n.text))).toBe(true);
+    expect(alc.benefits.some((b) => b.windowStartDay === 1 && warns(b.howItFeels))).toBe(true);
+    // Every benefit that carries the 112 warning carries all of it.
+    for (const b of alc.benefits) if (/112/.test(b.howItFeels)) expect(warns(b.howItFeels), b.id).toBe(true);
+  });
+
+  it("alcohol links Päihdeneuvonta (EHYT); VER hours are quoted in sources.md", () => {
+    const alc = entries.find((e) => e.key === "alcohol")!.entry;
+    const s = alc.support.find((l) => l.url === "https://ehyt.fi/paihde-peli-info/paihdeneuvonta/");
+    expect(s).toBeDefined();
+    expect(s!.phone).toBe("0800 900 45");
+    if (s!.hoursTag === "VER") {
+      expect(SOURCES).toContain("Päivystämme 24/7, joten voit soittaa meille vuoden jokaisena päivänä");
+      expect(s!.hours).toMatch(/24\/7, every day of the year/);
+    }
   });
 
   it("every file carries the full rule-2 sentence", () => {
