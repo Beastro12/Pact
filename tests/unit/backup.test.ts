@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db, getMeta, listLogs, listPacts, replaceAll, setMeta } from "../../src/data/db";
 import { backupFilename, buildBackup, readBackup } from "../../src/lib/backup";
 import { MAX_IMPORT_BYTES, SCHEMA_VERSION, type DailyLog, type Pact } from "../../src/shared/types";
@@ -145,5 +145,35 @@ describe("backup", () => {
     expect(await getMeta("exportQuestionsDraft")).toBeUndefined();
     expect(await getMeta("wizardStep:old")).toBeUndefined();
     expect(await getMeta("schemaVersion")).toBe(SCHEMA_VERSION);
+  });
+
+  it("replaceAll is atomic: a write failing partway leaves the original pacts, logs and lastExport intact", async () => {
+    const oldPacts = [pact({ id: "old1" }), pact({ id: "old2", startDate: "2026-11-20" })];
+    const oldLogs = [log({ pacts: [{ pactId: "old1", craving: 2, slip: false }] }), log({ date: "2026-12-02", pacts: [] })];
+    await replaceAll(oldPacts, oldLogs);
+    await setMeta("lastExport", { date: "2026-12-01" });
+    const pactsBefore = await listPacts();
+    const logsBefore = await listLogs();
+    const spy = vi.spyOn(db.logs, "bulkPut").mockRejectedValue(new Error("disk full"));
+    try {
+      await expect(replaceAll([pact({ id: "new" })], [log()])).rejects.toThrow();
+    } finally {
+      spy.mockRestore();
+    }
+    expect(await listPacts()).toEqual(pactsBefore);
+    expect(await listLogs()).toEqual(logsBefore);
+    expect(pactsBefore.map((p) => p.id).sort()).toEqual(["old1", "old2"]);
+    expect(logsBefore).toHaveLength(2);
+    expect(await getMeta("lastExport")).toEqual({ date: "2026-12-01" });
+  });
+
+  it("an invalid log record (craving 11) makes readBackup refuse the whole file and list a problem", async () => {
+    const r = await readBackup(fileOf(env({ logs: [log({ pacts: [{ pactId: "p1", craving: 11, slip: false }] })] })));
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.errors.length).toBeGreaterThan(0);
+      expect(r.errors[0]).toMatch(/logs\[0\]/);
+    }
+    expect("pacts" in r).toBe(false);
   });
 });
