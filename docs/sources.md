@@ -401,3 +401,59 @@ All on 2026-12-01 through the Europe PMC REST search API unless noted.
 - Phone: pho-work, pho-money, pho-joy.
 - Social media: soc-brain, soc-sleep, soc-work, soc-joy, soc-body, soc-money.
 - Every "Not medical advice" note stays INF (it is a rule, not a claim).
+
+## Finnish aliases
+
+Checked 2 Dec 2026 by `scripts/check-aliases.py` (brief: `docs/briefs/finnish-aliases-verified.md`). Replaces the memory-based set in commit 4a7bc8f (never merged).
+
+### Tools (VER)
+- Kotus *nykysuomen sanalista*, copy in `scripts/data/kotus-kaikkisanat.txt` (93,086 lines, 93,085 distinct headwords; source, SHA-256 and licence in `scripts/data/README.md`). LGPL / EUPL 1.1 / CC BY 3.0.
+- Voikko: `voikko-fi 2.5-1build1`, `python3-libvoikko 4.3.2-1build1` (Debian/Ubuntu packages). `analyze()` gives BASEFORM and WORDBASES (compound parts with their lemmas).
+
+### Method
+1. **False positives, per `stem*` alias.** Candidates: every Kotus headword starting with the stem, plus every string `stem + 0–2 letters + Finnish ending` that Voikko accepts (Voikko cannot generate forms, so we generate and let it accept or reject; this reaches inflected forms whose headword does not start with the stem, e.g. *puhelimme* from *puhella*). For a headword, only its own reading counts; a productive compound reading (several parts, baseform not in Kotus) gives way to a lexical one (*krapulasta* is *krapula*, not *krapu+lasta*); surname/place-name readings are ignored. A candidate is **related** when a reading's BASEFORM or a WORDBASES part is in the habit's lemma list (`scripts/data/alias-vocabulary.json`), **unrelated** when no reading is and the word (or its lemma) is in Kotus. One unrelated or ambiguous Kotus match fails the stem: we have no frequency data, so we err toward failing. A Kotus headword Voikko does not know is split into two Voikko words (first part in base form); if that fails it counts as unrelated.
+2. **Expected matches.** `scripts/data/alias-corpus.json`: 207 names (alcohol 41, nicotine 30, gaming 28, social 28, phone 25, cannabis 23; 36 that match nothing; 17 English). The script derives each name's habits from Voikko lemmas (any reading; a compound counts if any part is a habit lemma) and fails if they differ from the written `expect`. Words Voikko does not know (slang, brands) match only through `unknownStems` (UNV). English names use the English word list (INF).
+3. **Matcher agreement.** `tests/unit/library-content.test.ts` runs the app's real `matchEntries` on every corpus name, one library entry at a time (so the safety fallback words in `library.ts` do not count), and requires the expected habits exactly, plus `matchLibrary` must never prefill a name that should match nothing.
+4. Overflow aliases (verified, but over the schema's 30 per habit) are checked the same way, so raising the limit is a list move.
+
+### Stems rejected (Kotus/Voikko evidence, VER)
+| Stem | Catches (Kotus headword or Voikko-accepted form → lemma) | Used instead |
+|---|---|---|
+| tupak* | tupakeittiö (tupa+keittiö), tupakki (own lemma), tupakaan (tupa) | tupakan*, tupakat*, tupakoi*, tupakato*, tupakkala*, tupakkatau*, tupakka, tupakkaa |
+| tupakk*, tupakka* | tupakki; tupakkamassi (Kotus, unknown to Voikko, no split) | as above |
+| tupako* | tupako (tupa + -ko) | tupakoi* |
+| nuusk* | nuuskia, nuuskija (to sniff), nuuskaista | nuuska, nuuskaa*, nuuskan*, nuuskat*, nuuskato* |
+| nuuska* | nuuskaista (Kotus) | as above |
+| savuk* | savukala, savukaasu, savukinkku, savukanava (savu+…) | savuke*, savukk* |
+| sätkä*, sätkät* | sätkättää, sätkätys | sätkä, sätkät |
+| veip* | veipä (viedä + -pä) | veipp* (UNV) |
+| kalja* | kaljaasi, kaljama (Kotus) | kalja, kaljaa, kaljat* |
+| kaljaa* | kaljaasi (inflected) | kaljaa |
+| kaljo*, kaljoi* | kaljoitella (Kotus) | kaljoja*, kaljoitta (overflow) |
+| viina* | viinakset (Voikko lemma viinas) | viina, viinaa* (+ viinan*, viinat* overflow) |
+| viini* | viinimarja, viinietikka, viinirypäle (INF notAbout, below); viinittää (Kotus, unknown to Voikko) | viini, viiniä*, viinit, punaviini*, valkoviini* |
+| viinit* | viinittää | viinit |
+| viine* | viineri (pastry) | viinej* (overflow) |
+| raittii* | raitti (Kotus), raittiin ambiguous raitis/raitti | raittiu*, raitis, raittiina (overflow) |
+| tipatt* | tipatta (tippa, abessive) | tipaton* (+ tipattom* overflow) |
+| peli* | pelikaani, pelimanni (lexicalised) | peli, pelit*, pelej*, pelie*, peliä*, peliai*, pelikiel*, pelikons* |
+| puhelin* | puhelinseksi (lexicalised), puhelinhan (puhella) | puhelin, puhelint*, puhelinpaasto |
+| puhelim* | puhelimme (puhella, "we talked") | puhelime*, puhelimi* |
+| puhelinp* | puhelinpa (puhella) | puhelinpaasto |
+| some* | somero, somerikko, somentaa, somentua, soma | some, somen, somea*, somet*, somep*, somev*, somes*, somee*, someil* |
+| somen* | somentaa, somentua | somen |
+| insta* | installaatio, installoida, instanssi | instat (UNV) |
+| konsoli* | passed the Kotus check (Kotus lacks konsolidointi) but the corpus caught "Konsolidointi" (Voikko: konsolidoida) | konsoli, konsolia*, konsolit*, konsolip* |
+| sätkiä*, ryyp*, ryyppä* | sätkiä (verb); ryypiskellä, ryyppäjäiset | not used |
+
+Run against 4a7bc8f's lists, the script fails 6 of its stems: kalja*, viina*, tupak*, nuuska*, sätkä*, puhelim* (exit 1).
+
+### Judgements that are not dictionary-checked
+- INF: `notAbout` compounds: viinimarja (currant), viinietikka (vinegar), viinirypäle (grape). Voikko gives viini as a part; the head noun decides the meaning. No definition dictionary is in the toolchain.
+- INF: vocabulary choices: alkoholisti, alkoholismi, alkoholisoitua, krapulainen count as alcohol words (Voikko gives them as their own lemmas, not as alkoholi/krapula).
+- UNV: slang and brands unknown to both Kotus and Voikko: kossu, bisse, skumppa, pössy, gandza, ganja, jointti/jointit, weed, snus, vape, veippaus, röökata, pleikka/pleikkari, playstation, xbox, fortnite, tiktok, snapchat, reddit, insta(t), someilu, scrollaus/skrollaus/doomscrollaus. Their stems collide with no Kotus word (VER); their meaning is not dictionary-checked.
+- Known semantic false positives (kept, in the corpus with notes): "Raitis ilma" (raitis = sober and fresh; one Voikko lemma; Kotus lists raitisilma), "Weed the garden", "Pot plants on the balcony" (pot kept because `tests/unit/library.test.ts` requires it), "Drink some water" (Finnish some = social media).
+
+### Over the 30-alias limit (corpus names marked `overLimit`)
+- Alcohol needs 18 more verified aliases (overflow list in the vocabulary file); missed now: Kaljoitta, Kaljalakko, Viinaton kuukausi, Kuohuviinitön vuosi, Raittiina joulukuu, Ei kännejä, Dry January. "booze", "liquor", "spirits" moved to overflow to make room for Finnish forms.
+- Nicotine: sikare* (Ei sikareita), savutto*, sätkää*, pouches.
