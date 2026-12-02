@@ -207,3 +207,8 @@
 - Step 3: Finnish alias lead resumed from WIP b11eb05.
 - Autosave review (40514eb): REJECTED. Stale draft (date-scoped key) overwrites newer note text (probe VER); regression: blur-autosave disables the checkbox so an immediate untick is lost (probe VER: fails at 40514eb, passes at 55e3d26); flush never clears drafts; 3 of 5 autosave paths untested (mutation table). Merge held; nothing reached main. Sent back to Phase 3 lead with the reviewer's probe tests.
 - Finnish aliases (6b9b141): reviewer approve-with-fixes. Recall 1.0 was corpus-overfit: 11/25 fresh probes missed (pelin, peleissä, Ei vodkaa…), 2 English false prefills (somet* → sometimes). Safety: fallback words missed "vodkaa"/"sätkiä" → guard / quit line would not show (INF). Root fix ordered: a paradigm check over every lemma's forms, for both aliases and safety fallback words, plus an English word-list pass. D-018 corrected (head-word rule withdrawn).
+
+## 2 Dec 2026 morning — process slip, fixed
+- f51114b (schema aliasExceptions, D-019) was pushed to main while its gate had FAILED. Cause: my shell chain used `;` before `git push`, so a failed gate didn't stop the push. The gate failure itself was a port collision (4174 held by a reviewer's concurrent mutation runs), not code: unit 203 passed. My port check used `ss`, which isn't installed, so it wrongly reported the port free.
+- Fixes: (1) gate.sh now picks a free E2E port per run (PACT_E2E_PORT), so concurrent gates can't collide; (2) gate ×2 on 4804b6f (incl. f51114b): exit 0 both (unit 203, E2E 44), VER; (3) rule for myself: push only inside `if gate passes twice; then push; fi`, never after `;`.
+- The port change (playwright.config.ts, gate.sh) still needs review by another agent: queued with the next review.

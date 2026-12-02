@@ -2,6 +2,9 @@
 # Pact gate: typecheck, lint, unit, build, E2E (WebKit). Stops on the first failure.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# A free port for this run's E2E server, so parallel gates (other worktrees, reviewers) can't collide.
+export PACT_E2E_PORT="${PACT_E2E_PORT:-$(node -e "const s=require('net').createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")}"
+echo "E2E port: $PACT_E2E_PORT"
 
 step() {
   echo
