@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       # Finnish alias check (scripts/check-aliases.py): Voikko analyser + Finnish dictionary.
       - run: sudo apt-get update && sudo apt-get install -y voikko-fi python3-libvoikko wamerican
+      - run: pip install actionlint-py==1.7.12.25
       - run: python3 -c "import libvoikko; print(libvoikko.Voikko('fi').analyze('tupakeittiö')[0]['WORDBASES'])"
       - run: npx playwright install --with-deps webkit
       - run: npm run gate

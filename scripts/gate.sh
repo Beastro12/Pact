@@ -17,6 +17,15 @@ npm run typecheck
 step "lint"
 npm run lint
 
+step "actionlint (workflows)"
+if command -v actionlint >/dev/null 2>&1; then
+  actionlint
+else
+  echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+  echo "!!! SKIPPED: install actionlint (pip install actionlint-py==1.7.12.25)   !!!"
+  echo "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+fi
+
 step "unit"
 npm run test:unit
 
