@@ -116,3 +116,56 @@ test("P4a-4. a journal edit backfilled to 3 days before the export day shows in 
   expect(second).toContain("backfilled-addition");
   expect(await exportNow(page)).toContain("No new entries.");
 });
+
+test("P4a-5. a cancelled share sheet (AbortError) writes no lastExport and keeps the questions draft", async ({ watched: page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shareCalls: number };
+    w.__shareCalls = 0;
+    Object.defineProperty(navigator, "canShare", { value: () => true, configurable: true });
+    Object.defineProperty(navigator, "share", {
+      value: () => {
+        w.__shareCalls += 1;
+        return Promise.reject(new DOMException("cancelled", "AbortError"));
+      },
+      configurable: true,
+    });
+  });
+  await page.goto("/");
+  await nav(page, "Settings");
+  await page.getByLabel("Questions I want to talk about").fill("Keep this draft");
+  await page.waitForTimeout(200); // meta write is fire-and-forget
+  await page.getByRole("button", { name: "Export session" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Export cancelled" })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __shareCalls: number }).__shareCalls)).toBe(1);
+  await expect(page.getByLabel("Questions I want to talk about")).toHaveValue("Keep this draft");
+
+  const readMeta = (key: string) =>
+    page.evaluate(
+      (k) =>
+        new Promise<unknown>((resolve, reject) => {
+          const open = indexedDB.databases().then((dbs) => {
+            const name = dbs[0]?.name;
+            if (!name) return reject(new Error("no database"));
+            const req = indexedDB.open(name);
+            req.onerror = () => reject(req.error);
+            req.onsuccess = () => {
+              const get = req.result.transaction("meta").objectStore("meta").get(k);
+              get.onerror = () => reject(get.error);
+              get.onsuccess = () => {
+                req.result.close();
+                resolve(get.result);
+              };
+            };
+          });
+          void open;
+        }),
+      key,
+    );
+  expect(await readMeta("lastExport")).toBeUndefined();
+  expect(await readMeta("exportQuestionsDraft")).toMatchObject({ value: "Keep this draft" });
+
+  await page.reload();
+  await nav(page, "Settings");
+  await expect(page.getByLabel("Questions I want to talk about")).toHaveValue("Keep this draft");
+  expect(await readMeta("lastExport")).toBeUndefined();
+});
