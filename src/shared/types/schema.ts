@@ -170,7 +170,13 @@ export const LibraryEntry = z.object({
   key: LibraryKey,
   name: text(80),
   /** Lowercase words that match a free-text pact name to this entry (e.g. "beer", "drinking"). */
-  aliases: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(30),
+  aliases: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(60), // raised from 30 (D-018): Finnish inflection needs more verified aliases per habit
+  /**
+   * D-019: whole words that must NOT match even though a `*` stem alias prefix-matches them
+   * (e.g. stem "viina*" with exception "viinakset"). Matched after the same normalisation as names.
+   * Every entry must be justified in docs/sources.md and verified by scripts/check-aliases.py.
+   */
+  aliasExceptions: z.array(z.string().trim().toLowerCase().min(2).max(40)).max(200).default([]),
   benefits: z.array(Benefit).min(10).max(16),
   notes: z.array(LibraryNote).max(10),
   support: z.array(SupportLine).max(5),

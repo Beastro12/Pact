@@ -177,3 +177,38 @@
 ### RESUME POINT
 - Running: research fixes 1–15 (agent-a61c447…), Phase 3 round 3 (agent-ac8b301…).
 - Next: re-reviews → merge Phase 3 code, then research content (rebase-merge; both touch nothing of each other except library-content test expectations) → audit D (Finnish via Kotus+Voikko; voikko apt package installed) → audit F–I, L.
+
+## 2 Dec 2026 ~00:30 Helsinki — Phase 3 deployed; research merge gate failed
+- Phase 3 merged to main ab90cc7 (gate ×2 exit 0: unit 203, E2E 44; phase3 ×3 33/33). VER.
+- Research content (1b105d0, reviewer approve ×2; both support lines and 5 live pages re-verified by reviewer) merged onto it in /home/user/pact-gate: gate FAILED ×2. P2-9 deterministic (exact-text locator vs note that now carries a source link); P3-6 intermittent (note input empty on Timeline after an amendment; possibly a real NoticedBox sync bug). Merge kept OFF main as origin/claude/research-merge (85c5026). Phase 3 lead diagnosing with evidence.
+- Corrigendum (de Visser & Piper 2022) raw text unreachable (publisher Cloudflare; no PMC). Quote labelled as WebFetch-based in sources.md; claim rests on the primary 2020 paper (VER). Owner could open it in a browser to confirm.
+- Audit D started: Finnish aliases verified with Kotus list + Voikko, on top of research-merge.
+
+### RESUME POINT
+- Running: Phase 3 lead (fix-research-merge: P2-9, P3-6 diagnosis), content lead (finnish-verified).
+- Next: fixes → reviewer → gate ×2 → main (research live) → Finnish → reviewer → gate → main → audit F–I, L.
+
+## 2 Dec 2026 00:34 Helsinki — PAUSED by owner for 5 hours (P)
+- Owner: "Pause for 5 hours." Both agents stopped, heartbeat scheduled task disabled, one-shot resume scheduled for ~05:35 Helsinki (03:35 UTC).
+- State at pause (all pushed to origin, none on main):
+  - claude/fix-research-merge @ 40514eb: research content + P2-9 test fix + P3-6 real NoticedBox bug fix (reviewed, approved) + note autosave (40514eb, NOT yet reviewed, gate not confirmed after it).
+  - claude/finnish-verified-wip: Kotus copy, check-aliases.py, 198-name Voikko-derived corpus (committed steps 1–2) + WIP step 3 aliases (uncommitted at pause, committed as WIP; not reviewed).
+- Main (live): Phase 3 at ab90cc7 + docs.
+
+### RESUME POINT
+1. Autosave (40514eb): run gate ×2 + phase3 --repeat-each=5 in a clean worktree; send diff 55e3d26..40514eb to a fresh reviewer (check: localStorage draft is local-only, cleared after save, no data leaves device).
+2. If approved: gate ×2 the full fix-research-merge → push to main (research content goes live).
+3. Finnish: resume a content lead on claude/finnish-verified-wip from step 3 (brief docs/briefs/finnish-aliases-verified.md); voikko apt packages must be present (`apt-get install -y voikko-fi python3-libvoikko`).
+4. Re-enable the heartbeat only if the owner wants unattended work again.
+
+## 2 Dec 2026 05:36 Helsinki — resumed after the owner's 5-hour pause
+- Disk intact (VER: worktrees, branches, WebKit, Voikko).
+- Step 1: fix-research-merge (research content + P2-9 + P3-6 bug fix + autosave 40514eb) merged onto main in /home/user/pact-gate: gate ×2 exit 0 (unit 206, E2E 49). VER. Held for the autosave review (reviewer running).
+- Step 3: Finnish alias lead resumed from WIP b11eb05.
+- Autosave review (40514eb): REJECTED. Stale draft (date-scoped key) overwrites newer note text (probe VER); regression: blur-autosave disables the checkbox so an immediate untick is lost (probe VER: fails at 40514eb, passes at 55e3d26); flush never clears drafts; 3 of 5 autosave paths untested (mutation table). Merge held; nothing reached main. Sent back to Phase 3 lead with the reviewer's probe tests.
+- Finnish aliases (6b9b141): reviewer approve-with-fixes. Recall 1.0 was corpus-overfit: 11/25 fresh probes missed (pelin, peleissä, Ei vodkaa…), 2 English false prefills (somet* → sometimes). Safety: fallback words missed "vodkaa"/"sätkiä" → guard / quit line would not show (INF). Root fix ordered: a paradigm check over every lemma's forms, for both aliases and safety fallback words, plus an English word-list pass. D-018 corrected (head-word rule withdrawn).
+
+## 2 Dec 2026 morning — process slip, fixed
+- f51114b (schema aliasExceptions, D-019) was pushed to main while its gate had FAILED. Cause: my shell chain used `;` before `git push`, so a failed gate didn't stop the push. The gate failure itself was a port collision (4174 held by a reviewer's concurrent mutation runs), not code: unit 203 passed. My port check used `ss`, which isn't installed, so it wrongly reported the port free.
+- Fixes: (1) gate.sh now picks a free E2E port per run (PACT_E2E_PORT), so concurrent gates can't collide; (2) gate ×2 on 4804b6f (incl. f51114b): exit 0 both (unit 203, E2E 44), VER; (3) rule for myself: push only inside `if gate passes twice; then push; fi`, never after `;`.
+- The port change (playwright.config.ts, gate.sh) still needs review by another agent: queued with the next review.
