@@ -200,3 +200,8 @@
 2. If approved: gate ×2 the full fix-research-merge → push to main (research content goes live).
 3. Finnish: resume a content lead on claude/finnish-verified-wip from step 3 (brief docs/briefs/finnish-aliases-verified.md); voikko apt packages must be present (`apt-get install -y voikko-fi python3-libvoikko`).
 4. Re-enable the heartbeat only if the owner wants unattended work again.
+
+## 2 Dec 2026 05:36 Helsinki — resumed after the owner's 5-hour pause
+- Disk intact (VER: worktrees, branches, WebKit, Voikko).
+- Step 1: fix-research-merge (research content + P2-9 + P3-6 bug fix + autosave 40514eb) merged onto main in /home/user/pact-gate: gate ×2 exit 0 (unit 206, E2E 49). VER. Held for the autosave review (reviewer running).
+- Step 3: Finnish alias lead resumed from WIP b11eb05.
