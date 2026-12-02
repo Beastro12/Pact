@@ -221,3 +221,12 @@
 ### RESUME POINT
 - fix-research-merge @ da2fcab: autosave approved with 2 small draft-base gaps (MEDIUM test gap, LOW edge). Next: one fresh Sonnet agent fixes both → orchestrator gate ×2 → main (research content goes live).
 - finnish-verified: 13 uncommitted files at the usage-limit stop (D-019 rebuild in progress). Next after research is live.
+
+## 2 Dec 2026 ~20:20 UTC — research content + note fixes LIVE
+- main 83695e3: research library (every VER opened and quoted; reviewed ×3), both support lines verified (Stumppi/Hengitysliitto, Päihdeneuvonta/EHYT), P2-9 test fix, P3-6 wiped-note bug, note autosave + drafts (reviewed ×3; last 2 gaps fixed in db53a87, each red first).
+- Gate ×2 exit 0 (unit 212, E2E 67). VER.
+- Slip caught: a first merge attempt named a stale branch ("Already up to date"); the script now aborts if nothing is staged. Nothing wrong reached main.
+- Tokens this window: 80.6k (fix agent). Running total ≈ 81k / 1.2M.
+
+### RESUME POINT
+- Next: Finnish aliases (finnish-verified, 13 uncommitted files from the usage-limit stop, D-019 rebuild). Fresh Sonnet agent, or resume? Fresh with a tight brief (rule 7).
