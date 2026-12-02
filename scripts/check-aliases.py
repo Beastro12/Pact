@@ -303,6 +303,36 @@ def lib_hits(word: str, aliases: list[str], exceptions: list[str]) -> bool:
     return False
 
 
+# The D-019 cases of tests/unit/library-content.test.ts, so a stem that catches an unrelated word fails here too.
+D019_CASES = [("viinakset", []), ("Ei viinaksia", []), ("viinaa", ["alcohol"]), ("Ei viinaa", ["alcohol"])]
+
+
+def lib_keys(name: str, entries: dict, aliases: dict, exceptions: dict) -> list[str]:
+    """src/lib/library.ts libraryKeys for a whole pact name (aliases and entry name, exceptions applied, no
+    fallbacks): the exact key wins alone; else every key with a matching phrase."""
+    n = norm(name)
+    if n in KEYS:
+        return [n]
+    toks = n.split()
+    hits = []
+    for k in KEYS:
+        phrases = [a for a in aliases[k]] + [entries[k]["name"]]
+        for ph in phrases:
+            ph = norm(ph[:-1]) + "*" if ph.endswith("*") else ("*" + norm(ph[1:]) if ph.startswith("*") else norm(ph))
+            if not ph or ph == "*":
+                continue
+            if ph.endswith("*"):
+                ok = any(t.startswith(ph[:-1]) and not any(exc_hits(t, e) for e in exceptions[k]) for t in toks)
+            elif ph.startswith("*"):
+                ok = ph[1:] in n
+            else:
+                ok = f" {ph} " in f" {n} "
+            if ok:
+                hits.append(k)
+                break
+    return sorted(hits)
+
+
 def classify(key: str, w: str, kotus: set[str], vocab: Vocab) -> tuple[str, str]:
     """(kind, other lemma) of a candidate word for habit key: related, unrelated, ambiguous or productive."""
     rs = analyses(w, proper=False)
@@ -321,7 +351,10 @@ def classify(key: str, w: str, kotus: set[str], vocab: Vocab) -> tuple[str, str]
         return ("unrelated", w) if w in kotus else ("productive", "")
     about = [key in vocab.reading_habits(b, p) for b, p in rs]
     # An unrelated reading counts when it is a Kotus word: the headword itself, or an inflected form of one.
-    others = [b for (b, _), ab in zip(rs, about) if not ab and (b in kotus or w in kotus)]
+    # A word of a corpus pact name that Voikko reads as a single lexical word counts as a real word even when Kotus
+    # lacks it (Konsolidointi: why the stem konsol* was not flagged before). Other non-Kotus words stay "productive".
+    others = [b for (b, p), ab in zip(rs, about)
+              if not ab and (b in kotus or w in kotus or (w in EXTRA_WORDS and len(p) < 2))]
     if all(about):
         return "related", ""
     if any(about):
@@ -334,9 +367,40 @@ def classify(key: str, w: str, kotus: set[str], vocab: Vocab) -> tuple[str, str]
 EXTRA_WORDS: set[str] = set()
 
 
+HW_OTHER: dict[str, set[str]] = {}  # stem -> Kotus headwords it prefix-matches that are not about the habit
+
+
+def headword_strings(hw: str) -> set[str]:
+    """Lean paradigm of an unrelated headword: bases lemma-0..3 letters (+ gradation), one stem letter, an ending."""
+    return {b + x for b in paradigm_bases(hw, (0, 1, 2, 3)) for x in SHORT_SUFFIXES if harmonic(hw, x)} | {hw}
+
+
+def shares_lemma(f: str, hw: str) -> bool:
+    """A Kotus headword that is itself an inflected form (viinakset, lemma viinas): f has that same Voikko lemma."""
+    lemmas = {a["_base"] for a in readings(hw)} - {hw}
+    return any(a["_base"] in lemmas for a in readings(f))
+
+
+HW_FORMS: dict[str, set[str]] = {}  # stem -> inflected forms of the Kotus headwords it prefix-matches
+
+
+def headword_forms(stem: str, accepted: set[str], kotus: set[str]) -> set[str]:
+    """The word's OWN inflected forms (viinas -> viinaksia), generated from the lemma and accepted by Voikko with
+    that lemma as baseform, that the stem still prefix-matches. stem+2 letters alone cannot reach them."""
+    if stem not in HW_FORMS:
+        out = set()
+        for hw in HW_OTHER.get(stem, ()):
+            for f in headword_strings(hw) & accepted:
+                if f.startswith(stem) and (is_form_of(f, hw)[0] or shares_lemma(f, hw)):
+                    out.add(f)
+        HW_FORMS[stem] = out
+    return HW_FORMS[stem]
+
+
 def stem_candidates(stem: str, accepted: set[str], kotus: set[str]) -> set[str]:
     return ({w for w in kotus if w.startswith(stem)} | (stem_strings(stem) & accepted)
-            | {w for w in EXTRA_WORDS if w.startswith(stem) and voikko().spell(w)})
+            | {w for w in EXTRA_WORDS if w.startswith(stem) and voikko().spell(w)}
+            | headword_forms(stem, accepted, kotus))
 
 
 def check_stem(key: str, stem: str, accepted: set[str], kotus: set[str], english: set[str], vocab: Vocab,
@@ -346,6 +410,8 @@ def check_stem(key: str, stem: str, accepted: set[str], kotus: set[str], english
     d = {"related": [], "unrelated": [], "ambiguous": [], "productive": [], "excepted": [], "collisions": []}
     for w in sorted(stem_candidates(stem, accepted, kotus)):
         kind, other = classify(key, w, kotus, vocab)
+        if kind == "productive" and w in HW_FORMS.get(stem, ()):
+            kind, other = "unrelated", "form of a Kotus headword"  # viinaksia: Kotus has viinakset, not the form
         if kind in ("unrelated", "ambiguous"):
             d["collisions"].append((w, other))
             if any(exc_hits(w, e) for e in exceptions):
@@ -449,6 +515,12 @@ def main() -> int:
     strings: set[str] = set()
     for _, s in stems:
         strings |= stem_strings(s)
+    for k, s in stems:
+        HW_OTHER.setdefault(s, set()).update(
+            w for w in kotus if w.startswith(s) and classify(k, w, kotus, vocab)[0] in ("unrelated", "ambiguous"))
+    for hws in HW_OTHER.values():
+        for hw in hws:
+            strings |= headword_strings(hw)
     for _, l in lemmas:
         strings |= paradigm_strings(l)
         strings |= {l + h for h in COMPOUND_HEADS}
@@ -494,7 +566,7 @@ def main() -> int:
                   f"{len(d['excepted']):3}  unrelated {len(d['unrelated'])}  ambiguous {len(d['ambiguous'])}  "
                   f"English {len(d['english'])}  productive-only {len(d['productive'])}")
             if not ok:
-                failures.append(f"{key}: {a} catches " + "; ".join((d["unrelated"] + d["ambiguous"])[:5] + d["english"][:5]))
+                failures.append(f"{key}: {a} catches " + "; ".join((d["unrelated"] + d["ambiguous"])[:40] + d["english"][:5]))
         # An exception must hide Kotus/Voikko words whose lemma is not a habit lemma, and nothing about the habit.
         for e, ws in hidden[key].items():
             if not ws:
@@ -609,9 +681,18 @@ def main() -> int:
             print(f"MISMATCH {name!r}: written {written}, derived {target}  [{'; '.join(why)}]")
         elif report:
             print(f"ok {name!r} -> {written}  [{'; '.join(why)}]")
+        got = lib_keys(name, entries, aliases, exceptions)
+        if got != written:
+            failures.append(f"corpus: the app matcher gives {got} for {name!r}, expected {written}")
+            print(f"APP MISMATCH {name!r}: library aliases give {got}, expected {written}")
         for k in written:
             per[k] += 1
         negatives += not written
+    for name, want in D019_CASES:
+        got = lib_keys(name, entries, aliases, exceptions)
+        if got != want:
+            failures.append(f"D-019 case: the app matcher gives {got} for {name!r}, expected {want}")
+            print(f"APP MISMATCH {name!r}: library aliases give {got}, expected {want}")
     total = len(corpus["names"])
     print(f"corpus: {total} names; per habit {per}; must-match-nothing {negatives}")
     if total < 120:

@@ -39,7 +39,8 @@
     "tietokonepelit"
   ],
   "aliasExceptions": [
-    "pelikaan*"
+    "pelikaan*",
+    "konsolid*"
   ],
   "sourcesCheckedOn": "2026-12-01",
   "benefits": [
