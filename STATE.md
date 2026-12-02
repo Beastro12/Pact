@@ -46,6 +46,7 @@ Reply with anything that looked wrong; "all fine" is enough otherwise.
 
 ## Phone checklist additions (Phase 4 gate)
 - Settings → Export session: the iOS share sheet opens (not a download). Share to the Claude app / Files; the .md opens and reads correctly. (Playwright can't test the real share sheet; only the download fallback is E2E-tested.)
+- Settings → Back up everything → save to Files. Then Settings → Restore → pick that file in the iOS file picker → confirm → data unchanged. (iOS file picker untested in E2E.)
 
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."
