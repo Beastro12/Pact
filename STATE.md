@@ -41,6 +41,9 @@ Reply with anything that looked wrong; "all fine" is enough otherwise.
 ## BLOCKED — needs owner (2 Dec 2026)
 - **Reading Kielitoimiston sanakirja (kielitoimistonsanakirja.fi)** was denied by this session's auto-mode permission classifier (not the network). Needed to confirm 3 compound meanings with a dictionary definition: viinimarja (currant), viinietikka (vinegar), viinirypäle (grape). Currently treated as not-alcohol (INF). Zero safety impact: the alcohol guard still fires on them via the fallback words. To unblock, either add a Bash permission rule for curl to www.kielitoimistonsanakirja.fi, or confirm the three meanings yourself (P).
 
+## Phone checklist additions (Phase 3 gate)
+- Notes: tick a benefit, type a note, then immediately swipe the app closed (don't tap Save note). Reopen from the icon: the note is still there. (Covers real iOS pagehide; Playwright WebKit can't prove it.)
+
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."
 - So: no one-off phone checks or confirmations mid-phase. Phone checks go only into the phase-gate checklist, batched, and never block the next phase from starting. Defaults in DECISIONS stand unless he objects.
