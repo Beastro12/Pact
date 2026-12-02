@@ -44,6 +44,9 @@ Reply with anything that looked wrong; "all fine" is enough otherwise.
 ## Phone checklist additions (Phase 3 gate)
 - Notes: tick a benefit, type a note, then immediately swipe the app closed (don't tap Save note). Reopen from the icon: the note is still there. (Covers real iOS pagehide; Playwright WebKit can't prove it.)
 
+## Phone checklist additions (Phase 4 gate)
+- Settings → Export session: the iOS share sheet opens (not a download). Share to the Claude app / Files; the .md opens and reads correctly. (Playwright can't test the real share sheet; only the download fallback is E2E-tested.)
+
 ## Owner working preferences (P, 1 Dec 2026)
 - "Proceed with the build and don't ask me trivial questions like that again."
 - So: no one-off phone checks or confirmations mid-phase. Phone checks go only into the phase-gate checklist, batched, and never block the next phase from starting. Defaults in DECISIONS stand unless he objects.
