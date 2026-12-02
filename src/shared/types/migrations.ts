@@ -19,6 +19,8 @@ export const migrations: Record<number, Migration> = {
   /** v1 → v2: Pact gained optional dailySpendEur and safetyAcks; Benefit gained optional amountFormula.
    *  All optional, so v1 records are valid v2 records unchanged. Kept as an explicit step so the path is exercised. */
   2: (data) => data,
+  /** v2 → v3: Benefit gained optional `origin`. Absent on old records = library/owner; nothing to rewrite. */
+  3: (data) => data,
 };
 
 export class SchemaTooNewError extends Error {

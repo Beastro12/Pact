@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 
-export const SCHEMA_VERSION = 2 as const;
+export const SCHEMA_VERSION = 3 as const;
 
 export const CLAIM_TAGS = ["VER", "INF", "UNV", "P"] as const;
 export const ClaimTag = z.enum(CLAIM_TAGS);
@@ -64,6 +64,12 @@ export const Benefit = z
      * "dailySpend×day" → pact.dailySpendEur × windowEndDay (and × current day while the window is open).
      */
     amountFormula: z.literal("dailySpend×day").optional(),
+    /**
+     * v3: where the benefit came from. "roundtrip" = pasted back from the owner's Claude Project; its tags and sources
+     * were NOT checked by Pact, so the UI and exports must say so ("source not checked by Pact"). Absent = library or
+     * typed by the owner (pre-v3 data).
+     */
+    origin: z.enum(["library", "owner", "roundtrip"]).optional(),
   })
   .superRefine((b, ctx) => {
     if (b.windowEndDay < b.windowStartDay) {
