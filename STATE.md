@@ -46,6 +46,7 @@ Reply with anything that looked wrong; "all fine" is enough otherwise.
 
 ## Phone checklist additions (Phase 4 gate)
 - Settings → Export session: the iOS share sheet opens (not a download). Share to the Claude app / Files; the .md opens and reads correctly. (Playwright can't test the real share sheet; only the download fallback is E2E-tested.)
+- New pact → Returns → Ask my Claude Project → Copy prompt → paste into the Claude app → copy its JSON reply → paste back → Check → accept items → lock. Each pasted item shows "From your Claude Project: source not checked by Pact". (The real clipboard is untestable in WebKit.)
 - Settings → Back up everything → save to Files. Then Settings → Restore → pick that file in the iOS file picker → confirm → data unchanged. (iOS file picker untested in E2E.)
 
 ## Owner working preferences (P, 1 Dec 2026)
