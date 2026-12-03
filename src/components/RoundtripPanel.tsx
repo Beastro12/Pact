@@ -140,6 +140,7 @@ export function RoundtripPanel({ pact, name, takenIds, onAccept }: Props) {
 
       {editingItem && (
         <BenefitForm
+          idPrefix="rt-edit"
           title="Edit this return"
           submitLabel="Save changes"
           initial={benefitToForm(editingItem)}

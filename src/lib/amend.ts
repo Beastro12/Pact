@@ -76,9 +76,15 @@ export function planAmendment(current: Pact, change: AmendChange, now: Date): { 
   }
   if (change.returns !== undefined) {
     assertUniqueIds(change.returns);
-    const line = returnsDiff(current.returns, change.returns);
+    // An edit that omits `origin` keeps the original's, so no path can drop the "source not checked" marking.
+    const oldById = new Map(current.returns.map((b) => [b.id, b]));
+    const returns = change.returns.map((b) => {
+      const origin = oldById.get(b.id)?.origin;
+      return b.origin === undefined && origin !== undefined ? { ...b, origin } : b;
+    });
+    const line = returnsDiff(current.returns, returns);
     if (line) {
-      next.returns = change.returns;
+      next.returns = returns;
       lines.push(line);
     }
   }

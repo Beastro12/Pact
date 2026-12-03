@@ -134,3 +134,38 @@ test("P4c-5. Edit changes an item before it is accepted; the line stays", async 
   await page.getByRole("button", { name: "Accept: Edited return", exact: true }).click();
   await expect(page.getByTestId("return-card").getByText(NOTE)).toBeVisible();
 });
+
+test("P4c-6. amending a roundtrip benefit keeps the not-checked line on the Timeline", async ({ watched: page }) => {
+  await toReturns(page, "Late reading");
+  await paste(page, JSON.stringify([item("r1")]));
+  await page.getByRole("button", { name: "Accept: Return r1", exact: true }).click();
+  await next(page);
+  await next(page);
+  await next(page);
+  await lockIn(page);
+  await nav(page, "Pacts");
+  await page.getByRole("button", { name: "Timeline" }).first().click();
+  await expect(page.getByText(NOTE)).toHaveCount(1);
+  await page.getByRole("button", { name: "Amend pact" }).click();
+  await page.getByLabel("What do you want to change?").selectOption("edit");
+  await page.getByLabel("Which benefit").selectOption("r1");
+  await page.getByLabel("What you expect").fill("Reworded return");
+  await page.getByRole("button", { name: "Use these changes" }).click();
+  await page.getByLabel("Reason for this change").fill("Better words");
+  await page.getByRole("button", { name: "Save amendment" }).click();
+  await expect(page.getByText("Reworded return").first()).toBeVisible();
+  await expect(page.getByText(NOTE)).toHaveCount(1);
+});
+
+test("P4c-7. the Add form and the Edit form can be open together; each label reaches its own form", async ({ watched: page }) => {
+  await toReturns(page, "Late reading");
+  await paste(page, JSON.stringify([item("e")]));
+  await page.getByRole("button", { name: "Edit: Return e", exact: true }).click();
+  await page.getByRole("button", { name: "Add your own" }).click();
+  const edit = page.locator(".card", { has: page.getByRole("heading", { name: "Edit this return" }) });
+  const add = page.locator(".card", { has: page.getByRole("heading", { name: "Add your own return" }) });
+  await add.getByLabel("What you expect").fill("Typed in add");
+  await edit.getByLabel("What you expect").fill("Typed in edit");
+  await expect(add.getByLabel("What you expect")).toHaveValue("Typed in add");
+  await expect(edit.getByLabel("What you expect")).toHaveValue("Typed in edit");
+});

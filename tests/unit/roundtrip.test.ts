@@ -96,6 +96,20 @@ describe("parseRoundtrip", () => {
     const r = run(JSON.stringify([item({ tag: "VER", source: { title: "A study", url: "https://example.org/s" } })]));
     expect(r.ok && r.valid).toHaveLength(1);
   });
+  it("an http (not https) source is refused for that item only", () => {
+    const bad = item({ id: "h1", tag: "VER", source: { title: "A study", url: "http://example.org/s" } });
+    const r = run(JSON.stringify([item(), bad]));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.valid.map((b) => b.id)).toEqual(["x1"]);
+    expect(r.problems).toHaveLength(1);
+    expect(r.problems[0]?.index).toBe(2);
+    expect(r.problems[0]?.errors.join(" ")).toMatch(/https/);
+  });
+  it("uses the fenced block, not a valid array in the prose before it", () => {
+    const r = run(`I rated it [1,2] out of 5.\n\`\`\`json\n${JSON.stringify([item({ id: "real" })])}\n\`\`\``);
+    expect(r.ok && r.valid.map((b) => b.id)).toEqual(["real"]);
+  });
   it("oversize: 200 KB + 1 byte is refused before parsing; exactly the limit is not refused for size", () => {
     const over = run(" ".repeat(MAX_IMPORT_BYTES + 1));
     expect(over.ok).toBe(false);

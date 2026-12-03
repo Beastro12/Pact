@@ -15,6 +15,7 @@ import {
   setNoticed,
   updateDraft,
 } from "../../src/data/db";
+import { planAmendment } from "../../src/lib/amend";
 import type { Benefit, Pact } from "../../src/shared/types";
 
 beforeEach(async () => {
@@ -279,5 +280,18 @@ describe("noticed", () => {
     expect(now.startDate).toBe("2026-12-01");
     expect(now.lengthDays).toBe(30);
     expect(now.status).toBe("active");
+  });
+});
+
+describe("planAmendment origin", () => {
+  it("an edit that omits origin keeps the original's origin", async () => {
+    const p = await lockedPact();
+    const rt: Benefit = { ...B1, origin: "roundtrip" };
+    const current: Pact = { ...p, returns: [rt, B2] };
+    const edited = { ...rt, text: "Cravings fade" } as Benefit;
+    delete (edited as { origin?: unknown }).origin;
+    const { next } = planAmendment(current, { returns: [edited, B2] }, DAY3);
+    expect((next.returns as Benefit[])[0]?.origin).toBe("roundtrip");
+    expect((next.returns as Benefit[])[0]?.text).toBe("Cravings fade");
   });
 });

@@ -122,7 +122,7 @@ export function AmendSheet({ pact, onSaved, onCancel }: Props) {
       )}
 
       {kind === "add" && !pending && (
-        <BenefitForm title="Add a benefit" submitLabel="Use this benefit" onSubmit={setPending} onCancel={() => choose("")} />
+        <BenefitForm idPrefix="am-add" title="Add a benefit" submitLabel="Use this benefit" onSubmit={setPending} onCancel={() => choose("")} />
       )}
 
       {(kind === "remove" || kind === "edit") && (
@@ -153,6 +153,7 @@ export function AmendSheet({ pact, onSaved, onCancel }: Props) {
       {kind === "edit" && chosen && !pending && (
         <BenefitForm
           key={chosen.id}
+          idPrefix="am-edit"
           title="Edit this benefit"
           submitLabel="Use these changes"
           initial={benefitToForm(chosen)}

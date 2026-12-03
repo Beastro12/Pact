@@ -156,6 +156,7 @@ export function ReturnsStep({ pact, name, visited, onChange }: Props) {
 
       {formOpen && (
         <BenefitForm
+          idPrefix="rs-add"
           title="Add your own return"
           submitLabel="Add this return"
           onCancel={() => setFormOpen(false)}

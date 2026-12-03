@@ -43,6 +43,8 @@ export interface CustomBenefitForm {
   start: string;
   end: string;
   tag: ClaimTag;
+  /** Carried through an edit so the original's origin is never dropped. */
+  origin?: Benefit["origin"];
   sourceTitle: string;
   sourceUrl: string;
   howItFeels: string;
@@ -103,6 +105,7 @@ export function benefitToForm(b: Benefit): CustomBenefitForm {
     helpIt: b.helpIt,
     whatItAdds: b.whatItAdds,
     money: b.amountFormula === "dailySpend×day",
+    ...(b.origin ? { origin: b.origin } : {}),
   };
 }
 
@@ -128,6 +131,7 @@ export function parseCustomBenefit(f: CustomBenefitForm, keepId?: string): Custo
     helpIt: f.helpIt,
     whatItAdds: f.whatItAdds,
     ...(f.money ? { amountFormula: "dailySpend×day" as const } : {}),
+    ...(f.origin ? { origin: f.origin } : {}),
   };
   const parsed = Benefit.safeParse(candidate);
   if (parsed.success && errors.length === 0) return { ok: true, benefit: parsed.data };
