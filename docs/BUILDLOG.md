@@ -287,3 +287,12 @@
 
 ### RESUME POINT
 - Next: Phase 4c (round-trip prompt + paste-back JSON). Brief first.
+
+## 3 Dec 2026 — Phase 4c merged; Phase 4 complete
+- 4c: round-trip prompt and paste-back; schema v3 Benefit.origin; Claude-made benefits are marked "source not checked by Pact" on Returns, Timeline and in the export. Reviewer found a HIGH honesty bug (an amendment edit dropped origin): fixed at the data level plus UI; the orchestrator re-ran both untested-red E2Es by reverting the fixes: both failed, then passed (VER). Gate ×2 exit 0: unit 574, E2E 84.
+- Tokens since the owner's meter reading (00:47): ≈ 1.12M. Next pause for a meter reading at ~1.5M.
+
+### RESUME POINT
+- Phases 0–4 code-complete on main. Owner phone gate pending for all of them (STATE.md).
+- Next: Phase 5 plan (push sender). It needs owner decisions: hosting platform account (e.g. Cloudflare), VAPID key storage, and a privacy confirmation. Plan first; don't build before the owner answers.
+- Backlog: bare URLs in export text; D-019 cases hardcoded twice; Netflix/Steam/WhatsApp not in habits; dictionary check BLOCKED.

@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 2 — Library and timeline.** Status: code merged and deployed; NOT DONE: (1) library research being redone properly (see docs/AUDIT-2026-12-01.md), (2) owner phone gate for Phases 1–2 pending. Phase 3 code in progress.
+**Phase 4 — Export and round trip.** Status: 4a, 4b, 4c merged and deployed (3 Dec 2026). Phases 1–4 are code-complete and await the owner's phone gate (checklist below). Next: Phase 5 (evening nudge via a minimal push sender) — needs its own plan and owner decisions (platform account).
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
