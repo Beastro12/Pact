@@ -19,9 +19,10 @@ const v1Pact = {
 };
 const v1Log = { date: "2026-12-01", pacts: [{ pactId: "p1", craving: 4, slip: false }], benefitsNoticed: [] };
 
-async function makeV1(name: string, schemaVersion: number): Promise<void> {
+async function makeOld(name: string, schemaVersion: number, dexieVersion: 1 | 2 = 1): Promise<void> {
   const old = new Dexie(name);
   old.version(1).stores({ pacts: "id", logs: "date", meta: "key" });
+  if (dexieVersion === 2) old.version(2).stores({ pacts: "id", logs: "date", meta: "key" });
   await old.open();
   await old.table("pacts").put(v1Pact);
   await old.table("logs").put(v1Log);
@@ -30,13 +31,26 @@ async function makeV1(name: string, schemaVersion: number): Promise<void> {
   old.close();
 }
 
-describe("Dexie version 2", () => {
-  it("opens a v1 database, keeps its data and moves meta.schemaVersion to 2", async () => {
-    await makeV1("pact-migration-test", 1);
+describe("Dexie version 3", () => {
+  it("opens a v1 database, keeps its data and moves meta.schemaVersion to 3", async () => {
+    await makeOld("pact-migration-test", 1);
     const current = new PactDB("pact-migration-test");
     await current.open();
-    expect(SCHEMA_VERSION).toBe(2);
-    expect((await current.meta.get("schemaVersion"))?.value).toBe(2);
+    expect(SCHEMA_VERSION).toBe(3);
+    expect((await current.meta.get("schemaVersion"))?.value).toBe(3);
+    expect((await current.meta.get("persistResult"))?.value).toEqual({ persisted: true });
+    const stored = await current.pacts.get("p1");
+    expect(Pact.safeParse(stored).success).toBe(true);
+    expect(stored?.name).toBe("Phone");
+    expect((await current.logs.get("2026-12-01"))?.pacts[0]?.craving).toBe(4);
+    current.close();
+  });
+
+  it("opens a v2 database, keeps its data and moves meta.schemaVersion to 3", async () => {
+    await makeOld("pact-migration-test-v2", 2, 2);
+    const current = new PactDB("pact-migration-test-v2");
+    await current.open();
+    expect((await current.meta.get("schemaVersion"))?.value).toBe(3);
     expect((await current.meta.get("persistResult"))?.value).toEqual({ persisted: true });
     const stored = await current.pacts.get("p1");
     expect(Pact.safeParse(stored).success).toBe(true);
@@ -53,7 +67,7 @@ describe("Dexie version 2", () => {
   });
 
   it("refuses data stamped with a newer schema instead of guessing", async () => {
-    await makeV1("pact-newer-test", 99);
+    await makeOld("pact-newer-test", 99);
     const current = new PactDB("pact-newer-test");
     await expect(current.open()).rejects.toThrow();
     current.close();

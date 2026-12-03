@@ -35,6 +35,14 @@ const log = (date: string, over: Partial<DailyLog> = {}): DailyLog => ({ date, p
 const NOW = new Date("2026-12-06T10:00:00Z"); // day 6, Helsinki 2026-12-06
 
 describe("buildSessionExport", () => {
+  it("marks a round-trip benefit as not checked, and only that one", () => {
+    const rt: Benefit = { ...b("rt-1", "body", 1), text: "From the project", origin: "roundtrip" };
+    const md = buildSessionExport({ pacts: [pact({ returns: [rt, b("a", "body", 1)] })], logs: [], now: NOW });
+    expect(md).toContain("From the project (from Claude Project, not checked)");
+    expect(md).toContain("not yet: Benefit a, days");
+    expect(md.match(/not checked/g)).toHaveLength(1);
+  });
+
   it("with no pacts: exact safety line, header, empty sections", () => {
     const md = buildSessionExport({ pacts: [], logs: [], now: NOW });
     expect(md).toContain(NOT_MEDICAL_ADVICE);

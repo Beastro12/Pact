@@ -1,4 +1,5 @@
 import { DIMENSION_ICON, DIMENSION_LABEL } from "../lib/benefits";
+import { ROUNDTRIP_NOT_CHECKED } from "../lib/roundtrip";
 import type { Benefit } from "../shared/types";
 import { Badge, SafeLink } from "./Badge";
 
@@ -25,6 +26,11 @@ export function BenefitHead({ b }: { b: Benefit }) {
       {b.source && (
         <p class="hint">
           Source: <SafeLink href={b.source.url}>{b.source.title}</SafeLink>
+        </p>
+      )}
+      {b.origin === "roundtrip" && (
+        <p class="hint" data-testid="roundtrip-note">
+          {ROUNDTRIP_NOT_CHECKED}
         </p>
       )}
     </>

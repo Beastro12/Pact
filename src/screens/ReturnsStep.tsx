@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { BenefitHead } from "../components/BenefitCard";
 import { BenefitForm } from "../components/BenefitForm";
+import { RoundtripPanel } from "../components/RoundtripPanel";
 import { DIMENSION_LABEL } from "../lib/benefits";
 import { MIN_COVERED_DIMENSIONS, dimensionCoverage, library, matchLibrary } from "../lib/library";
 import { DIMENSIONS, type Benefit, type LibraryKey, type Pact } from "../shared/types";
@@ -155,6 +156,7 @@ export function ReturnsStep({ pact, name, visited, onChange }: Props) {
 
       {formOpen && (
         <BenefitForm
+          idPrefix="rs-add"
           title="Add your own return"
           submitLabel="Add this return"
           onCancel={() => setFormOpen(false)}
@@ -162,6 +164,15 @@ export function ReturnsStep({ pact, name, visited, onChange }: Props) {
             setCustom([...custom, b]);
             setFormOpen(false);
           }}
+        />
+      )}
+
+      {!pending && (
+        <RoundtripPanel
+          pact={pact}
+          name={name}
+          takenIds={() => new Set(candidates.map((b) => b.id))}
+          onAccept={(b) => setCustom([...custom, b])}
         />
       )}
 
