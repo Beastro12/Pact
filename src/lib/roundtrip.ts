@@ -31,7 +31,7 @@ export function buildPrompt(p: Pick<Pact, "name" | "mode" | "ruleText" | "length
     `  "windowStartDay": whole number from 1 to ${maxDay},`,
     `  "windowEndDay": whole number from windowStartDay to ${maxDay},`,
     `  "tag": one of ${CLAIM_TAGS.join(" | ")},`,
-    '  "source": { "title": "name of the source", "url": "https://..." }   (only when you have a real source),',
+    '  "source": { "title": "name of the source", "url": "the full https link" }   (only when you have a real source),',
     '  "howItFeels": "how it feels (max 600 characters)",',
     '  "lookFor": "what to look for (max 600 characters)",',
     '  "helpIt": "how to help it show up (max 600 characters)",',
