@@ -296,3 +296,12 @@
 - Phases 0–4 code-complete on main. Owner phone gate pending for all of them (STATE.md).
 - Next: Phase 5 plan (push sender). It needs owner decisions: hosting platform account (e.g. Cloudflare), VAPID key storage, and a privacy confirmation. Plan first; don't build before the owner answers.
 - Backlog: bare URLs in export text; D-019 cases hardcoded twice; Netflix/Steam/WhatsApp not in habits; dictionary check BLOCKED.
+
+## 9 Dec 2026 — turbo: Phases 5 + 6 merged; Pact code-complete
+- Phase 6 (d057041): AA contrast enforced by a test that parses styles.css; 200%-text/320 px layout fixes; dark mode E2E; export text no longer auto-links; docs/OWNER_GUIDE.md (labels verified against src/).
+- Phase 5 (ca2abe5): worker (Cloudflare Worker + KV, cron, empty VAPID push, owner token, catch-up scheduling, index instead of KV list), app Reminders settings, CSP widened only to the configured origin, no-network allow-list with exact shapes + Bearer, secret scan in gate. Safety review on the top model ×2: PASS; MEDIUMs (instant fire, cap-fill without auth) fixed; orchestrator re-ran the instant-fire mutation (killed) and phase5 E2E ×5 (55/55); found and fixed the worker not being self-contained (vite peer skipped by legacy-peer-deps). Gate ×2: unit 658, worker 101, E2E 99.
+- Tokens this week ≈ 1.04M.
+
+### RESUME POINT
+- Nothing left to build. Owner: iPhone checklist (STATE.md + OWNER_GUIDE.md), reminder deploy (worker/README.md), dictionary confirmation (BLOCKED item).
+- Backlog (LOW): secret scan entropy rule for unlabelled 43-char keys; E2E body value checks; contrast pair list auto-derivation; D-019 cases single-sourced; Netflix/Steam/WhatsApp aliases; Finnish dictionary check.

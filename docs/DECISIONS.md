@@ -111,3 +111,8 @@ Format: options · choice · reason · reversibility · tag.
 - Options: (a) raise the cap to ~170; (b) narrow the required forms; (c) keep the short stem and list the unrelated words as exceptions.
 - Choice (c): new schema field LibraryEntry.aliasExceptions (whole words, normalised). A stem matches unless the word is an exception. Reason: it models the real situation (a few colliding words), stays small and readable, and loses no coverage. check-aliases.py verifies that every exception really is an unrelated Kotus/Voikko word, and that the paradigm still passes.
 - (b) rejected: it would cut coverage, which rule 9 forbids.
+
+## D-020 Push sender auth and data (orchestrator, 9 Dec 2026)
+- CORS is not auth (safety review: a forged Origin could fill the record cap). Added an owner setup code: Worker secret OWNER_TOKEN + the same code pasted once into Pact Settings; sent as `Authorization: Bearer`; constant-time compare; 401 before any KV access. Rejected: a token in the public bundle (not secret), rate limit only (doesn't stop refilling).
+- Empty-body push → no encryption keys needed → the worker stores only {endpoint, time, tz, lastSentDate} (p256dh/auth dropped: data minimisation).
+- Scheduling: 3-hour catch-up window, once per Helsinki day; a time already passed when saved is skipped for today ("skip:<date>"), cleared if moved later the same day.

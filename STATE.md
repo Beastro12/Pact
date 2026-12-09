@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**Phase 4 — Export and round trip.** Status: 4a, 4b, 4c merged and deployed (3 Dec 2026). Phases 1–4 are code-complete and await the owner's phone gate (checklist below). Next: Phase 5 (evening nudge via a minimal push sender) — needs its own plan and owner decisions (platform account).
+**ALL PHASES (0–6) CODE-COMPLETE on main (9 Dec 2026).** Remaining before 'done' (rule 5): (1) owner's iPhone checklist — docs/OWNER_GUIDE.md + the checklist below; (2) owner deploys the reminder sender — worker/README.md (Cloudflare account, keys, setup code); (3) BLOCKED: dictionary confirmation of viinimarja/viinietikka/viinirypäle.
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
