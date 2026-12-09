@@ -14,8 +14,8 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Each entry: the exact string, the files it may appear in ("<scan dir name>/<path inside it>"), and why.
-const APP_JS = String.raw`dist/assets/index-[\w-]+\.js`;
-const WORKBOX = String.raw`dist/workbox-[\w-]+\.js`;
+const APP_JS = String.raw`dist(?:-push)?/assets/index-[\w-]+\.js`;
+const WORKBOX = String.raw`dist(?:-push)?/workbox-[\w-]+\.js`;
 const re = (...parts) => new RegExp(`^(?:${parts.join("|")})$`);
 
 const ALLOWED = [
@@ -59,6 +59,16 @@ function libraryUrls() {
   return found;
 }
 for (const url of libraryUrls()) ALLOWED.push({ url, files: re(APP_JS) });
+
+// Phase 5 (the one exception to safety rule 1): the reminder server's origin, taken from the same build variable the
+// app and the CSP use. Allowed as that exact string in the app bundle and in the HTML (the CSP meta tag), nowhere else.
+// Unset means nothing is added. Anything else, including a service worker mention, still fails.
+const pushOrigin = process.env.VITE_PUSH_ORIGIN ?? "";
+if (pushOrigin) {
+  ALLOWED.push({ url: pushOrigin, files: re(APP_JS) });
+  // In the CSP meta tag the origin is followed by ";", which the URL pattern below swallows.
+  ALLOWED.push({ url: `${pushOrigin};`, files: re(String.raw`dist(?:-push)?/index\.html`) });
+}
 
 const SCAN_EXT = new Set([".js", ".mjs", ".html", ".webmanifest", ".json", ".css"]);
 // Absolute URLs with a network scheme (case-insensitive).
@@ -123,7 +133,12 @@ if (existsSync(srcDir)) {
   for (const file of srcWalk(srcDir)) {
     srcScanned++;
     const text = readFileSync(file, "utf8");
-    for (const hit of text.match(NET_API_RE) ?? []) offences.add(`src/${relative(srcDir, file).split("\\").join("/")}: network API ${hit.trim()}`);
+    const rel = relative(srcDir, file).split("\\").join("/");
+    for (const hit of text.match(NET_API_RE) ?? []) {
+      // The one reasoned exception (Phase 5): the reminder client may call fetch. Every other network API stays banned there too.
+      if (rel === "lib/push.ts" && hit === "fetch") continue;
+      offences.add(`src/${rel}: network API ${hit.trim()}`);
+    }
   }
 }
 
