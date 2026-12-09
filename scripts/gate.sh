@@ -11,6 +11,9 @@ step() {
   echo "=== gate: $1 ==="
 }
 
+step "secret scan (no keys in the repo)"
+node scripts/secret-scan.mjs
+
 step "typecheck"
 npm run typecheck
 
