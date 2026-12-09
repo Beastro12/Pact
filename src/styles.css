@@ -4,13 +4,14 @@
   --surface: #ffffff;
   --text: #1c2420;
   --muted: #5b6761;
-  --line: #d6dcd8;
+  --line: #d6dcd8; /* decorative dividers only */
+  --control-line: #76827b; /* borders that identify a field or button (3:1) */
   --accent: #1f4d3a;
   --accent-text: #ffffff;
   --ok: #1f6b45;
   --err: #a02222;
   --warn-bg: #fff4d6;
-  --warn-line: #b8860b;
+  --warn-line: #9a6f00;
   --b-ver: #1f6b45;
   --b-inf: #2b5aa0;
   --b-unv: #8a5a00;
@@ -25,6 +26,7 @@
     --text: #e8eeea;
     --muted: #9aa8a0;
     --line: #2d3832;
+    --control-line: #6c7c73;
     --accent: #5fbf92;
     --accent-text: #08150e;
     --ok: #6fd6a2;
@@ -119,7 +121,7 @@ textarea {
   font-size: 1rem; /* 16px or more: stops iOS zooming into the field */
   color: var(--text);
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   border-radius: 0.6rem;
   padding: 0.7rem 0.8rem;
   min-height: 2.75rem;
@@ -155,7 +157,7 @@ button {
   min-height: 2.75rem;
   padding: 0.5rem 1.1rem;
   border-radius: 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   background: var(--surface);
   color: var(--text);
 }
