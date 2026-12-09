@@ -1,8 +1,10 @@
-import { getMeta, setMeta } from "../data/db";
+import { deleteMeta, getMeta, setMeta } from "../data/db";
 
 // Phase 5, the one exception to safety rule 1 (no data leaves the device). The evening nudge needs a push server, so
 // this file may send exactly these calls to exactly one origin (VITE_PUSH_ORIGIN, also the only extra connect-src in the CSP):
-//   PUT    /sub   { subscription: { endpoint, keys: { p256dh, auth } }, time, tz }
+// Every call carries `Authorization: Bearer <setup code>` (the owner token the owner typed in Settings; it lives only in meta,
+// never in backups or exports, and is never logged). The server needs no push keys (the push body is empty), so none are sent.
+//   PUT    /sub   { endpoint, time, tz }
 //   PATCH  /sub   { endpoint, time }
 //   DELETE /sub   { endpoint }
 //   POST   /test  { endpoint }
@@ -11,6 +13,7 @@ import { getMeta, setMeta } from "../data/db";
 // This is the only file in src/ allowed to use the network API (scripts/check-no-urls.mjs).
 
 export const REMINDER_META_KEY = "reminder";
+export const SETUP_CODE_META_KEY = "setupCode";
 export const DEFAULT_REMINDER_TIME = "21:00";
 const TZ = "Europe/Helsinki";
 const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
@@ -20,7 +23,7 @@ export interface ReminderState {
   time: string;
 }
 
-export type PushFailure = "denied" | "unsupported" | "server" | "invalid" | "limited";
+export type PushFailure = "denied" | "unsupported" | "server" | "invalid" | "limited" | "nocode" | "unauthorized";
 export class PushError extends Error {
   constructor(readonly code: PushFailure) {
     super(code);
@@ -48,6 +51,23 @@ export async function readReminder(): Promise<ReminderState> {
   return { on: v?.on === true, time: typeof v?.time === "string" && isValidTime(v.time) ? v.time : DEFAULT_REMINDER_TIME };
 }
 
+/** The saved setup code (owner token), or undefined. Never logged, never exported, not part of backups. */
+async function readSetupCode(): Promise<string | undefined> {
+  const v = await getMeta<unknown>(SETUP_CODE_META_KEY);
+  return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+export async function hasSetupCode(): Promise<boolean> {
+  return (await readSetupCode()) !== undefined;
+}
+
+/** Saves the code (whitespace trimmed); an empty value removes it. */
+export async function saveSetupCode(code: string): Promise<void> {
+  const clean = code.trim();
+  if (clean) await setMeta(SETUP_CODE_META_KEY, clean);
+  else await deleteMeta(SETUP_CODE_META_KEY);
+}
+
 async function saveReminder(state: ReminderState): Promise<void> {
   await setMeta(REMINDER_META_KEY, { on: state.on, time: state.time });
 }
@@ -70,28 +90,29 @@ export async function currentSubscription(): Promise<PushSubscription | null> {
 async function call(method: "PUT" | "PATCH" | "DELETE" | "POST", path: "/sub" | "/test", body: unknown): Promise<number> {
   const cfg = pushConfig();
   if (!cfg) throw new PushError("unsupported");
+  const code = await readSetupCode();
+  if (!code) throw new PushError("nocode"); // no code, no call: nothing leaves the phone
+  let res: Response;
   try {
-    const res = await fetch(cfg.origin + path, {
+    res = await fetch(cfg.origin + path, {
       method,
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", authorization: `Bearer ${code}` },
       body: JSON.stringify(body),
       credentials: "omit",
       cache: "no-store",
     });
-    return res.status;
   } catch {
     throw new PushError("server");
   }
+  if (res.status === 401) throw new PushError("unauthorized");
+  return res.status;
 }
 
-/** The subscription fields the server stores, copied one by one so nothing else (expirationTime, extras) can ride along. */
+/** The only subscription field the server stores is the endpoint; keys and expirationTime are never copied. */
 function subscriptionBody(sub: PushSubscription, time: string) {
-  const j = sub.toJSON();
-  const endpoint = j.endpoint;
-  const p256dh = j.keys?.p256dh;
-  const auth = j.keys?.auth;
-  if (!endpoint || !p256dh || !auth) throw new PushError("invalid");
-  return { subscription: { endpoint, keys: { p256dh, auth } }, time, tz: TZ };
+  const endpoint = sub.toJSON().endpoint;
+  if (!endpoint) throw new PushError("invalid");
+  return { endpoint, time, tz: TZ };
 }
 
 const ok = (status: number) => status >= 200 && status < 300;
@@ -101,6 +122,7 @@ export async function enableReminder(time: string): Promise<void> {
   const cfg = pushConfig();
   if (!cfg || !pushSupported()) throw new PushError("unsupported");
   if (!isValidTime(time)) throw new PushError("invalid");
+  if (!(await hasSetupCode())) throw new PushError("nocode");
   const permission = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
   if (permission !== "granted") throw new PushError("denied");
   const reg = await registration();

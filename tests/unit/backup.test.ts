@@ -183,3 +183,19 @@ describe("backup", () => {
     expect("pacts" in r).toBe(false);
   });
 });
+
+describe("backup never includes the reminder setup code (owner token)", () => {
+  const CODE = "Sup3rS3cretSetupCode_abcdefghijklmnopqrstuvwxyz012345";
+  it("buildBackup output holds no meta, and a restore keeps the saved code on this phone", async () => {
+    await setMeta("setupCode", CODE);
+    await setMeta("reminder", { on: true, time: "21:00" });
+    const b = buildBackup([pact()], [log()], new Date("2026-12-02T10:00:00Z"));
+    expect(Object.keys(b).sort()).toEqual(["app", "exportedAt", "logs", "pacts", "schemaVersion"]);
+    expect(JSON.stringify(b)).not.toContain(CODE);
+    expect(JSON.stringify(b)).not.toContain("setupCode");
+    const r = await readBackup(fileOf(JSON.stringify(b)));
+    expect(r.ok).toBe(true);
+    if (r.ok) await replaceAll(r.pacts, r.logs);
+    expect(await getMeta("setupCode")).toBe(CODE);
+  });
+});

@@ -8,6 +8,8 @@ export interface AllowedCall {
   method: string;
   path: string;
   bodyShape: Shape;
+  /** Require `Authorization: Bearer <something>` on the call (the value is checked for the form only and never logged). */
+  bearer?: boolean;
 }
 
 function parseJson(text: string | null): unknown {
@@ -59,8 +61,10 @@ export async function watchOutsideRequests(page: Page, appBaseUrl: string, allow
     const sameTarget = allowed.filter((a) => a.origin === u.origin && a.path === u.pathname);
     if (sameTarget.length > 0 && req.method() === "OPTIONS") return; // the CORS preflight of an allowed call carries no body
     const body = parseJson(req.postData());
-    if (sameTarget.some((a) => a.method === req.method() && sameShape(body, a.bodyShape))) return;
-    outside.push(`REQUEST ${req.method()} ${url}${sameTarget.length ? ` (not the allowed shape: ${shapeOf(body)})` : ""}`);
+    const hasBearer = /^Bearer \S{8,}$/.test(req.headers()["authorization"] ?? "");
+    if (sameTarget.some((a) => a.method === req.method() && sameShape(body, a.bodyShape) && (!a.bearer || hasBearer))) return;
+    const why = sameTarget.length ? ` (not the allowed shape: ${shapeOf(body)}${sameTarget.some((a) => a.bearer) && !hasBearer ? "; no Bearer Authorization header" : ""})` : "";
+    outside.push(`REQUEST ${req.method()} ${url}${why}`);
   });
 
   await page.exposeFunction("__pactReportCsp", (directive: string, blocked: string) => {

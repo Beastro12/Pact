@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { handleFetch, runCron, type Deps } from "../src/handler";
-import { APP_ORIGIN, ENDPOINT, KEYS, makeEnv, putBody, req, sha256hex } from "./helpers";
+import { APP_ORIGIN, ENDPOINT, TOKEN, makeEnv, putBody, req, sha256hex } from "./helpers";
 
 function deps(over: Partial<Deps> = {}): Deps & { sent: string[] } {
   const sent: string[] = [];
   return {
     sent,
-    now: () => new Date("2026-01-15T19:00:00Z"),
+    now: () => new Date("2026-01-14T22:00:00Z"), // 00:00 Helsinki: no chosen time has passed yet
     send: async (endpoint) => {
       sent.push(endpoint);
       return 201;
@@ -19,14 +19,14 @@ const subCount = (env: ReturnType<typeof makeEnv>) => [...env.SUBS.data.keys()].
 const keyOf = async (endpoint = ENDPOINT) => `sub:${await sha256hex(endpoint)}`;
 
 describe("PUT /sub", () => {
-  it("stores exactly {subscription, time, tz, lastSentDate} under the SHA-256 of the endpoint", async () => {
+  it("stores exactly {endpoint, time, tz, lastSentDate} under the SHA-256 of the endpoint", async () => {
     const env = makeEnv();
     const res = await handleFetch(req("PUT", "/sub", putBody()), env, deps());
     expect(res.status).toBe(204);
     expect([...env.SUBS.data.keys()].filter((k) => k.startsWith("sub:"))).toEqual([await keyOf()]);
     const rec = JSON.parse(env.SUBS.data.get(await keyOf()) as string);
-    expect(rec).toEqual({ subscription: { endpoint: ENDPOINT, keys: KEYS }, time: "21:00", tz: "Europe/Helsinki", lastSentDate: null });
-    expect(Object.keys(rec).sort()).toEqual(["lastSentDate", "subscription", "time", "tz"]);
+    expect(rec).toEqual({ endpoint: ENDPOINT, time: "21:00", tz: "Europe/Helsinki", lastSentDate: null });
+    expect(Object.keys(rec).sort()).toEqual(["endpoint", "lastSentDate", "time", "tz"]);
   });
 
   it("upsert: same endpoint replaces the record, keeps lastSentDate, never duplicates", async () => {
@@ -42,7 +42,7 @@ describe("PUT /sub", () => {
   });
 
   it.each([
-    ["bad host", putBody({ subscription: { endpoint: "https://evil.example/x", keys: KEYS } })],
+    ["bad host", putBody({ endpoint: "https://evil.example/x" })],
     ["unknown field", putBody({ extra: "x" })],
     ["bad tz", putBody({ tz: "UTC" })],
     ["bad time", putBody({ time: "25:00" })],
@@ -55,7 +55,7 @@ describe("PUT /sub", () => {
 
   it("rejects an oversize body (> 2 KB) with 413", async () => {
     const env = makeEnv();
-    const big = putBody({ subscription: { endpoint: ENDPOINT, keys: KEYS }, pad: "x".repeat(3000) });
+    const big = putBody({ endpoint: ENDPOINT, pad: "x".repeat(3000) });
     const res = await handleFetch(req("PUT", "/sub", big), env, deps());
     expect(res.status).toBe(413);
     expect(subCount(env)).toBe(0);
@@ -63,14 +63,14 @@ describe("PUT /sub", () => {
 
   it("rejects an oversize body even when content-length is missing or lies", async () => {
     const env = makeEnv();
-    const r = new Request("https://worker.example.test/sub", { method: "PUT", body: "x".repeat(3000), headers: { origin: APP_ORIGIN, "content-type": "application/json", "content-length": "10" } });
+    const r = new Request("https://worker.example.test/sub", { method: "PUT", body: "x".repeat(3000), headers: { origin: APP_ORIGIN, authorization: `Bearer ${TOKEN}`, "content-type": "application/json", "content-length": "10" } });
     expect((await handleFetch(r, env, deps())).status).toBe(413);
   });
 
   it("rejects non-JSON and wrong content-type", async () => {
     const env = makeEnv();
     expect((await handleFetch(req("PUT", "/sub", "{not json"), env, deps())).status).toBe(400);
-    const r = new Request("https://worker.example.test/sub", { method: "PUT", body: JSON.stringify(putBody()), headers: { origin: APP_ORIGIN, "content-type": "text/plain" } });
+    const r = new Request("https://worker.example.test/sub", { method: "PUT", body: JSON.stringify(putBody()), headers: { origin: APP_ORIGIN, authorization: `Bearer ${TOKEN}`, "content-type": "text/plain" } });
     expect((await handleFetch(r, env, deps())).status).toBe(415);
   });
 });
@@ -82,7 +82,7 @@ describe("PATCH /sub", () => {
     const res = await handleFetch(req("PATCH", "/sub", { endpoint: ENDPOINT, time: "08:15" }), env, deps());
     expect(res.status).toBe(204);
     const rec = JSON.parse(env.SUBS.data.get(await keyOf()) as string);
-    expect(rec).toEqual({ subscription: { endpoint: ENDPOINT, keys: KEYS }, time: "08:15", tz: "Europe/Helsinki", lastSentDate: null });
+    expect(rec).toEqual({ endpoint: ENDPOINT, time: "08:15", tz: "Europe/Helsinki", lastSentDate: null });
   });
   it("404 for an unknown endpoint, 400 for an extra field", async () => {
     const env = makeEnv();
@@ -155,7 +155,7 @@ describe("CORS and routing", () => {
     expect(ok.status).toBe(204);
     expect(ok.headers.get("access-control-allow-origin")).toBe(APP_ORIGIN);
     expect(ok.headers.get("access-control-allow-methods")).toBe("PUT, PATCH, DELETE, POST");
-    expect(ok.headers.get("access-control-allow-headers")).toBe("content-type");
+    expect(ok.headers.get("access-control-allow-headers")).toBe("content-type, authorization");
     const bad = await handleFetch(req("OPTIONS", "/sub", undefined, { origin: "https://evil.example" }), makeEnv(), deps());
     expect(bad.status).toBe(403);
     expect(bad.headers.get("access-control-allow-origin")).toBeNull();
@@ -179,7 +179,7 @@ describe("CORS and routing", () => {
 describe("cron (runCron)", () => {
   async function seed(time = "21:00", endpoint = ENDPOINT) {
     const env = makeEnv();
-    await handleFetch(req("PUT", "/sub", putBody({ time, subscription: { endpoint, keys: KEYS } })), env, deps());
+    await handleFetch(req("PUT", "/sub", putBody({ time, endpoint })), env, deps());
     return env;
   }
   const rec = (env: ReturnType<typeof makeEnv>, k: string) => JSON.parse(env.SUBS.data.get(k) as string);
@@ -210,7 +210,7 @@ describe("cron (runCron)", () => {
     expect(rec(env, await keyOf()).lastSentDate).toBe("2026-01-15");
     await runCron(env, new Date("2026-01-16T19:00:00Z"), d.send);
     expect(d.sent.length).toBe(2);
-    expect(Object.keys(rec(env, await keyOf())).sort()).toEqual(["lastSentDate", "subscription", "time", "tz"]);
+    expect(Object.keys(rec(env, await keyOf())).sort()).toEqual(["endpoint", "lastSentDate", "time", "tz"]);
   });
   it("fall-back hour (03:30 happens twice on 25 Oct 2026) still sends once", async () => {
     const env = await seed("03:30");
@@ -222,7 +222,7 @@ describe("cron (runCron)", () => {
   });
   it("only sends to records whose time matches", async () => {
     const env = await seed("21:00");
-    await handleFetch(req("PUT", "/sub", putBody({ time: "07:00", subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/other", keys: KEYS } })), env, deps());
+    await handleFetch(req("PUT", "/sub", putBody({ time: "07:00", endpoint: "https://fcm.googleapis.com/fcm/send/other" })), env, deps());
     const d = deps();
     await runCron(env, new Date("2026-01-15T19:00:00Z"), d.send);
     expect(d.sent).toEqual([ENDPOINT]);
@@ -245,7 +245,7 @@ describe("cron (runCron)", () => {
     const env = makeEnv();
     const d = deps();
     for (let i = 0; i < 5; i++) {
-      await handleFetch(req("PUT", "/sub", putBody({ subscription: { endpoint: `https://fcm.googleapis.com/fcm/send/n${i}`, keys: KEYS } })), env, d);
+      await handleFetch(req("PUT", "/sub", putBody({ endpoint: `https://fcm.googleapis.com/fcm/send/n${i}` })), env, d);
     }
     env.SUBS.data.set("rl:abc", "1");
     env.SUBS.listCalls = 0;
@@ -308,13 +308,13 @@ describe("index key idx (no KV list)", () => {
   it("is bounded to 50 records: the 51st PUT is refused with 507, an existing one can still update", async () => {
     const env = makeEnv();
     for (let i = 0; i < 50; i++) {
-      const r = await handleFetch(req("PUT", "/sub", putBody({ subscription: { endpoint: `https://fcm.googleapis.com/fcm/send/n${i}`, keys: KEYS } })), env, deps());
+      const r = await handleFetch(req("PUT", "/sub", putBody({ endpoint: `https://fcm.googleapis.com/fcm/send/n${i}` })), env, deps());
       expect(r.status).toBe(204);
     }
-    const over = await handleFetch(req("PUT", "/sub", putBody({ subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/n50", keys: KEYS } })), env, deps());
+    const over = await handleFetch(req("PUT", "/sub", putBody({ endpoint: "https://fcm.googleapis.com/fcm/send/n50" })), env, deps());
     expect(over.status).toBe(507);
     expect(idx(env).length).toBe(50);
-    const again = await handleFetch(req("PUT", "/sub", putBody({ time: "20:00", subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/n3", keys: KEYS } })), env, deps());
+    const again = await handleFetch(req("PUT", "/sub", putBody({ time: "20:00", endpoint: "https://fcm.googleapis.com/fcm/send/n3" })), env, deps());
     expect(again.status).toBe(204);
   });
   it("cron drops an expired (404/410) record from the index and prunes a hash whose record is gone", async () => {

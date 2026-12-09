@@ -43,6 +43,23 @@ const addToIndex = (env: Env, id: string) => updateIndex(env, (ids) => (ids.incl
 const removeFromIndex = (env: Env, id: string) => updateIndex(env, (ids) => ids.filter((x) => x !== id));
 const hashOf = (key: string) => key.slice("sub:".length);
 
+/** Constant-time check of `Authorization: Bearer <OWNER_TOKEN>`: compares SHA-256 digests, so length is not leaked either. */
+async function authorized(request: Request, env: Env): Promise<boolean> {
+  const expected = env.OWNER_TOKEN;
+  const header = request.headers.get("authorization") ?? "";
+  const given = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const [a, b] = await Promise.all([sha256hex(given), sha256hex(typeof expected === "string" ? expected : "")]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0 && typeof expected === "string" && expected.length > 0 && given.length > 0;
+}
+
+/** True when `time` (HH:MM) is not later than the Helsinki clock at `now`: sending "now" would fire at once. */
+function alreadyPassed(time: string, now: Date): { passed: boolean; date: string } {
+  const h = helsinkiNow(now);
+  return { passed: minutes(time) <= minutes(h.time), date: h.date };
+}
+
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const rlKey = async (endpoint: string) => `rl:${await sha256hex(endpoint)}`;
 
@@ -90,7 +107,7 @@ async function readRecord(env: Env, key: string): Promise<SubRecord | undefined>
 }
 
 export async function handleFetch(request: Request, env: Env, deps: Deps): Promise<Response> {
-  // CORS is the only gate on who may call (no accounts): the endpoint URL itself is the secret that names a record.
+  // Two gates: the Origin check (CORS, cheap, not authentication) and then the owner token (real auth). Nothing below runs, and KV is not touched, before both pass.
   if (request.headers.get("origin") !== env.ALLOWED_ORIGIN) return new Response(JSON.stringify({ error: "origin" }), { status: 403, headers: { "content-type": "application/json" } });
 
   if (request.method === "OPTIONS") {
@@ -99,12 +116,14 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
       headers: {
         "access-control-allow-origin": env.ALLOWED_ORIGIN,
         "access-control-allow-methods": "PUT, PATCH, DELETE, POST",
-        "access-control-allow-headers": "content-type",
+        "access-control-allow-headers": "content-type, authorization",
         "access-control-max-age": "600",
         vary: "Origin",
       },
     });
   }
+
+  if (!(await authorized(request, env))) return fail(env, 401, "unauthorized");
 
   const path = new URL(request.url).pathname;
   const allowed: Record<string, string[]> = { "/sub": ["PUT", "PATCH", "DELETE"], "/test": ["POST"] };
@@ -126,13 +145,15 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
   if (path === "/sub" && request.method === "PUT") {
     const v = validatePut(json);
     if (!v.ok) return bad(v);
-    const key = await subKey(v.value.subscription.endpoint);
+    const key = await subKey(v.value.endpoint);
     const prev = await readRecord(env, key);
     if (!prev) {
       const ids = await readIndex(env);
       if (!ids.includes(hashOf(key)) && ids.length >= MAX_RECORDS) return fail(env, 507, "full");
     }
-    const rec: SubRecord = { subscription: v.value.subscription, time: v.value.time, tz: v.value.tz, lastSentDate: prev?.lastSentDate ?? null };
+    // A time that has already passed today must not fire at the next cron run: the first nudge is tomorrow.
+    const p = alreadyPassed(v.value.time, deps.now());
+    const rec: SubRecord = { endpoint: v.value.endpoint, time: v.value.time, tz: v.value.tz, lastSentDate: p.passed ? p.date : (prev?.lastSentDate ?? null) };
     await env.SUBS.put(key, JSON.stringify(rec));
     await addToIndex(env, hashOf(key));
     return respond(env, 204);
@@ -144,7 +165,9 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
     const key = await subKey(v.value.endpoint);
     const prev = await readRecord(env, key);
     if (!prev) return fail(env, 404, "unknown subscription");
-    await env.SUBS.put(key, JSON.stringify({ ...prev, time: v.value.time } satisfies SubRecord));
+    const p = alreadyPassed(v.value.time, deps.now());
+    const next: SubRecord = { endpoint: prev.endpoint, time: v.value.time, tz: prev.tz, lastSentDate: p.passed ? p.date : prev.lastSentDate };
+    await env.SUBS.put(key, JSON.stringify(next));
     return respond(env, 204);
   }
 
@@ -198,13 +221,13 @@ export async function runCron(env: Env, now: Date, send: Deps["send"]): Promise<
     if (late < 0 || late > CATCH_UP_MIN || rec.lastSentDate === date) continue;
     let status: number;
     try {
-      status = await send(rec.subscription.endpoint);
+      status = await send(rec.endpoint);
     } catch {
       continue;
     }
     if (status === 404 || status === 410) {
       await env.SUBS.delete(name);
       await removeFromIndex(env, id);
-    } else if (status >= 200 && status < 300) await env.SUBS.put(name, JSON.stringify({ ...rec, lastSentDate: date } satisfies SubRecord));
+    } else if (status >= 200 && status < 300) await env.SUBS.put(name, JSON.stringify({ endpoint: rec.endpoint, time: rec.time, tz: rec.tz, lastSentDate: date } satisfies SubRecord));
   }
 }

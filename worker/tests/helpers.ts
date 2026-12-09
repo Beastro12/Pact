@@ -29,16 +29,16 @@ export class MemoryKV implements KV {
 }
 
 export const APP_ORIGIN = "https://app.example.test";
+export const TOKEN = "T0kenForTests_abcdefghijklmnopqrstuvwxyz0123456789";
 
 export function makeEnv(kv = new MemoryKV()): Env & { SUBS: MemoryKV } {
-  return { SUBS: kv, ALLOWED_ORIGIN: APP_ORIGIN, VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: "", VAPID_SUBJECT: "mailto:owner@example.test" };
+  return { SUBS: kv, ALLOWED_ORIGIN: APP_ORIGIN, VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: "", VAPID_SUBJECT: "mailto:owner@example.test", OWNER_TOKEN: TOKEN };
 }
 
 export const ENDPOINT = "https://web.push.apple.com/QAbCdEf123-_";
-export const KEYS = { p256dh: "B".repeat(87), auth: "a".repeat(22) };
 
 export function putBody(over: Record<string, unknown> = {}) {
-  return { subscription: { endpoint: ENDPOINT, keys: { ...KEYS } }, time: "21:00", tz: "Europe/Helsinki", ...over };
+  return { endpoint: ENDPOINT, time: "21:00", tz: "Europe/Helsinki", ...over };
 }
 
 export function req(method: string, path: string, body?: unknown, headers: Record<string, string> = {}) {
@@ -46,7 +46,7 @@ export function req(method: string, path: string, body?: unknown, headers: Recor
   return new Request(`https://worker.example.test${path}`, {
     method,
     body: raw,
-    headers: { origin: APP_ORIGIN, ...(raw === undefined ? {} : { "content-type": "application/json" }), ...headers },
+    headers: { origin: APP_ORIGIN, authorization: `Bearer ${TOKEN}`, ...(raw === undefined ? {} : { "content-type": "application/json" }), ...headers },
   });
 }
 

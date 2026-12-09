@@ -1,9 +1,6 @@
-import type { SubRecord } from "./types";
-
 export const MAX_BODY_BYTES = 2048;
 
 const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
-const KEY_RE = /^[A-Za-z0-9_-]{16,128}$/;
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -40,19 +37,13 @@ function exactKeys(o: Record<string, unknown>, keys: string[]): boolean {
   return have.length === keys.length && keys.every((k) => Object.hasOwn(o, k));
 }
 
-export function validatePut(raw: unknown): Result<{ subscription: SubRecord["subscription"]; time: string; tz: "Europe/Helsinki" }> {
-  if (!isPlainObject(raw) || !exactKeys(raw, ["subscription", "time", "tz"])) return { ok: false, error: "fields" };
-  const { subscription: sub, time, tz } = raw;
+export function validatePut(raw: unknown): Result<{ endpoint: string; time: string; tz: "Europe/Helsinki" }> {
+  if (!isPlainObject(raw) || !exactKeys(raw, ["endpoint", "time", "tz"])) return { ok: false, error: "fields" };
+  const { endpoint, time, tz } = raw;
   if (typeof time !== "string" || !TIME_RE.test(time)) return { ok: false, error: "time" };
   if (tz !== "Europe/Helsinki") return { ok: false, error: "tz" };
-  if (!isPlainObject(sub) || !exactKeys(sub, ["endpoint", "keys"])) return { ok: false, error: "subscription" };
-  if (!isAllowedEndpoint(sub.endpoint)) return { ok: false, error: "endpoint" };
-  const keys = sub.keys;
-  if (!isPlainObject(keys) || !exactKeys(keys, ["p256dh", "auth"])) return { ok: false, error: "keys" };
-  if (typeof keys.p256dh !== "string" || !KEY_RE.test(keys.p256dh) || typeof keys.auth !== "string" || !KEY_RE.test(keys.auth)) {
-    return { ok: false, error: "keys" };
-  }
-  return { ok: true, value: { subscription: { endpoint: sub.endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } }, time, tz } };
+  if (!isAllowedEndpoint(endpoint)) return { ok: false, error: "endpoint" };
+  return { ok: true, value: { endpoint, time, tz } };
 }
 
 export function validateEndpointTime(raw: unknown): Result<{ endpoint: string; time: string }> {

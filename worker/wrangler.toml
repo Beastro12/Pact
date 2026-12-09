@@ -11,7 +11,7 @@ crons = ["* * * * *"]
 # The app's origin (scheme + host, no path). Cross-origin calls from anywhere else are refused.
 ALLOWED_ORIGIN = "https://beastro12.github.io"
 
-# Secrets, set with `npx wrangler secret put <NAME>` (never in this file): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT.
+# Secrets, set with `npx wrangler secret put <NAME>` (never in this file): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, OWNER_TOKEN.
 
 [[kv_namespaces]]
 binding = "SUBS"

@@ -2,7 +2,7 @@
 //   node worker/scripts/gen-vapid.mjs
 // Nothing is written to disk and nothing is sent anywhere. Copy the values into the places the README names
 // (Worker secrets and a GitHub Actions variable). The private key must never be committed (the gate's secret scan checks).
-import { webcrypto } from "node:crypto";
+import { randomBytes, webcrypto } from "node:crypto";
 
 const b64u = (bytes) => Buffer.from(bytes).toString("base64url");
 
@@ -15,3 +15,6 @@ console.log(publicKey);
 console.log("");
 console.log("Private key (SECRET). Used only for the Worker secret VAPID_PRIVATE_KEY. Do not paste it anywhere else:");
 console.log(privateKey);
+console.log("");
+console.log("Owner token (SECRET). Worker secret OWNER_TOKEN, and the same code pasted into Pact, Settings, Reminders, Setup code:");
+console.log(randomBytes(32).toString("base64url"));

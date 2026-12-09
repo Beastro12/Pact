@@ -12,14 +12,15 @@ const STUB_PORT = Number(process.env.PACT_STUB_PORT ?? Number(process.env.PACT_E
 const STUB_ORIGIN = `http://127.0.0.1:${STUB_PORT}`;
 const ENDPOINT = "https://web.push.apple.com/E2E-stub-endpoint-0123456789";
 
-const SUB_SHAPE: Shape = { subscription: { endpoint: null, keys: { p256dh: null, auth: null } }, time: null, tz: null };
+const SUB_SHAPE: Shape = { endpoint: null, time: null, tz: null };
+const SETUP_CODE = "E2E-setup-code-0123456789abcdefghijklmnop";
 const ENDPOINT_TIME_SHAPE: Shape = { endpoint: null, time: null };
 const ENDPOINT_SHAPE: Shape = { endpoint: null };
 const ALLOWED: AllowedCall[] = [
-  { origin: STUB_ORIGIN, method: "PUT", path: "/sub", bodyShape: SUB_SHAPE },
-  { origin: STUB_ORIGIN, method: "PATCH", path: "/sub", bodyShape: ENDPOINT_TIME_SHAPE },
-  { origin: STUB_ORIGIN, method: "DELETE", path: "/sub", bodyShape: ENDPOINT_SHAPE },
-  { origin: STUB_ORIGIN, method: "POST", path: "/test", bodyShape: ENDPOINT_SHAPE },
+  { origin: STUB_ORIGIN, method: "PUT", path: "/sub", bodyShape: SUB_SHAPE, bearer: true },
+  { origin: STUB_ORIGIN, method: "PATCH", path: "/sub", bodyShape: ENDPOINT_TIME_SHAPE, bearer: true },
+  { origin: STUB_ORIGIN, method: "DELETE", path: "/sub", bodyShape: ENDPOINT_SHAPE, bearer: true },
+  { origin: STUB_ORIGIN, method: "POST", path: "/test", bodyShape: ENDPOINT_SHAPE, bearer: true },
 ];
 
 interface Seen {
@@ -32,6 +33,7 @@ interface Seen {
 class Stub {
   readonly seen: Seen[] = [];
   readonly records = new Map<string, { time: string; tz: string }>();
+  readonly authOk: boolean[] = []; // one per non-preflight call: did it carry the right bearer?
   testNudges = 0;
   failNext = 0; // answer the next N non-preflight calls with 500
   private server?: Server;
@@ -55,7 +57,7 @@ class Stub {
     const cors = {
       "access-control-allow-origin": appOrigin,
       "access-control-allow-methods": "PUT, PATCH, DELETE, POST",
-      "access-control-allow-headers": "content-type",
+      "access-control-allow-headers": "content-type, authorization",
     };
     if (req.method === "OPTIONS") {
       res.writeHead(204, cors).end();
@@ -71,13 +73,18 @@ class Stub {
     }
     const path = (req.url ?? "").split("?")[0] ?? "";
     this.seen.push({ method: req.method ?? "", path, body });
+    this.authOk.push(req.headers.authorization === `Bearer ${SETUP_CODE}`);
+    if (req.headers.authorization !== `Bearer ${SETUP_CODE}`) {
+      res.writeHead(401, cors).end();
+      return;
+    }
     if (this.failNext > 0) {
       this.failNext--;
       res.writeHead(500, cors).end();
       return;
     }
-    const b = (body ?? {}) as { subscription?: { endpoint: string }; endpoint?: string; time?: string; tz?: string };
-    if (req.method === "PUT" && path === "/sub" && b.subscription && b.time && b.tz) this.records.set(b.subscription.endpoint, { time: b.time, tz: b.tz });
+    const b = (body ?? {}) as { endpoint?: string; time?: string; tz?: string };
+    if (req.method === "PUT" && path === "/sub" && b.endpoint && b.time && b.tz) this.records.set(b.endpoint, { time: b.time, tz: b.tz });
     else if (req.method === "PATCH" && path === "/sub" && b.endpoint && b.time && this.records.has(b.endpoint)) this.records.set(b.endpoint, { time: b.time, tz: this.records.get(b.endpoint)?.tz ?? "" });
     else if (req.method === "DELETE" && path === "/sub" && b.endpoint) this.records.delete(b.endpoint);
     else if (req.method === "POST" && path === "/test" && b.endpoint && this.records.has(b.endpoint)) this.testNudges++;
@@ -141,14 +148,19 @@ const test = base.extend<{ stub: Stub; watched: { page: Page; outside: string[] 
   },
 });
 
-async function openReminders(page: Page) {
+async function openReminders(page: Page, opts: { code?: boolean } = {}) {
   await page.goto("/");
   await nav(page, "Settings");
   await expect(page.getByRole("heading", { name: "Reminders", level: 2 })).toBeVisible();
+  if (opts.code !== false) {
+    await page.getByLabel("Setup code").fill(SETUP_CODE);
+    await page.getByRole("button", { name: "Save setup code" }).click();
+    await expect(page.getByText("Setup code saved on this phone.")).toBeVisible();
+  }
 }
 
 test("P5-1. the build with a reminder server: CSP allows it and only it, and nothing is called until the owner acts", async ({ watched: { page }, stub }) => {
-  await openReminders(page);
+  await openReminders(page, { code: false });
   const csp = await page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute("content") ?? "");
   expect(csp).toContain(`connect-src 'self' ${STUB_ORIGIN};`);
   await expect(page.getByLabel("Reminder time")).toHaveValue("21:00");
@@ -164,9 +176,10 @@ test("P5-2. turn on: subscribes with the VAPID key, sends PUT /sub with exactly 
     {
       method: "PUT",
       path: "/sub",
-      body: { subscription: { endpoint: ENDPOINT, keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } }, time: "21:00", tz: "Europe/Helsinki" },
+      body: { endpoint: ENDPOINT, time: "21:00", tz: "Europe/Helsinki" },
     },
   ]);
+  expect(stub.authOk).toEqual([true]);
   expect(stub.records.get(ENDPOINT)).toEqual({ time: "21:00", tz: "Europe/Helsinki" });
   const args = await page.evaluate(() => JSON.parse(sessionStorage.getItem("__subscribeArgs") ?? "{}") as { userVisibleOnly: boolean; key: number[] });
   expect(args.userVisibleOnly).toBe(true);
@@ -180,7 +193,8 @@ test("P5-3. change the time: PATCH /sub with endpoint and time only; it survives
   await expect(page.getByTestId("reminder-status")).toHaveText("Reminders are on at 21:00.");
   await page.getByLabel("Reminder time").fill("20:15");
   await expect(page.getByTestId("reminder-status")).toHaveText("Reminders are on at 20:15.");
-  expect(stub.seen.at(-1)).toEqual({ method: "PATCH", path: "/sub", body: { endpoint: ENDPOINT, time: "20:15" } });
+  // The status text updates at once; the PATCH follows after the app reads the saved setup code, so wait for it.
+  await expect.poll(() => stub.seen.at(-1)).toEqual({ method: "PATCH", path: "/sub", body: { endpoint: ENDPOINT, time: "20:15" } });
   expect(stub.records.get(ENDPOINT)?.time).toBe("20:15");
   await page.reload();
   await nav(page, "Settings");
@@ -201,7 +215,7 @@ test("P5-4. test nudge: POST /test with the endpoint only", async ({ watched: { 
 test("P5-5. turn off: DELETE /sub, the record is gone on the server, the browser subscription is gone, UI is off", async ({ watched: { page }, stub }) => {
   await openReminders(page);
   await page.getByRole("button", { name: "Turn on reminders" }).click();
-  await expect(page.getByTestId("reminder-status")).toBeVisible();
+  await expect(page.getByTestId("reminder-status")).toHaveText("Reminders are on at 21:00."); // "off" also uses this test id
   expect(stub.records.size).toBe(1);
   await page.getByRole("button", { name: "Turn off reminders" }).click();
   await expect(page.getByText("Reminders are off.")).toBeVisible();
@@ -226,7 +240,7 @@ test("P5-6. server error on turn on: says so, stays off, and leaves no browser s
 test("P5-7. no push support (a Safari tab): explains, makes no calls", async ({ page, baseURL, stub }) => {
   const outside = await watchOutsideRequests(page, baseURL ?? "", ALLOWED);
   await fakePush(page, { supported: false });
-  await openReminders(page);
+  await openReminders(page, { code: false }); // an unsupported browser shows no setup-code field
   await expect(page.getByText(/Home Screen icon/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Turn on reminders" })).toHaveCount(0);
   expect(stub.seen).toEqual([]);
@@ -240,7 +254,7 @@ test("P5-8. the no-network watcher fails on an extra body field, a wrong method,
     page.evaluate(
       async ([m, u, b]) => {
         try {
-          await fetch(u as string, { method: m as string, headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+          await fetch(u as string, { method: m as string, headers: { "content-type": "application/json", authorization: "Bearer E2E-watcher-test-code" }, body: JSON.stringify(b) });
         } catch {
           /* blocked or refused: the watcher is what is under test */
         }
@@ -261,5 +275,47 @@ test("P5-8. the no-network watcher fails on an extra body field, a wrong method,
   await call("PUT", `${STUB_ORIGIN}/other`, { endpoint: ENDPOINT });
   await call("PATCH", `http://localhost:${STUB_PORT}/sub`, { endpoint: ENDPOINT, time: "20:00" });
   expect(outside.length).toBeGreaterThanOrEqual(5);
+  expect(stub.seen.length).toBeGreaterThanOrEqual(1);
+});
+
+test("P5-9. no setup code saved: the reminder controls are disabled and nothing is called; the code field is a password field", async ({ watched: { page }, stub }) => {
+  await openReminders(page, { code: false });
+  await expect(page.getByLabel("Setup code")).toHaveAttribute("type", "password");
+  await expect(page.getByRole("button", { name: "Turn on reminders" })).toBeDisabled();
+  await expect(page.getByLabel("Reminder time")).toBeDisabled();
+  await expect(page.getByTestId("reminder-nocode")).toBeVisible();
+  expect(stub.seen).toEqual([]);
+});
+
+test("P5-10. a wrong setup code: the server says 401, the app says so, stays off", async ({ watched: { page }, stub }) => {
+  await openReminders(page, { code: false });
+  await page.getByLabel("Setup code").fill("wrong-code-0123456789");
+  await page.getByRole("button", { name: "Save setup code" }).click();
+  await page.getByRole("button", { name: "Turn on reminders" }).click();
+  await expect(page.getByRole("alert")).toContainText("did not accept the setup code");
+  await expect(page.getByText("Reminders are off.")).toBeVisible();
+  expect(stub.authOk).toEqual([false]);
+  expect(stub.records.size).toBe(0);
+});
+
+test("P5-11. the watcher fails an allowed call that has no Bearer Authorization header", async ({ page, baseURL, stub }) => {
+  const outside = await watchOutsideRequests(page, baseURL ?? "", ALLOWED);
+  await page.goto("/");
+  const patch = (headers: Record<string, string>) =>
+    page.evaluate(
+      async ([url, h]) => {
+        try {
+          await fetch(url as string, { method: "PATCH", headers: h as Record<string, string>, body: JSON.stringify({ endpoint: "https://web.push.apple.com/x", time: "20:00" }) });
+        } catch {
+          /* refused by the stub's CORS or 401: only the watcher matters */
+        }
+      },
+      [`${STUB_ORIGIN}/sub`, headers],
+    );
+  await patch({ "content-type": "application/json", authorization: `Bearer ${SETUP_CODE}` });
+  expect(outside).toEqual([]);
+  await patch({ "content-type": "application/json" });
+  expect(outside.length).toBe(1);
+  expect(outside[0]).toContain("no Bearer Authorization header");
   expect(stub.seen.length).toBeGreaterThanOrEqual(1);
 });

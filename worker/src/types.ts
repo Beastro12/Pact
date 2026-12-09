@@ -14,14 +14,17 @@ export interface Env {
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY: string;
   VAPID_SUBJECT: string;
+  /** The owner token: every request must carry `Authorization: Bearer <this>`. Unset or empty refuses everything. */
+  OWNER_TOKEN: string;
 }
 
 /**
  * Everything the worker stores about a person, under the key `sub:<SHA-256 hex of the endpoint>`.
- * Exactly these four fields. `lastSentDate` (Helsinki date YYYY-MM-DD, or null) is the only bookkeeping field.
+ * Exactly these four fields. No p256dh/auth keys: the push body is empty, so they are never needed.
+ * `lastSentDate` (Helsinki date YYYY-MM-DD, or null) is the only bookkeeping field.
  */
 export interface SubRecord {
-  subscription: { endpoint: string; keys: { p256dh: string; auth: string } };
+  endpoint: string;
   time: string;
   tz: "Europe/Helsinki";
   lastSentDate: string | null;

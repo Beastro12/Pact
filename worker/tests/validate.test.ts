@@ -45,6 +45,8 @@ describe("validatePut", () => {
     ["array", []],
     ["null", null],
     ["unknown top-level field", putBody({ extra: 1 })],
+    ["old nested subscription shape", { subscription: { endpoint: ENDPOINT, keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } }, time: "21:00", tz: "Europe/Helsinki" }],
+    ["push keys sent along", putBody({ keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } })],
     ["missing time", (() => { const b: Record<string, unknown> = putBody(); delete b.time; return b; })()],
     ["time 24:00", putBody({ time: "24:00" })],
     ["time 9:5", putBody({ time: "9:5" })],
@@ -52,12 +54,8 @@ describe("validatePut", () => {
     ["time with seconds", putBody({ time: "21:00:00" })],
     ["tz other", putBody({ tz: "Europe/London" })],
     ["tz lowercase", putBody({ tz: "europe/helsinki" })],
-    ["bad host", putBody({ subscription: { endpoint: "https://evil.example/x", keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } } })],
-    ["unknown subscription field", putBody({ subscription: { endpoint: ENDPOINT, expirationTime: null, keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } } })],
-    ["unknown keys field", putBody({ subscription: { endpoint: ENDPOINT, keys: { p256dh: "B".repeat(87), auth: "a".repeat(22), x: "y" } } })],
-    ["keys not base64url", putBody({ subscription: { endpoint: ENDPOINT, keys: { p256dh: "B".repeat(86) + "+", auth: "a".repeat(22) } } })],
-    ["missing auth", putBody({ subscription: { endpoint: ENDPOINT, keys: { p256dh: "B".repeat(87) } } })],
-    ["endpoint not a string", putBody({ subscription: { endpoint: 5, keys: { p256dh: "B".repeat(87), auth: "a".repeat(22) } } })],
+    ["bad host", putBody({ endpoint: "https://evil.example/x" })],
+    ["endpoint not a string", putBody({ endpoint: 5 })],
   ])("rejects %s", (_name, body) => {
     expect(validatePut(body).ok).toBe(false);
   });
