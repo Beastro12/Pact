@@ -15,6 +15,7 @@ function deps(over: Partial<Deps> = {}): Deps & { sent: string[] } {
   };
 }
 
+const subCount = (env: ReturnType<typeof makeEnv>) => [...env.SUBS.data.keys()].filter((k) => k.startsWith("sub:")).length;
 const keyOf = async (endpoint = ENDPOINT) => `sub:${await sha256hex(endpoint)}`;
 
 describe("PUT /sub", () => {
@@ -22,7 +23,7 @@ describe("PUT /sub", () => {
     const env = makeEnv();
     const res = await handleFetch(req("PUT", "/sub", putBody()), env, deps());
     expect(res.status).toBe(204);
-    expect([...env.SUBS.data.keys()]).toEqual([await keyOf()]);
+    expect([...env.SUBS.data.keys()].filter((k) => k.startsWith("sub:"))).toEqual([await keyOf()]);
     const rec = JSON.parse(env.SUBS.data.get(await keyOf()) as string);
     expect(rec).toEqual({ subscription: { endpoint: ENDPOINT, keys: KEYS }, time: "21:00", tz: "Europe/Helsinki", lastSentDate: null });
     expect(Object.keys(rec).sort()).toEqual(["lastSentDate", "subscription", "time", "tz"]);
@@ -34,7 +35,7 @@ describe("PUT /sub", () => {
     const k = await keyOf();
     env.SUBS.data.set(k, JSON.stringify({ ...JSON.parse(env.SUBS.data.get(k) as string), lastSentDate: "2026-01-15" }));
     await handleFetch(req("PUT", "/sub", putBody({ time: "20:30" })), env, deps());
-    expect(env.SUBS.data.size).toBe(1);
+    expect(subCount(env)).toBe(1);
     const rec = JSON.parse(env.SUBS.data.get(k) as string);
     expect(rec.time).toBe("20:30");
     expect(rec.lastSentDate).toBe("2026-01-15");
@@ -49,7 +50,7 @@ describe("PUT /sub", () => {
     const env = makeEnv();
     const res = await handleFetch(req("PUT", "/sub", body), env, deps());
     expect(res.status).toBe(400);
-    expect(env.SUBS.data.size).toBe(0);
+    expect(subCount(env)).toBe(0);
   });
 
   it("rejects an oversize body (> 2 KB) with 413", async () => {
@@ -57,7 +58,7 @@ describe("PUT /sub", () => {
     const big = putBody({ subscription: { endpoint: ENDPOINT, keys: KEYS }, pad: "x".repeat(3000) });
     const res = await handleFetch(req("PUT", "/sub", big), env, deps());
     expect(res.status).toBe(413);
-    expect(env.SUBS.data.size).toBe(0);
+    expect(subCount(env)).toBe(0);
   });
 
   it("rejects an oversize body even when content-length is missing or lies", async () => {
@@ -96,14 +97,14 @@ describe("DELETE /sub", () => {
     const env = makeEnv();
     await handleFetch(req("PUT", "/sub", putBody()), env, deps());
     expect((await handleFetch(req("DELETE", "/sub", { endpoint: ENDPOINT }), env, deps())).status).toBe(204);
-    expect(env.SUBS.data.size).toBe(0);
+    expect(subCount(env)).toBe(0);
     expect((await handleFetch(req("DELETE", "/sub", { endpoint: ENDPOINT }), env, deps())).status).toBe(204);
   });
   it("400 on extra fields and keeps the record", async () => {
     const env = makeEnv();
     await handleFetch(req("PUT", "/sub", putBody()), env, deps());
     expect((await handleFetch(req("DELETE", "/sub", { endpoint: ENDPOINT, all: true }), env, deps())).status).toBe(400);
-    expect(env.SUBS.data.size).toBe(1);
+    expect(subCount(env)).toBe(1);
   });
 });
 
@@ -164,7 +165,7 @@ describe("CORS and routing", () => {
     expect((await handleFetch(req("PUT", "/sub", putBody(), { origin: "https://evil.example" }), env, deps())).status).toBe(403);
     const noOrigin = new Request("https://worker.example.test/sub", { method: "PUT", body: JSON.stringify(putBody()), headers: { "content-type": "application/json" } });
     expect((await handleFetch(noOrigin, env, deps())).status).toBe(403);
-    expect(env.SUBS.data.size).toBe(0);
+    expect(subCount(env)).toBe(0);
   });
   it("answers allowed responses with the allow-origin header; 404 and 405 for the rest", async () => {
     const env = makeEnv();
@@ -194,7 +195,7 @@ describe("cron (runCron)", () => {
   it("summer: sends at 18:00 UTC (21:00 Helsinki), not at 19:00 UTC", async () => {
     const env = await seed();
     const d = deps();
-    await runCron(env, new Date("2026-07-15T19:00:00Z"), d.send);
+    await runCron(env, new Date("2026-07-15T17:59:00Z"), d.send); // 20:59 Helsinki, one minute early
     expect(d.sent).toEqual([]);
     await runCron(env, new Date("2026-07-15T18:00:00Z"), d.send);
     expect(d.sent).toEqual([ENDPOINT]);
@@ -230,7 +231,7 @@ describe("cron (runCron)", () => {
     for (const status of [404, 410]) {
       const env = await seed();
       await runCron(env, new Date("2026-01-15T19:00:00Z"), async () => status);
-      expect(env.SUBS.data.size).toBe(0);
+      expect(subCount(env)).toBe(0);
     }
     const env = await seed();
     await runCron(env, new Date("2026-01-15T19:00:00Z"), async () => 503);
@@ -238,16 +239,95 @@ describe("cron (runCron)", () => {
     await runCron(env, new Date("2026-01-15T19:00:00Z"), async () => {
       throw new Error("network");
     });
-    expect(env.SUBS.data.size).toBe(1);
+    expect(subCount(env)).toBe(1);
   });
-  it("walks every page of the list and ignores rate-limit markers", async () => {
+  it("sends to a record from the index with zero KV list calls, and ignores rate-limit markers", async () => {
     const env = makeEnv();
     const d = deps();
     for (let i = 0; i < 5; i++) {
       await handleFetch(req("PUT", "/sub", putBody({ subscription: { endpoint: `https://fcm.googleapis.com/fcm/send/n${i}`, keys: KEYS } })), env, d);
     }
     env.SUBS.data.set("rl:abc", "1");
+    env.SUBS.listCalls = 0;
     await runCron(env, new Date("2026-01-15T19:00:00Z"), d.send);
     expect(d.sent.length).toBe(5);
+    expect(env.SUBS.listCalls).toBe(0);
+  });
+
+  it("catch-up: a cron that ran 2 minutes late (21:02 for 21:00) still sends, once", async () => {
+    const env = await seed();
+    const d = deps();
+    await runCron(env, new Date("2026-01-15T19:02:00Z"), d.send);
+    await runCron(env, new Date("2026-01-15T19:03:00Z"), d.send);
+    expect(d.sent).toEqual([ENDPOINT]);
+  });
+  it("two runs in the same window send only once, and it is allowed again the next day", async () => {
+    const env = await seed();
+    const d = deps();
+    await runCron(env, new Date("2026-01-15T19:00:00Z"), d.send);
+    await runCron(env, new Date("2026-01-15T21:59:00Z"), d.send); // 23:59, 2h59 after
+    expect(d.sent.length).toBe(1);
+    await runCron(env, new Date("2026-01-16T19:30:00Z"), d.send);
+    expect(d.sent.length).toBe(2);
+  });
+  it("spring-forward day (29 Mar 2026): a 03:30 reminder, inside the skipped hour, still fires once", async () => {
+    const env = await seed("03:30");
+    const d = deps();
+    await runCron(env, new Date("2026-03-29T00:59:00Z"), d.send); // 02:59 EET
+    expect(d.sent).toEqual([]);
+    await runCron(env, new Date("2026-03-29T01:00:00Z"), d.send); // 04:00 EEST
+    await runCron(env, new Date("2026-03-29T01:01:00Z"), d.send);
+    expect(d.sent.length).toBe(1);
+  });
+  it("a reminder 4 hours overdue does not fire; 3 hours exactly does", async () => {
+    const env = await seed();
+    const d = deps();
+    await runCron(env, new Date("2026-01-15T23:00:00Z"), d.send); // 01:00 next day is a new date but time < 21:00: no
+    await runCron(env, new Date("2026-01-15T22:01:00Z"), d.send); // 00:01 next day: no
+    expect(d.sent).toEqual([]);
+    const env2 = await seed("17:00");
+    await runCron(env2, new Date("2026-01-15T19:01:00Z"), d.send); // 21:01, 4h01 after 17:00
+    expect(d.sent).toEqual([]);
+    const env3 = await seed("18:00");
+    await runCron(env3, new Date("2026-01-15T19:00:00Z"), d.send); // 21:00, exactly 3h
+    expect(d.sent.length).toBe(1);
+  });
+});
+
+describe("index key idx (no KV list)", () => {
+  const idx = (env: ReturnType<typeof makeEnv>) => JSON.parse(env.SUBS.data.get("idx") ?? "null");
+  it("PUT adds the hash once (upsert does not duplicate); DELETE removes it; it holds only hashes", async () => {
+    const env = makeEnv();
+    const h = await sha256hex(ENDPOINT);
+    await handleFetch(req("PUT", "/sub", putBody()), env, deps());
+    await handleFetch(req("PUT", "/sub", putBody({ time: "20:00" })), env, deps());
+    expect(idx(env)).toEqual([h]);
+    await handleFetch(req("DELETE", "/sub", { endpoint: ENDPOINT }), env, deps());
+    expect(idx(env)).toEqual([]);
+  });
+  it("is bounded to 50 records: the 51st PUT is refused with 507, an existing one can still update", async () => {
+    const env = makeEnv();
+    for (let i = 0; i < 50; i++) {
+      const r = await handleFetch(req("PUT", "/sub", putBody({ subscription: { endpoint: `https://fcm.googleapis.com/fcm/send/n${i}`, keys: KEYS } })), env, deps());
+      expect(r.status).toBe(204);
+    }
+    const over = await handleFetch(req("PUT", "/sub", putBody({ subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/n50", keys: KEYS } })), env, deps());
+    expect(over.status).toBe(507);
+    expect(idx(env).length).toBe(50);
+    const again = await handleFetch(req("PUT", "/sub", putBody({ time: "20:00", subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/n3", keys: KEYS } })), env, deps());
+    expect(again.status).toBe(204);
+  });
+  it("cron drops an expired (404/410) record from the index and prunes a hash whose record is gone", async () => {
+    const env = makeEnv();
+    await handleFetch(req("PUT", "/sub", putBody()), env, deps());
+    env.SUBS.data.set("idx", JSON.stringify([...idx(env), "f".repeat(64)]));
+    await runCron(env, new Date("2026-01-15T19:00:00Z"), async () => 410);
+    expect(idx(env)).toEqual([]);
+  });
+  it("the /test 410 path also drops the hash", async () => {
+    const env = makeEnv();
+    await handleFetch(req("PUT", "/sub", putBody()), env, deps());
+    await handleFetch(req("POST", "/test", { endpoint: ENDPOINT }), env, deps({ send: async () => 410 }));
+    expect(idx(env)).toEqual([]);
   });
 });

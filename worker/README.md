@@ -15,6 +15,8 @@ One record per phone, in Workers KV, under the key `sub:<SHA-256 of the push add
 | `tz` | always `Europe/Helsinki` |
 | `lastSentDate` | the date of the last nudge, so it sends once a day (the only bookkeeping field) |
 
+Plus one index key, `idx`: a JSON array of those record hashes (the part after `sub:`, at most 50), kept up to date on every save and delete. It holds only hashes, no addresses, times or keys. It lets the every-minute job read the list of records without a KV `list` call. When 50 phones are stored, a new one is refused (HTTP 507).
+
 Plus a short-lived marker `rl:<hash>` (60 seconds) so "Send a test nudge" works once a minute. No pact names, logs, journal text, benefits or any other app data ever reach this server. The app builds each request field by field and a test fails if anything else is added.
 
 ## Steps (one at a time)
@@ -89,6 +91,6 @@ npm ci && npm test && npm run typecheck
 ## Notes
 
 - Delivery to an iPhone is UNV until you have run step 11: the sender uses an empty push body and VAPID only, which is allowed by the Web Push standard; Apple's behaviour on a real phone has to be seen once.
-- Time: the Worker compares your time with the current Helsinki clock every minute (daylight saving handled), so 21:00 stays 21:00 on the wall clock all year. On the autumn day the clock repeats an hour, it still sends once. On the spring day a time inside the skipped hour (03:00 to 03:59) does not fire that day.
-- Cost: a cron every minute does one KV list operation per minute (1,440 a day). UNV: whether that fits the free KV allowance. If Cloudflare reports the limit, the cheapest fix is the paid Workers plan (a few dollars a month), or tell the orchestrator and the schedule can be narrowed.
+- Time: every minute the Worker compares each record's time with the current Helsinki clock (daylight saving handled). It sends if the time has passed today, is at most 3 hours past, and nothing was sent today. So a late cron run still sends, a time inside the skipped hour on the spring day (03:00 to 03:59) fires at 04:00, and on the autumn day the repeated hour still sends once. A reminder more than 3 hours overdue is skipped that day. Setting a time that has just passed (within 3 hours, none sent yet today) sends at the next run.
+- Cost, UNV: the Cloudflare free-tier KV operation counts (reads, writes, lists per day) are not confirmed here; check "Workers KV limits" on the Cloudflare developers site before relying on them. The design makes no `list` calls at all. Each cron run does one `get` of `idx` plus one `get` per stored record, so about 2 reads per minute for one phone (the index and its record; about 1 per minute if you count the index alone), plus one per extra phone. Writes happen only when you change a setting or a nudge is sent. If Cloudflare reports the limit, the cheapest fix is the paid Workers plan (a few dollars a month), or tell the orchestrator and the schedule can be narrowed.
 - A request needs the app's origin (CORS). That is not a login: whoever knows a push address could delete that record. Push addresses are long random URLs that only the phone and this server hold.

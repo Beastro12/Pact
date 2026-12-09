@@ -16,6 +16,34 @@ async function sha256hex(s: string): Promise<string> {
 }
 
 const subKey = async (endpoint: string) => `sub:${await sha256hex(endpoint)}`;
+
+/** The index key: a JSON array of record hashes (the part after "sub:"), nothing else. Lets the cron skip KV list. */
+export const INDEX_KEY = "idx";
+export const MAX_RECORDS = 50;
+const CATCH_UP_MIN = 180;
+
+async function readIndex(env: Env): Promise<string[]> {
+  const raw = await env.SUBS.get(INDEX_KEY);
+  if (raw === null) return [];
+  try {
+    const v: unknown = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Read-modify-write (KV has no transactions; with one or two phones a lost update is not a real risk, and the cron prunes stale hashes). */
+async function updateIndex(env: Env, change: (ids: string[]) => string[]): Promise<void> {
+  const before = await readIndex(env);
+  const after = change(before);
+  if (after.length !== before.length) await env.SUBS.put(INDEX_KEY, JSON.stringify(after));
+}
+const addToIndex = (env: Env, id: string) => updateIndex(env, (ids) => (ids.includes(id) ? ids : [...ids, id]));
+const removeFromIndex = (env: Env, id: string) => updateIndex(env, (ids) => ids.filter((x) => x !== id));
+const hashOf = (key: string) => key.slice("sub:".length);
+
+const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const rlKey = async (endpoint: string) => `rl:${await sha256hex(endpoint)}`;
 
 function respond(env: Env, status: number, body?: unknown): Response {
@@ -100,8 +128,13 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
     if (!v.ok) return bad(v);
     const key = await subKey(v.value.subscription.endpoint);
     const prev = await readRecord(env, key);
+    if (!prev) {
+      const ids = await readIndex(env);
+      if (!ids.includes(hashOf(key)) && ids.length >= MAX_RECORDS) return fail(env, 507, "full");
+    }
     const rec: SubRecord = { subscription: v.value.subscription, time: v.value.time, tz: v.value.tz, lastSentDate: prev?.lastSentDate ?? null };
     await env.SUBS.put(key, JSON.stringify(rec));
+    await addToIndex(env, hashOf(key));
     return respond(env, 204);
   }
 
@@ -118,7 +151,9 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
   if (path === "/sub" && request.method === "DELETE") {
     const v = validateEndpointOnly(json);
     if (!v.ok) return bad(v);
-    await env.SUBS.delete(await subKey(v.value.endpoint));
+    const k = await subKey(v.value.endpoint);
+    await env.SUBS.delete(k);
+    await removeFromIndex(env, hashOf(k));
     return respond(env, 204);
   }
 
@@ -138,32 +173,38 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
   }
   if (status === 404 || status === 410) {
     await env.SUBS.delete(key);
+    await removeFromIndex(env, hashOf(key));
     return fail(env, 410, "subscription expired");
   }
   return status >= 200 && status < 300 ? respond(env, 204) : fail(env, 502, "push failed");
 }
 
 /**
- * Every minute: send one empty push to each record whose time is the current Helsinki HH:MM and that was not sent today.
- * A missed minute means no nudge that day (we match the minute exactly so changing the time never fires a late push).
+ * Every minute: one `get` of the index, then one `get` per listed record. Sends one empty push to each record whose
+ * reminder time has passed today (Helsinki), is at most 3 hours past, and that was not sent today. Catching up (not matching
+ * the exact minute) survives a late cron and the skipped hour on the spring-forward day. Never calls KV `list`.
  */
 export async function runCron(env: Env, now: Date, send: Deps["send"]): Promise<void> {
   const { date, time } = helsinkiNow(now);
-  let cursor: string | undefined;
-  do {
-    const page = await env.SUBS.list(cursor ? { prefix: "sub:", cursor } : { prefix: "sub:" });
-    for (const { name } of page.keys) {
-      const rec = await readRecord(env, name);
-      if (!rec || rec.time !== time || rec.lastSentDate === date) continue;
-      let status: number;
-      try {
-        status = await send(rec.subscription.endpoint);
-      } catch {
-        continue;
-      }
-      if (status === 404 || status === 410) await env.SUBS.delete(name);
-      else if (status >= 200 && status < 300) await env.SUBS.put(name, JSON.stringify({ ...rec, lastSentDate: date } satisfies SubRecord));
+  const nowMin = minutes(time);
+  for (const id of await readIndex(env)) {
+    const name = `sub:${id}`;
+    const rec = await readRecord(env, name);
+    if (!rec) {
+      await removeFromIndex(env, id);
+      continue;
     }
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor);
+    const late = nowMin - minutes(rec.time);
+    if (late < 0 || late > CATCH_UP_MIN || rec.lastSentDate === date) continue;
+    let status: number;
+    try {
+      status = await send(rec.subscription.endpoint);
+    } catch {
+      continue;
+    }
+    if (status === 404 || status === 410) {
+      await env.SUBS.delete(name);
+      await removeFromIndex(env, id);
+    } else if (status >= 200 && status < 300) await env.SUBS.put(name, JSON.stringify({ ...rec, lastSentDate: date } satisfies SubRecord));
+  }
 }

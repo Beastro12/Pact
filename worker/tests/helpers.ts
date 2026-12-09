@@ -3,6 +3,7 @@ import type { Env, KV } from "../src/types";
 /** In-memory stand-in for a Workers KV namespace (list with prefix and cursor, put with optional TTL, which is recorded only). */
 export class MemoryKV implements KV {
   readonly data = new Map<string, string>();
+  listCalls = 0;
   readonly ttls = new Map<string, number | undefined>();
   async get(key: string): Promise<string | null> {
     return this.data.get(key) ?? null;
@@ -16,6 +17,7 @@ export class MemoryKV implements KV {
     this.ttls.delete(key);
   }
   async list(opts?: { prefix?: string; cursor?: string; limit?: number }) {
+    this.listCalls++;
     const prefix = opts?.prefix ?? "";
     const limit = opts?.limit ?? 2; // tiny pages on purpose: forces the cursor loop to work
     const all = [...this.data.keys()].filter((k) => k.startsWith(prefix)).sort();
