@@ -1,0 +1,18 @@
+# Pact push sender. Deployed by the owner by hand (see README.md); CI never deploys.
+name = "pact-push"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+
+# Every minute: send the evening nudge to records whose Helsinki time is now.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# The app's origin (scheme + host, no path). Cross-origin calls from anywhere else are refused.
+ALLOWED_ORIGIN = "https://beastro12.github.io"
+
+# Secrets, set with `npx wrangler secret put <NAME>` (never in this file): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, OWNER_TOKEN.
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "REPLACE_WITH_THE_KV_NAMESPACE_ID"

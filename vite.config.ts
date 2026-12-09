@@ -14,8 +14,20 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
 
 // Safety rule 1: connect-src 'self'. Injected only into production builds so `vite dev` (inline HMR
 // preamble, websocket) keeps working. Tests run against the production build.
+// Phase 5 is the one exception: when VITE_PUSH_ORIGIN is set at build time, connect-src also names that single origin
+// (the reminder server). Unset means connect-src 'self' exactly, as before. The origin must be https://host (or http on
+// 127.0.0.1/localhost for tests), with no path, so the CSP can never be widened by a typo.
+const pushOrigin = process.env.VITE_PUSH_ORIGIN ?? "";
+if (pushOrigin && !/^(?:https:\/\/[a-z0-9]+(?:[a-z0-9.-]*[a-z0-9])?|http:\/\/(?:127\.0\.0\.1|localhost)(?::\d{2,5})?)$/.test(pushOrigin)) {
+  throw new Error(`VITE_PUSH_ORIGIN must be an origin like https://pact-push.example.workers.dev (no path, no wildcard); got "${pushOrigin}"`);
+}
+const vapidKey = process.env.VITE_VAPID_PUBLIC_KEY ?? "";
+if (vapidKey && !/^[A-Za-z0-9_-]{87}$/.test(vapidKey)) {
+  throw new Error("VITE_VAPID_PUBLIC_KEY must be the 87-character base64url public key printed by worker/scripts/gen-vapid.mjs");
+}
 const CSP =
-  "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+  "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+  `connect-src 'self'${pushOrigin ? ` ${pushOrigin}` : ""}; ` +
   "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
 
 function cspMeta(): Plugin {
@@ -45,6 +57,8 @@ export default defineConfig({
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
         navigateFallback: "index.html",
+        // The push and notification-click handlers (public/push-sw.js). They only ever show "Pact" / "Check-in time".
+        importScripts: ["push-sw.js"],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

@@ -30,7 +30,13 @@ jobs:
       - run: pip install actionlint-py==1.7.12.25
       - run: python3 -c "import libvoikko; print(libvoikko.Voikko('fi').analyze('tupakeittiö')[0]['WORDBASES'])"
       - run: npx playwright install --with-deps webkit
+      # Phase 5: the reminder server's origin and the VAPID PUBLIC key are repository Actions variables (not secrets; the
+      # owner sets them after deploying the worker, worker/README.md). Unset means the app is built without reminders.
+      # The gate builds the app with them, so the bytes tested are the bytes deployed.
       - run: npm run gate
+        env:
+          VITE_PUSH_ORIGIN: ${{ vars.VITE_PUSH_ORIGIN }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
