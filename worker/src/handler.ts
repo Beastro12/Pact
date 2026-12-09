@@ -60,6 +60,18 @@ function alreadyPassed(time: string, now: Date): { passed: boolean; date: string
   return { passed: minutes(time) <= minutes(h.time), date: h.date };
 }
 
+/**
+ * What lastSentDate becomes when a time is set on PUT/PATCH. A time already passed today is suppressed with "skip:<date>"
+ * (distinct from a real send, which writes the plain date). A real send today is kept. A skip mark is cleared when the new
+ * time is still ahead today, so moving the time later the same evening still gives one nudge.
+ */
+function afterTimeChange(prev: string | null | undefined, time: string, now: Date): string | null {
+  const p = alreadyPassed(time, now);
+  if (prev === p.date) return prev; // really sent today: never a second nudge
+  if (p.passed) return `skip:${p.date}`;
+  return prev === `skip:${p.date}` ? null : (prev ?? null);
+}
+
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const rlKey = async (endpoint: string) => `rl:${await sha256hex(endpoint)}`;
 
@@ -152,8 +164,7 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
       if (!ids.includes(hashOf(key)) && ids.length >= MAX_RECORDS) return fail(env, 507, "full");
     }
     // A time that has already passed today must not fire at the next cron run: the first nudge is tomorrow.
-    const p = alreadyPassed(v.value.time, deps.now());
-    const rec: SubRecord = { endpoint: v.value.endpoint, time: v.value.time, tz: v.value.tz, lastSentDate: p.passed ? p.date : (prev?.lastSentDate ?? null) };
+    const rec: SubRecord = { endpoint: v.value.endpoint, time: v.value.time, tz: v.value.tz, lastSentDate: afterTimeChange(prev?.lastSentDate, v.value.time, deps.now()) };
     await env.SUBS.put(key, JSON.stringify(rec));
     await addToIndex(env, hashOf(key));
     return respond(env, 204);
@@ -165,8 +176,7 @@ export async function handleFetch(request: Request, env: Env, deps: Deps): Promi
     const key = await subKey(v.value.endpoint);
     const prev = await readRecord(env, key);
     if (!prev) return fail(env, 404, "unknown subscription");
-    const p = alreadyPassed(v.value.time, deps.now());
-    const next: SubRecord = { endpoint: prev.endpoint, time: v.value.time, tz: prev.tz, lastSentDate: p.passed ? p.date : prev.lastSentDate };
+    const next: SubRecord = { endpoint: prev.endpoint, time: v.value.time, tz: prev.tz, lastSentDate: afterTimeChange(prev.lastSentDate, v.value.time, deps.now()) };
     await env.SUBS.put(key, JSON.stringify(next));
     return respond(env, 204);
   }
@@ -218,7 +228,7 @@ export async function runCron(env: Env, now: Date, send: Deps["send"]): Promise<
       continue;
     }
     const late = nowMin - minutes(rec.time);
-    if (late < 0 || late > CATCH_UP_MIN || rec.lastSentDate === date) continue;
+    if (late < 0 || late > CATCH_UP_MIN || rec.lastSentDate === date || rec.lastSentDate === `skip:${date}`) continue;
     let status: number;
     try {
       status = await send(rec.endpoint);

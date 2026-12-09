@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { handleFetch, runCron, type Deps } from "../src/handler";
-import { APP_ORIGIN, ENDPOINT, makeEnv, putBody, req, TOKEN } from "./helpers";
+import { APP_ORIGIN, ENDPOINT, makeEnv, putBody, req, sha256hex, TOKEN } from "./helpers";
 
 function deps(now = "2026-01-15T19:30:00Z"): Deps & { sent: string[] } {
   const sent: string[] = [];
@@ -125,5 +125,38 @@ describe("no immediate fire when the chosen time has already passed today", () =
     await handleFetch(req("PUT", "/sub", putBody({ time: "22:00" })), env, d);
     await runCron(env, new Date("2026-01-15T20:00:00Z"), d.send); // 22:00
     expect(d.sent.length).toBe(1);
+  });
+  it("suppressed at 21:30 for 21:00, then PATCH to 22:00 the same evening: one nudge at 22:00", async () => {
+    const env = makeEnv();
+    const d = deps(T2130);
+    await handleFetch(req("PUT", "/sub", putBody({ time: "21:00" })), env, d);
+    await handleFetch(req("PATCH", "/sub", { endpoint: ENDPOINT, time: "22:00" }), env, d);
+    await runCron(env, new Date("2026-01-15T19:45:00Z"), d.send); // 21:45
+    expect(d.sent).toEqual([]);
+    await runCron(env, new Date("2026-01-15T20:00:00Z"), d.send); // 22:00
+    await runCron(env, new Date("2026-01-15T20:01:00Z"), d.send);
+    expect(d.sent).toEqual([ENDPOINT]);
+  });
+  it("suppressed, then PATCH to a time already passed: still 0 sends today, 1 tomorrow", async () => {
+    const env = makeEnv();
+    const d = deps(T2130);
+    await handleFetch(req("PUT", "/sub", putBody({ time: "21:00" })), env, d);
+    await handleFetch(req("PATCH", "/sub", { endpoint: ENDPOINT, time: "20:00" }), env, d);
+    await runCron(env, new Date("2026-01-15T20:30:00Z"), d.send);
+    expect(d.sent).toEqual([]);
+    await runCron(env, new Date("2026-01-16T18:00:00Z"), d.send); // 20:00 next day
+    expect(d.sent.length).toBe(1);
+  });
+  it("a real send today, then PATCH to later today: no second send", async () => {
+    const env = makeEnv();
+    const d = deps("2026-01-15T10:00:00Z");
+    await handleFetch(req("PUT", "/sub", putBody({ time: "21:00" })), env, d);
+    await runCron(env, new Date("2026-01-15T19:00:00Z"), d.send);
+    expect(d.sent.length).toBe(1);
+    const later = deps("2026-01-15T19:10:00Z");
+    await handleFetch(req("PATCH", "/sub", { endpoint: ENDPOINT, time: "22:00" }), env, later);
+    await runCron(env, new Date("2026-01-15T20:00:00Z"), d.send);
+    expect(d.sent.length).toBe(1);
+    expect(Object.keys(JSON.parse(env.SUBS.data.get(`sub:${await sha256hex(ENDPOINT)}`) as string)).sort()).toEqual(["endpoint", "lastSentDate", "time", "tz"]);
   });
 });
