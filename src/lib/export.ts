@@ -13,6 +13,10 @@ import { lifeWheel } from "./wheel";
 export function escapeInline(s: string): string {
   return s
     .replace(/[\\`*_{}[\]<>#|~!&]/g, (c) => `\\${c}`)
+    // Bare URLs and emails must not auto-link: break "scheme://", "www." and "@" with a backslash (still reads the same).
+    .replace(/:\/\//g, "\\://")
+    .replace(/\bwww\./gi, (m) => `${m.slice(0, 3)}\\.`)
+    .replace(/@/g, "\\@")
     .replace(/^\s+/, "")
     .replace(/^([-+=:])/, "\\$1")
     .replace(/^(\d+)([.)])/, "$1\\$2");
