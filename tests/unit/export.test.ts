@@ -173,3 +173,23 @@ describe("escaping", () => {
     expect(exportFilename("2026-12-06")).toBe("pact-session-2026-12-06.md");
   });
 });
+
+describe("bare URLs and emails stay text (no auto-link)", () => {
+  it("breaks scheme, www and email autolinks but keeps the text readable", () => {
+    expect(escapeInline("see https://example.com/a now")).toBe("see https\\://example.com/a now");
+    expect(escapeInline("http://x.fi")).toBe("http\\://x.fi");
+    expect(escapeInline("go to www.example.com")).toBe("go to www\\.example.com");
+    expect(escapeInline("WWW.Example.com")).toBe("WWW\\.Example.com");
+    expect(escapeInline("mail a@b.co please")).toBe("mail a\\@b.co please");
+  });
+  it("applies in a built export (journal, why, slip note)", () => {
+    const md = buildSessionExport({
+      pacts: [pact({ why: "ask a@b.co" })],
+      logs: [log("2026-12-05", { journal: "read https://x.fi and www.y.fi", pacts: [{ pactId: "p1", craving: 3, slip: true, slipNote: "mail me@x.fi" }] })],
+      now: NOW,
+    });
+    expect(md).not.toMatch(/https?:\/\//);
+    expect(md).not.toMatch(/(^|[^\\])www\./i);
+    expect(md).not.toMatch(/[^\\]@[a-z]/i);
+  });
+});
