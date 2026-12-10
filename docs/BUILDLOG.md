@@ -305,3 +305,13 @@
 ### RESUME POINT
 - Nothing left to build. Owner: iPhone checklist (STATE.md + OWNER_GUIDE.md), reminder deploy (worker/README.md), dictionary confirmation (BLOCKED item).
 - Backlog (LOW): secret scan entropy rule for unlabelled 43-char keys; E2E body value checks; contrast pair list auto-derivation; D-019 cases single-sourced; Netflix/Steam/WhatsApp aliases; Finnish dictionary check.
+
+## 10 Dec 2026 — backlog cleared
+- A (3a3f6fa): secret scan entropy rule for bare 43-char keys; no-network allow-list checks values; single push-host source (worker's predicate). Reviewer mutations killed.
+- B (fa9367a): contrast pairs derived from styles.css; D-019 cases in scripts/data/d019-cases.json read by both Python and vitest.
+- Brands (81b2359): gaming/social brand aliases through Kotus+Voikko+English checks; collisions rejected (steam/sauna, twitchy, threads/yarn); netflix/whatsapp/discord/telegram/x deliberately not mapped (round trip covers them).
+- All gates ×2 exit 0. Tokens this week ≈ 1.53M.
+
+### RESUME POINT
+- Nothing left to build. Owner-only: iPhone checklist (STATE.md + docs/OWNER_GUIDE.md), reminder deploy (worker/README.md), dictionary confirmation of viinimarja/viinietikka/viinirypäle (BLOCKED).
+- Known accepted gap: English "No Threads" doesn't match social (bare "threads" collides with yarn).
