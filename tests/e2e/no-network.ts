@@ -12,6 +12,32 @@ export interface AllowedCall {
   bearer?: boolean;
 }
 
+/** Hosts a Web Push subscription endpoint may live on (the browsers' push services). The E2E stub endpoint uses Apple's. */
+export const PUSH_HOSTS: readonly string[] = ["web.push.apple.com", "fcm.googleapis.com", "updates.push.services.mozilla.com"];
+const PUSH_HOST_SUFFIXES = [".notify.windows.com"];
+export const MAX_BODY_BYTES = 2048;
+
+/** Value checks for the body of an allowed call. Returns the names of the fields that fail (never their values). */
+export function badValues(body: unknown, rawBytes: number): string[] {
+  const bad: string[] = [];
+  if (rawBytes > MAX_BODY_BYTES) bad.push("size");
+  if (body === null || typeof body !== "object") return bad;
+  const b = body as Record<string, unknown>;
+  if ("time" in b && !(typeof b.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.time))) bad.push("time");
+  if ("tz" in b && b.tz !== "Europe/Helsinki") bad.push("tz");
+  if ("endpoint" in b) {
+    let ok = false;
+    try {
+      const u = typeof b.endpoint === "string" ? new URL(b.endpoint) : undefined;
+      ok = !!u && u.protocol === "https:" && (PUSH_HOSTS.includes(u.hostname) || PUSH_HOST_SUFFIXES.some((x) => u.hostname.endsWith(x)));
+    } catch {
+      ok = false;
+    }
+    if (!ok) bad.push("endpoint");
+  }
+  return bad;
+}
+
 function parseJson(text: string | null): unknown {
   try {
     return text === null ? undefined : JSON.parse(text);
@@ -46,6 +72,8 @@ function sameShape(body: unknown, expected: Shape): boolean {
  *     Any attempt to reach another origin is a bug even when CSP stops it.
  * Phase 5 passes `allowed`: the reminder server's calls, each with the exact key shape of its JSON body (nested keys
  *    included). A different method, path, origin or an extra or missing key is reported like any outside request.
+ * Allowed calls also get value checks (field names only are reported): time matches HH:MM 24h, tz is Europe/Helsinki,
+ *    endpoint is https on a push-service host (PUSH_HOSTS), body is at most 2 KB.
  * Returns the live list of offending entries; a passing test expects it to be empty.
  */
 export async function watchOutsideRequests(page: Page, appBaseUrl: string, allowed: AllowedCall[] = []): Promise<string[]> {
@@ -62,7 +90,14 @@ export async function watchOutsideRequests(page: Page, appBaseUrl: string, allow
     if (sameTarget.length > 0 && req.method() === "OPTIONS") return; // the CORS preflight of an allowed call carries no body
     const body = parseJson(req.postData());
     const hasBearer = /^Bearer \S{8,}$/.test(req.headers()["authorization"] ?? "");
-    if (sameTarget.some((a) => a.method === req.method() && sameShape(body, a.bodyShape) && (!a.bearer || hasBearer))) return;
+    const rawBytes = Buffer.byteLength(req.postData() ?? "", "utf8");
+    const shapeOk = sameTarget.some((a) => a.method === req.method() && sameShape(body, a.bodyShape) && (!a.bearer || hasBearer));
+    const bad = shapeOk ? badValues(body, rawBytes) : [];
+    if (shapeOk && bad.length === 0) return;
+    if (shapeOk) {
+      outside.push(`REQUEST ${req.method()} ${url} (disallowed value in: ${bad.join(", ")})`); // field names only, never the values
+      return;
+    }
     const why = sameTarget.length ? ` (not the allowed shape: ${shapeOf(body)}${sameTarget.some((a) => a.bearer) && !hasBearer ? "; no Bearer Authorization header" : ""})` : "";
     outside.push(`REQUEST ${req.method()} ${url}${why}`);
   });

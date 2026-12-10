@@ -7,6 +7,9 @@
 //  - VAPID_PRIVATE_KEY = <value of 32+ base64url characters>
 //  - JWK private component: "d": "<43+ base64url characters>"
 //  - API token assignments (CLOUDFLARE_API_TOKEN, CF_API_TOKEN, ...) with such a value
+//  - Unlabelled high-entropy 43-char base64url strings (P-256 private scalars, 32-byte tokens), when within 3 lines of
+//    vapid/private/secret/token/owner (case-insensitive), or anywhere in a .env* file. Shannon entropy >= 4.0 bits/char.
+//    Not flagged: sha512-/sha256- integrity hashes, package-lock.json, Kotus data.
 //
 // Usage: node scripts/secret-scan.mjs        (from anywhere inside a git work tree)
 import { execFileSync } from "node:child_process";
@@ -21,11 +24,41 @@ const RULES = [
   { name: "API token value", re: new RegExp(String.raw`\b(?:CLOUDFLARE_API_TOKEN|CF_API_TOKEN|CLOUDFLARE_API_KEY)["']?\s*[=:]\s*${VALUE}`) },
 ];
 
-/** Returns the rule names that match, one entry per matching line: [{ line, rule }]. */
-export function scanText(text) {
+const BARE = /(?<![A-Za-z0-9_+/-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_+/-])/g;
+const KEYWORDS = /vapid|private|secret|token|owner/i;
+const NEAR = 3;
+const MIN_ENTROPY = 4.0;
+
+function entropy(str) {
+  const counts = new Map();
+  for (const ch of str) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  let h = 0;
+  for (const n of counts.values()) h -= (n / str.length) * Math.log2(n / str.length);
+  return h;
+}
+
+function bareKeyExempt(file) {
+  const f = file.replace(/\\/g, "/");
+  return /(^|\/)package-lock\.json$/.test(f) || /kotus/i.test(f);
+}
+
+/** Returns the rule names that match, one entry per matching line: [{ line, rule }]. `file` (optional) is the repo path. */
+export function scanText(text, { file = "" } = {}) {
   const hits = [];
-  text.split(/\r?\n/).forEach((line, i) => {
-    for (const rule of RULES) if (rule.re.test(line)) hits.push({ line: i + 1, rule: rule.name });
+  const lines = text.split(/\r?\n/);
+  const isEnv = /(^|[\\/])\.env[^\\/]*$/.test(file) || /(^|[\\/])[^\\/]*\.env$/.test(file);
+  const checkBare = !bareKeyExempt(file);
+  lines.forEach((line, i) => {
+    const named = new Set();
+    for (const rule of RULES) if (rule.re.test(line)) named.add(rule.name);
+    if (checkBare && !/sha(?:256|384|512)-/.test(line) && !named.size) {
+      const candidates = [...line.matchAll(BARE)].filter((m) => entropy(m[0]) >= MIN_ENTROPY);
+      if (candidates.length > 0) {
+        const near = lines.slice(Math.max(0, i - NEAR), i + NEAR + 1).some((l) => KEYWORDS.test(l));
+        if (isEnv || near) named.add("Unlabelled high-entropy 43-char key");
+      }
+    }
+    for (const rule of named) hits.push({ line: i + 1, rule });
   });
   return hits;
 }
@@ -53,7 +86,7 @@ function main() {
     const buf = readFileSync(path);
     if (buf.includes(0)) continue; // binary
     scanned++;
-    for (const h of scanText(buf.toString("utf8"))) offences.push(`  ${rel}:${h.line}  ${h.rule}`);
+    for (const h of scanText(buf.toString("utf8"), { file: rel })) offences.push(`  ${rel}:${h.line}  ${h.rule}`);
   }
   if (offences.length > 0) {
     console.error("secret-scan: FAIL. Possible secrets in the work tree (values not shown):");
