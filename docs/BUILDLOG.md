@@ -315,3 +315,9 @@
 ### RESUME POINT
 - Nothing left to build. Owner-only: iPhone checklist (STATE.md + docs/OWNER_GUIDE.md), reminder deploy (worker/README.md), dictionary confirmation of viinimarja/viinietikka/viinirypäle (BLOCKED).
 - Known accepted gap: English "No Threads" doesn't match social (bare "threads" collides with yarn).
+
+## 10 Dec 2026 — last BLOCKED item resolved
+- Owner confirmed (P): viinimarja = currant, viinietikka = vinegar, viinirypäle = grape. INF → P in alias-vocabulary.json and sources.md; STATE.md cleared. No behaviour change (the app already treated them as not-alcohol; the guard still fires on them via fallback words).
+
+### RESUME POINT
+- Nothing to build. Owner-only: iPhone checklist, reminder deploy.

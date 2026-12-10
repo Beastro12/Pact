@@ -4,7 +4,7 @@ Working title: **Pact**. Rename here first.
 Owner: Pietro. Reads on his phone. His time is the scarcest resource.
 
 ## Current phase
-**ALL PHASES (0–6) CODE-COMPLETE on main (9 Dec 2026).** Remaining before 'done' (rule 5): (1) owner's iPhone checklist — docs/OWNER_GUIDE.md + the checklist below; (2) owner deploys the reminder sender — worker/README.md (Cloudflare account, keys, setup code); (3) BLOCKED: dictionary confirmation of viinimarja/viinietikka/viinirypäle.
+**ALL PHASES (0–6) CODE-COMPLETE on main (9 Dec 2026).** Remaining before 'done' (rule 5): (1) owner's iPhone checklist — docs/OWNER_GUIDE.md + the checklist below; (2) owner deploys the reminder sender — worker/README.md (Cloudflare account, keys, setup code).
 Repo: Beastro12/Pact (public), branch `main`. Spike URL (VER, from GitHub deployment record): https://beastro12.github.io/Pact/ — capital P; lowercase /pact/ gave the owner an error (P).
 
 ## Phase 0 spike results (owner's iPhone, 1 Dec 2026)
@@ -38,8 +38,8 @@ Reply with anything that looked wrong; "all fine" is enough otherwise.
 - Approved: www.harvardhealth.org, paihdelinkki.fi, ehyt.fi, paihdeneuvonta.fi, a-klinikka.fi (+www.), onlinelibrary.wiley.com, guilfordjournals.com. The environment service rejected web.archive.org (not needed).
 - Mayo News Network and CDC block automated readers at their own edge (Akamai); the Mayo claim is VER from the primary study (Bedi 2011) instead.
 
-## BLOCKED — needs owner (2 Dec 2026)
-- **Reading Kielitoimiston sanakirja (kielitoimistonsanakirja.fi)** was denied by this session's auto-mode permission classifier (not the network). Needed to confirm 3 compound meanings with a dictionary definition: viinimarja (currant), viinietikka (vinegar), viinirypäle (grape). Currently treated as not-alcohol (INF). Zero safety impact: the alcohol guard still fires on them via the fallback words. To unblock, either add a Bash permission rule for curl to www.kielitoimistonsanakirja.fi, or confirm the three meanings yourself (P).
+## Dictionary check — RESOLVED (owner, 10 Dec 2026, P)
+- viinimarja = currant, viinietikka = vinegar, viinirypäle = grape. Recorded as P in scripts/data/alias-vocabulary.json and docs/sources.md.
 
 ## Phone checklist additions (Phase 3 gate)
 - Notes: tick a benefit, type a note, then immediately swipe the app closed (don't tap Save note). Reopen from the icon: the note is still there. (Covers real iOS pagehide; Playwright WebKit can't prove it.)

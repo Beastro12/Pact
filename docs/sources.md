@@ -431,7 +431,7 @@ Checked 2 Dec 2026 by `scripts/check-aliases.py` (brief: `docs/briefs/finnish-al
 | kaljaa* | kaljaasi (inflected) | kaljaa |
 | kaljo*, kaljoi* | kaljoitella (Kotus) | kaljoja*, kaljoitta |
 | viina* | viinakset (Voikko lemma viinas) | viina, viinaa*, viinan*, viinat* |
-| viini* | viinimarja, viinietikka, viinirypäle (INF notAbout, below); viinittää (Kotus, unknown to Voikko) | viini, viiniä*, viinit, punaviini*, valkoviini* |
+| viini* | viinimarja, viinietikka, viinirypäle (P notAbout, below); viinittää (Kotus, unknown to Voikko) | viini, viiniä*, viinit, punaviini*, valkoviini* |
 | viinit* | viinittää | viinit |
 | viine* | viineri (pastry) | viinej* |
 | raittii* | raitti (Kotus), raittiin ambiguous raitis/raitti | raittiu*, raitis, raittiina |
@@ -449,7 +449,7 @@ Checked 2 Dec 2026 by `scripts/check-aliases.py` (brief: `docs/briefs/finnish-al
 Run against 4a7bc8f's lists, the script fails 6 of its stems: kalja*, viina*, tupak*, nuuska*, sätkä*, puhelim* (exit 1).
 
 ### Judgements that are not dictionary-checked
-- INF: `notAbout` compounds: viinimarja (currant), viinietikka (vinegar), viinirypäle (grape). Voikko gives viini as a part; the head noun decides the meaning. No definition dictionary is in the toolchain.
+- P (owner confirmed 10 Dec 2026, a native speaker): `notAbout` compounds: viinimarja (currant), viinietikka (vinegar), viinirypäle (grape). Voikko gives viini as a part; the head noun decides the meaning. No definition dictionary is in the toolchain.
 - INF: vocabulary choices: alkoholisti, alkoholismi, alkoholisoitua, krapulainen count as alcohol words (Voikko gives them as their own lemmas, not as alkoholi/krapula).
 - UNV: slang and brands unknown to both Kotus and Voikko: kossu, bisse, skumppa, pössy, gandza, ganja, jointti/jointit, weed, snus, vape, veippaus, röökata, pleikka/pleikkari, playstation, xbox, fortnite, tiktok, snapchat, reddit, insta(t), someilu, scrollaus/skrollaus/doomscrollaus. Their stems collide with no Kotus word (VER); their meaning is not dictionary-checked.
 - Known semantic false positives (kept, in the corpus with notes): "Raitis ilma" (raitis = sober and fresh; one Voikko lemma; Kotus lists raitisilma), "Weed the garden", "Drink some water" (Finnish some = social media).

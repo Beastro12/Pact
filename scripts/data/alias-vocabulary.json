@@ -73,9 +73,9 @@
       "cider*"
     ],
     "notAbout": {
-      "viini+marja": "INF: viinimarja is a currant; head noun marja 'berry'. Kotus lists viinimarja, viinimarjamehu, viinimarjapensas.",
-      "viini+etikka": "INF: viinietikka is vinegar; head noun etikka 'vinegar'.",
-      "viini+rypäle": "INF: viinirypäle is a grape; head noun rypäle 'cluster, grape'."
+      "viini+marja": "P (owner, 10 Dec 2026): viinimarja is a currant; head noun marja 'berry'. Kotus lists viinimarja, viinimarjamehu, viinimarjapensas.",
+      "viini+etikka": "P (owner, 10 Dec 2026): viinietikka is vinegar; head noun etikka 'vinegar'.",
+      "viini+rypäle": "P (owner, 10 Dec 2026): viinirypäle is a grape; head noun rypäle 'cluster, grape'."
     },
     "englishRelated": [
       "drinker*",
