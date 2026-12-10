@@ -136,13 +136,14 @@ describe("benefit library", () => {
     }
 
     it("D-019: an aliasException stops a stem match, the stem still matches its own forms", () => {
-      expect(strongKeys(lib, "viinakset")).toEqual([]);
-      expect(strongKeys(lib, "Ei viinaksia")).toEqual([]);
-      expect(strongKeys(lib, "viinaa")).toEqual(["alcohol"]);
+      // The cases live in scripts/data/d019-cases.json, shared with scripts/check-aliases.py.
+      const { cases } = JSON.parse(readFileSync(join(__dirname, "../../scripts/data/d019-cases.json"), "utf8")) as {
+        cases: { name: string; keys: string[] }[];
+      };
+      expect(cases.length).toBeGreaterThan(0);
+      for (const { name, keys } of cases) expect(strongKeys(lib, name), name).toEqual([...keys].sort());
       expect(matchLibrary("Ei viinaa")).toEqual({ kind: "one", key: "alcohol" });
       expect(matchLibrary("viinakset").kind).not.toBe("one"); // the greedy safety word viin* may still show the guard
-      expect(strongKeys(lib, "Tupakeittiö")).toEqual([]);
-      expect(strongKeys(lib, "tupakkaa")).toEqual(["nicotine"]);
     });
 
     it("every aliasException is used by a stem of its own entry", () => {
