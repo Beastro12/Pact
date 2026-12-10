@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { hostAllowed, MAX_BODY_BYTES } from "../../worker/src/validate";
 
 /** A body shape: the exact set of keys at every level. `null` marks a leaf value. */
 export type Shape = null | { [key: string]: Shape };
@@ -12,11 +13,6 @@ export interface AllowedCall {
   bearer?: boolean;
 }
 
-/** Hosts a Web Push subscription endpoint may live on (the browsers' push services). The E2E stub endpoint uses Apple's. */
-export const PUSH_HOSTS: readonly string[] = ["web.push.apple.com", "fcm.googleapis.com", "updates.push.services.mozilla.com"];
-const PUSH_HOST_SUFFIXES = [".notify.windows.com"];
-export const MAX_BODY_BYTES = 2048;
-
 /** Value checks for the body of an allowed call. Returns the names of the fields that fail (never their values). */
 export function badValues(body: unknown, rawBytes: number): string[] {
   const bad: string[] = [];
@@ -29,7 +25,7 @@ export function badValues(body: unknown, rawBytes: number): string[] {
     let ok: boolean;
     try {
       const u = typeof b.endpoint === "string" ? new URL(b.endpoint) : undefined;
-      ok = !!u && u.protocol === "https:" && (PUSH_HOSTS.includes(u.hostname) || PUSH_HOST_SUFFIXES.some((x) => u.hostname.endsWith(x)));
+      ok = !!u && u.protocol === "https:" && hostAllowed(u.hostname);
     } catch {
       ok = false;
     }
@@ -73,7 +69,7 @@ function sameShape(body: unknown, expected: Shape): boolean {
  * Phase 5 passes `allowed`: the reminder server's calls, each with the exact key shape of its JSON body (nested keys
  *    included). A different method, path, origin or an extra or missing key is reported like any outside request.
  * Allowed calls also get value checks (field names only are reported): time matches HH:MM 24h, tz is Europe/Helsinki,
- *    endpoint is https on a push-service host (PUSH_HOSTS), body is at most 2 KB.
+ *    endpoint is https on a push-service host (hostAllowed from worker/src/validate.ts), body is at most 2 KB.
  * Returns the live list of offending entries; a passing test expects it to be empty.
  */
 export async function watchOutsideRequests(page: Page, appBaseUrl: string, allowed: AllowedCall[] = []): Promise<string[]> {
