@@ -27,8 +27,39 @@ function ratio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Text pairs actually used in styles.css / the components: [foreground token, background token]. Need 4.5:1. */
-const TEXT: [string, string][] = [
+/**
+ * Derives [foreground token, background token] pairs from the rules of styles.css: every rule that sets `color` and/or
+ * `background` from a token. A rule that sets only one side gets the other from the nearest ancestor rule we can resolve
+ * (the compound before the last descendant combinator, if a rule of exactly that selector sets a background), else the
+ * page defaults: text on --bg or --surface (cards), and the body colour for a missing foreground.
+ */
+function deriveTextPairs(source: string): [string, string][] {
+  const rules: { selector: string; fg?: string; bg?: string }[] = [];
+  for (const m of source.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+    const selector = (m[1] as string).replace(/\/\*[\s\S]*?\*\//g, "").trim();
+    if (selector === "" || /^:root\b/.test(selector)) continue;
+    const body = m[2] as string;
+    const fg = /(?:^|[;\s])color\s*:\s*var\(--([a-z-]+)\)/.exec(body)?.[1];
+    const bg = /(?:^|[;\s])background(?:-color)?\s*:\s*var\(--([a-z-]+)\)/.exec(body)?.[1];
+    if (fg || bg) rules.push({ selector, fg, bg });
+  }
+  const bgOf = (sel: string) => rules.find((r) => r.bg && r.selector.split(",").map((x) => x.trim()).includes(sel))?.bg;
+  const found = new Map<string, [string, string]>();
+  for (const r of rules) {
+    for (const sel of r.selector.split(",").map((x) => x.trim())) {
+      const parts = sel.split(/\s+/);
+      const ancestor = parts.length > 1 ? bgOf(parts.slice(0, -1).join(" ")) : undefined;
+      const fg = r.fg ?? "text";
+      for (const bg of r.bg ? [r.bg] : ancestor ? [ancestor] : ["bg", "surface"]) {
+        if (fg !== bg && light[fg] && light[bg]) found.set(`${fg}|${bg}`, [fg, bg]);
+      }
+    }
+  }
+  return [...found.values()];
+}
+
+/** The hand list: pairs that must always be checked even if the parser stops seeing them. A floor, not the full set. */
+const TEXT_FLOOR: [string, string][] = [
   ["text", "bg"],
   ["text", "surface"],
   ["muted", "bg"], // .muted, .hint, .disclaimer on the page
@@ -56,6 +87,10 @@ const TEXT: [string, string][] = [
   ["b-p", "warn-bg"],
 ];
 
+const DERIVED = deriveTextPairs(css);
+const key = (p: [string, string]) => p.join("|");
+const TEXT: [string, string][] = [...new Map([...TEXT_FLOOR, ...DERIVED].map((p) => [key(p), p])).values()];
+
 /** UI boundaries needed to see a control (inputs, buttons) and badge outlines: 3:1 (WCAG 1.4.11). */
 const UI: [string, string][] = [
   ["control-line", "bg"], // input/textarea/select borders sit on the page and on cards
@@ -72,6 +107,13 @@ describe.each([
   it("parsed every token", () => {
     for (const k of ["bg", "surface", "text", "muted", "accent", "accent-text", "ok", "err", "warn-bg", "warn-line", "control-line"])
       expect(t[k], `--${k}`).toMatch(/^#[0-9a-f]{6}$/);
+  });
+  it("derives pairs from styles.css and covers the hand-listed floor", () => {
+    const derived = new Set(DERIVED.map(key));
+    expect(derived.has("accent-text|accent")).toBe(true); // button.primary
+    expect(derived.has("b-ver|surface")).toBe(true); // .badge colour on a card
+    expect(DERIVED.length).toBeGreaterThanOrEqual(10);
+    for (const p of TEXT_FLOOR) expect(TEXT.map(key)).toContain(key(p));
   });
   it.each(TEXT)("text --%s on --%s is at least 4.5:1", (fg, bg) => {
     expect(ratio(t[fg] as string, t[bg] as string), `${t[fg]} on ${t[bg]}`).toBeGreaterThanOrEqual(4.5);

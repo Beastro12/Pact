@@ -303,8 +303,12 @@ def lib_hits(word: str, aliases: list[str], exceptions: list[str]) -> bool:
     return False
 
 
-# The D-019 cases of tests/unit/library-content.test.ts, so a stem that catches an unrelated word fails here too.
-D019_CASES = [("viinakset", []), ("Ei viinaksia", []), ("viinaa", ["alcohol"]), ("Ei viinaa", ["alcohol"])]
+# The D-019 cases, shared with tests/unit/library-content.test.ts (scripts/data/d019-cases.json), so a stem that
+# catches an unrelated word fails here too.
+D019_CASES = [
+    (c["name"], sorted(c["keys"]))
+    for c in json.loads((Path(__file__).parent / "data" / "d019-cases.json").read_text(encoding="utf-8"))["cases"]
+]
 
 
 def lib_keys(name: str, entries: dict, aliases: dict, exceptions: dict) -> list[str]:

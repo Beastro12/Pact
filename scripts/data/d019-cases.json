@@ -1,0 +1,11 @@
+{
+  "_note": "D-019 aliasExceptions cases, read by scripts/check-aliases.py and tests/unit/library-content.test.ts. name: a habit name; keys: the library keys the app matcher must return.",
+  "cases": [
+    { "name": "viinakset", "keys": [] },
+    { "name": "Ei viinaksia", "keys": [] },
+    { "name": "viinaa", "keys": ["alcohol"] },
+    { "name": "Ei viinaa", "keys": ["alcohol"] },
+    { "name": "Tupakeittiö", "keys": [] },
+    { "name": "tupakkaa", "keys": ["nicotine"] }
+  ]
+}
