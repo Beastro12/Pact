@@ -319,3 +319,38 @@ test("P5-11. the watcher fails an allowed call that has no Bearer Authorization 
   expect(outside[0]).toContain("no Bearer Authorization header");
   expect(stub.seen.length).toBeGreaterThanOrEqual(1);
 });
+
+test("P5-12. the watcher checks values, not only keys: a wrong tz, a bad time, a non-push endpoint and an oversize body fail", async ({ page, baseURL, stub }) => {
+  const outside = await watchOutsideRequests(page, baseURL ?? "", ALLOWED);
+  await page.goto("/");
+  const put = (body: unknown) =>
+    page.evaluate(
+      async ([url, b]) => {
+        try {
+          await fetch(url as string, { method: "PUT", headers: { "content-type": "application/json", authorization: "Bearer E2E-watcher-test-code" }, body: JSON.stringify(b) });
+        } catch {
+          /* the stub's CORS or the watcher decides; only the watcher is under test */
+        }
+      },
+      [`${STUB_ORIGIN}/sub`, body],
+    );
+  const good = { endpoint: ENDPOINT, time: "21:00", tz: "Europe/Helsinki" };
+  await put(good);
+  expect(outside).toEqual([]);
+  await put({ ...good, tz: "UTC" });
+  expect(outside.length).toBe(1);
+  expect(outside[0]).toContain("tz");
+  expect(outside[0]).not.toContain("UTC"); // values stay out of the report
+  await put({ ...good, time: "24:00" });
+  expect(outside[1]).toContain("time");
+  await put({ ...good, time: "9:00" });
+  expect(outside[2]).toContain("time");
+  await put({ ...good, endpoint: "http://web.push.apple.com/x" });
+  expect(outside[3]).toContain("endpoint");
+  await put({ ...good, endpoint: "https://evil.example.com/x" });
+  expect(outside[4]).toContain("endpoint");
+  await put({ ...good, endpoint: `${ENDPOINT}/${"a".repeat(2100)}` });
+  expect(outside[5]).toMatch(/endpoint|size/);
+  expect(outside.length).toBe(6);
+  expect(stub.seen.length).toBeGreaterThanOrEqual(1);
+});

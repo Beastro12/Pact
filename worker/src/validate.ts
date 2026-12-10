@@ -4,7 +4,8 @@ const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
-function hostAllowed(host: string): boolean {
+/** The push-service hosts an endpoint may live on. Single source of truth: the E2E watcher imports it too. */
+export function hostAllowed(host: string): boolean {
   return (
     host === "fcm.googleapis.com" ||
     host === "updates.push.services.mozilla.com" ||
