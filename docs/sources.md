@@ -455,6 +455,12 @@ Run against 4a7bc8f's lists, the script fails 6 of its stems: kalja*, viina*, tu
 - Known semantic false positives (kept, in the corpus with notes): "Raitis ilma" (raitis = sober and fresh; one Voikko lemma; Kotus lists raitisilma), "Weed the garden", "Drink some water" (Finnish some = social media).
 
 
+### Brand aliases (10 Dec 2026)
+- Added (UNV for meaning, VER by `check-aliases.py` run for dictionary collisions): gaming `steamia`, `steamin`, `steamiin`, `steamissa`, `steamista`, `steam games`, `steam deck`, `twitch`, `twitchiä`, `twitchin`, `twitchissä`, `twitchistä`, `roblox*`, `minecraft*`, `fortnite*` (replaces `fortnitea`), `valorant*`, `league of legends`, `counter strike` (the app normalises "Counter-Strike"), `epic games`; social `linkedin*`, `threadsi*`, `bluesky*`, `pinterest*`. The matching unknownStems / english entries are in `alias-vocabulary.json` (needed by the script).
+- Rejected: bare `steam` (collides with "Steam room sauna"); `steami*` (English steaming, steamed, steamer); `twitch*` (twitchy); bare `threads` (collides with "Threads of yarn"), so only the Finnish-inflected `threadsi*` (Threadsia, Threadsin). Bare "Steam", "Threads" and inflected multiword names (Counter-Strikea) are left to the round trip.
+- Deliberately NOT added: netflix and other streaming (not in any library habit), whatsapp, discord, telegram (messengers: not clearly social-media use or gaming; ambiguous), "x" (single letter, ambiguous). The round trip (user picks the habit once, the app remembers) covers them.
+- "Pinterest-ideoita leipomiseen" matches social: it is Pinterest, a social platform.
+
 ### Alias limit and "pot" (D-018, 2 Dec 2026)
 - The schema limit went from 30 to 60. The 22 verified overflow aliases are now in the library files. All 207 corpus names agree with the matcher; precision and recall are 1.000 for every habit against the Voikko-derived labels (VER, `PACT_ALIAS_METRICS=1`).
 - English "pot" dropped (reviewer finding confirmed: "Pot plants on the balcony" matched cannabis). The corpus now expects it to match nothing; "weed" stays.

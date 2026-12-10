@@ -40,7 +40,11 @@
     "someriippuvuus",
     "somet",
     "sometimme",
-    "sometin"
+    "sometin",
+    "linkedin*",
+    "threadsi*",
+    "bluesky*",
+    "pinterest*"
   ],
   "aliasExceptions": [
     "somentaa",

@@ -128,7 +128,12 @@
       "pleikka",
       "playstation",
       "xbox",
-      "fortnite"
+      "fortnite",
+      "steami",
+      "twitch",
+      "roblox",
+      "minecraft",
+      "valorant"
     ],
     "english": [
       "gaming",
@@ -137,7 +142,17 @@
       "playstation*",
       "xbox*",
       "console",
-      "gamer"
+      "gamer",
+      "steam games",
+      "steam deck",
+      "roblox*",
+      "minecraft*",
+      "fortnite*",
+      "valorant*",
+      "league of legends",
+      "counter strike",
+      "epic games",
+      "twitch"
     ],
     "notAbout": {}
   },
@@ -233,7 +248,11 @@
       "snapchat",
       "reddit",
       "someil",
-      "insta"
+      "insta",
+      "linkedin",
+      "threadsi",
+      "bluesky",
+      "pinterest"
     ],
     "english": [
       "social media",
@@ -243,7 +262,11 @@
       "twitter*",
       "snapchat*",
       "youtube*",
-      "reddit*"
+      "reddit*",
+      "linkedin*",
+      "threadsi*",
+      "bluesky*",
+      "pinterest*"
     ],
     "notAbout": {},
     "englishOk": {
