@@ -1807,6 +1807,199 @@
    "name": "Ei tupakkiaskia",
    "expect": [],
    "source": "reviewer probe (round 2)"
+  },
+  {
+   "name": "Ei Steamia arkena",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Roblox pois",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Minecraft-tauko",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Ei Fortnitea",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Twitch pois",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Valorant-tauko",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "No Roblox on school nights",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Less Minecraft",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Quit Fortnite",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "No Twitch before bed",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Valorant break",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "League of Legends detox",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Counter-Strike pause",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Epic Games store off",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "No Steam games on weekdays",
+   "lang": "en",
+   "expect": [
+    "gaming"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Vähemmän LinkedIniä",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Ei Pinterestiä illalla",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Pinterest-ideoita leipomiseen",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Bluesky pois",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Ei Threadsia illalla",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "No LinkedIn at work",
+   "lang": "en",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Bluesky detox",
+   "lang": "en",
+   "expect": [
+    "social"
+   ],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Steam room sauna",
+   "lang": "en",
+   "expect": [],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Threads of yarn",
+   "lang": "en",
+   "expect": [],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Twitchy eyelid",
+   "lang": "en",
+   "expect": [],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Höyrysauna",
+   "expect": [],
+   "source": "brand aliases (Dec 2026)"
+  },
+  {
+   "name": "Lankoja neuleeseen",
+   "expect": [],
+   "source": "brand aliases (Dec 2026)"
   }
  ]
 }
