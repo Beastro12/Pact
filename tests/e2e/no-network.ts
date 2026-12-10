@@ -26,7 +26,7 @@ export function badValues(body: unknown, rawBytes: number): string[] {
   if ("time" in b && !(typeof b.time === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.time))) bad.push("time");
   if ("tz" in b && b.tz !== "Europe/Helsinki") bad.push("tz");
   if ("endpoint" in b) {
-    let ok = false;
+    let ok: boolean;
     try {
       const u = typeof b.endpoint === "string" ? new URL(b.endpoint) : undefined;
       ok = !!u && u.protocol === "https:" && (PUSH_HOSTS.includes(u.hostname) || PUSH_HOST_SUFFIXES.some((x) => u.hostname.endsWith(x)));
